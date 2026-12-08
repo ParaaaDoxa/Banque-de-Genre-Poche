@@ -127,7 +127,7 @@ ol.plan{margin:4px 0 0;padding-left:22px}ol.plan li{margin:2px 0}
 #jam [data-t]{display:none}
 #jam[data-t="inst"] [data-t="inst"],#jam[data-t="grille"] [data-t="grille"],#jam[data-t="loop"] [data-t="loop"],#jam[data-t="rec"] [data-t="rec"],#jam[data-t="cons"] [data-t="cons"]{display:block}
 #jam[data-t="grille"] .actions[data-t="grille"],#jam[data-t="grille"] .chk[data-t="grille"]{display:grid}
-.hd{cursor:default}
+.hd{cursor:pointer;color:inherit;font:inherit}
 .opk{display:block;width:100%;height:auto;margin-top:6px}.opsum{margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--deep);font:600 15px var(--mono)}
 .lv{overflow:hidden}.lv .masc-dock{display:none}
 #live{position:fixed;inset:0;z-index:60;background:var(--bg);display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:12px;padding:10px max(12px,env(safe-area-inset-right)) 10px max(12px,env(safe-area-inset-left));overflow:auto}
@@ -403,7 +403,7 @@ let liveOn=false,lvSel=0,lvInst=null,lvIx=-1,tours=0;
 
 function lockBtn(k){return `<button class="lock" data-a="lock" data-k="${k}" aria-pressed="${!!S.lock[k]}">${S.lock[k]?'🔒 gardé':'🔓'}</button>`}
 const sh=k=>'',JT={genre:'grille',bpm:'grille',key:'grille',prog:'grille',jsur:'grille',loop:'loop',rec:'rec',cons:'cons'};
-function hd(k,l,sum){return `<div class="hd" data-s="${k}"><span class="hl">${l}</span><span class="hs">${sum}</span></div>`}
+function hd(k,l,sum){const o=!(S.shut&&S.shut[k]);return `<button type="button" class="hd" data-a="cfold" data-s="${k}" aria-expanded="${o}"><span class="hl">${o?'▾':'▸'} ${l}</span><span class="hs">${sum}</span></button>`}
 /* onglets mini-applis : on démarre sur Grille ; les instruments sont dans l'en-tête */
 let jt='grille';
 function jtab(t){jt=t;$('jam').dataset.t=t;document.querySelectorAll('#jtabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.j===t));window.scrollTo(0,0)}
@@ -454,6 +454,7 @@ function renderJam(){
    <select id="sTb" aria-label="Timbre">${Object.keys(TIMBRES).map(k=>`<option value="${k}"${k===S.timbre?' selected':''}>Timbre : ${TIMBRES[k]}${k===g.tb?' (défaut '+esc(g.n)+')':''}</option>`).join('')}</select>
    <div class="row"><button class="tg" data-a="count" aria-pressed="${S.count}" style="flex:1">${S.count?'☑':'☐'} Décompte d'une mesure</button></div>
    <div class="row"><button class="tg" data-a="metro" aria-pressed="${S.metro}" style="flex:1">${S.metro?'☑':'☐'} Métronome</button><button class="tg" data-a="drums" aria-pressed="${S.drums}" style="flex:1">${S.drums?'☑':'☐'} Rythme ${PAT[g.p].n}</button></div>
+   <div class="row tempo"><span class="lab" style="padding:0;flex:1">🎹 Volume des accords</span><button data-a="cvol" data-v="-1" aria-label="Baisser les accords">−</button><div class="val" style="font-size:20px;flex:0 0 64px">${Math.round((S.cvol??1)*100)} %</div><button data-a="cvol" data-v="1" aria-label="Monter les accords">+</button></div>
    <div class="row tempo"><span class="lab" style="padding:0;flex:1">♩ Volume du métronome et du décompte</span><button data-a="mvol" data-v="-1" aria-label="Baisser le métronome">−</button><div class="val" style="font-size:20px;flex:0 0 64px">${Math.round((S.mvol??.3)*100)} %</div><button data-a="mvol" data-v="1" aria-label="Monter le métronome">+</button></div>
    <div class="small" id="wk" style="margin-top:6px">${esc(wakeTxt)}</div></section>
   <section data-t="grille" class="cell">${hd('jsur','Je joue sur',Object.keys(INSTN).filter(k=>S.inst[k]).map(k=>INSTN[k]).join(', ')||'aucun instrument')}
@@ -464,6 +465,7 @@ function renderJam(){
   <div data-t="grille" class="chk" style="margin-bottom:8px">${['◌ sûr','≈ entre-deux','✦ surprenant'].map((l,v)=>`<button class="tg" data-a="surp" data-v="${v}" aria-pressed="${S.surp===v}">${l}</button>`).join('')}</div>
   <div data-t="grille" class="actions"><button class="ghost" data-a="roll">🎲 Tirer le reste</button><button class="ghost" data-a="keep">💾 Garder</button></div>`;
   $('jam').innerHTML=h;
+  document.querySelectorAll('#jam .hd[data-s]').forEach(e=>{if(S.shut&&S.shut[e.dataset.s]){const c=e.closest('.cell');if(c)c.classList.add('shut')}});
   const np=$('nP');np.textContent=play?'■ Stop':'▶ Boucle';np.classList.toggle('stop',play);
   renderInst();
   if(playIdx>=0)mark(playIdx);
@@ -640,10 +642,11 @@ function cut(){if(out){const o=out;o.gain.setTargetAtTime(0,ac.currentTime,.02);
 const P={pad:{w:['sawtooth','sawtooth'],det:[-8,8],lp:900,a:.25,pk:.03},ep:{w:['sine','sine'],mul:[1,2],gm:[1,.25],lp:3000,a:.005,pk:.08,dec:1.4},
  orgue:{w:['sine','square'],mul:[1,2],gm:[1,.12],lp:1600,a:.01,pk:.045},pluck:{w:['triangle'],lp:2600,a:.004,pk:.09,dec:.35}};
 function voice(m,t,dur,tb){
-  const p=P[tb]||P.pad,f=440*2**((m-69)/12),g=ac.createGain(),lp=ac.createBiquadFilter(),end=t+dur+.5;
+  let p=P[tb]||P.pad;const f=440*2**((m-69)/12),g=ac.createGain(),lp=ac.createBiquadFilter(),end=t+dur+.5;
   lp.type='lowpass';lp.frequency.value=p.lp;lp.connect(g).connect(bus());
   p.w.forEach((w,i)=>{const o=ac.createOscillator(),og=ac.createGain();o.type=w;o.frequency.value=f*((p.mul||[])[i]||1);o.detune.value=(p.det||[])[i]||0;og.gain.value=(p.gm||[])[i]??1;o.connect(og).connect(lp);o.start(t);o.stop(end)});
   g.gain.setValueAtTime(0,t);
+  const pk=p.pk*2.2*(S.cvol??1);p=Object.assign({},p,{pk});
   if(p.dec){g.gain.linearRampToValueAtTime(p.pk,t+p.a);g.gain.exponentialRampToValueAtTime(.0008,t+p.a+Math.min(dur,p.dec))}
   else{const a=Math.min(p.a,dur*.5);g.gain.linearRampToValueAtTime(p.pk,t+a);g.gain.setValueAtTime(p.pk,t+Math.max(dur-.05,a));g.gain.linearRampToValueAtTime(0,t+dur+.25)}
 }
@@ -734,10 +737,12 @@ $('jam').addEventListener('click',e=>{
   else if(a==='plisten'){const e=UBANK[+b.dataset.i];if(!e||play||!audio())return;let t=ac.currentTime+.05;ubSeq(e).forEach(c=>{playChord(chord(S.key,e.m,c),t,1,S.timbre);t+=1.05});return}
   else if(a==='pload'){const e=UBANK[+b.dataset.i];if(!e)return;if(!b.dataset.c){b.dataset.c=1;b.textContent='✓ Confirmer : remplace ta grille';return}
     S.mode=e.m;S.seq=ubSeq(e);sel=-1;toast('↺ '+e.n+' chargée dans le jam')}
+  else if(a==='cvol')S.cvol=clamp(Math.round(((S.cvol??1)+ +b.dataset.v*.1)*10)/10,.2,2);
   else if(a==='mvol')S.mvol=clamp(Math.round(((S.mvol??.3)+ +b.dataset.v*.1)*10)/10,0,1);
   else if(a==='jt'){jtab(b.dataset.v);return}
   else if(a==='live'){liveOpen();return}
   else if(a==='fold'){S.open=S.open||{};S.open[b.dataset.s]=!S.open[b.dataset.s]}
+  else if(a==='cfold'){S.shut=S.shut||{};S.shut[b.dataset.s]=!S.shut[b.dataset.s]}
   else if(a==='inst'){const k=b.dataset.k;S.inst[k]=!S.inst[k];if(S.cons&&!curCons())newCons()}
   else if(a==='cno')S.cons='';
   else if(a==='only'){S.onlyMine=!S.onlyMine;newCons()}
