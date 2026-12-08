@@ -115,10 +115,10 @@ async function fetchAudio(id){
 function audioDeleted(id){if(!ls.get(ON))return;const d=jget(ADEL)||[];if(!d.includes(id)){d.push(id);ls.set(ADEL,JSON.stringify(d))}soon()}
 function soon(ms=2500){clearTimeout(timer);timer=setTimeout(sync,ms)}
 function ago(){const l=+ls.get(LAST);if(!l)return '';const m=Math.round((Date.now()-l)/6e4);return m<1?'à l\'instant':m<60?'il y a '+m+' min':'il y a '+Math.round(m/60)+' h'}
-const TXT={off:'☁ Synchro Drive : se connecter à Google',auth:'↻ Synchro en pause : toucher pour reconnecter',offline:'◌ Hors ligne : synchro au retour du réseau',
-  busy:'↻ Synchro en cours…',wait:'◌ Préparation de Google…',ready:'☁ Prêt : touche encore pour te connecter',err:'✕ Synchro échouée : toucher pour réessayer'};
+const TXT={off:'☁ Drive : se connecter',auth:'↻ Drive : reconnecter',offline:'◌ Hors ligne',
+  busy:'↻ Synchro…',wait:'◌ Préparation de Google…',ready:'☁ Touche encore pour te connecter',err:'✕ Drive : réessayer'};
 function show(s){state=s;const b=document.getElementById('bSync');if(!b)return;
-  b.textContent=s==='ok'?(hasFiles()?'✓ Synchro Drive '+ago():'☁ Fiches vers la Banque : toucher pour autoriser'):TXT[s]||'';b.setAttribute('aria-busy',s==='busy'||s==='wait');b.classList.toggle('act',['off','auth','err','ready'].includes(s)||(s==='ok'&&!hasFiles()))}
+  b.textContent=s==='ok'?(hasFiles()?'✓ Drive '+ago():'☁ Drive : autoriser la Banque'):TXT[s]||'';b.setAttribute('aria-busy',s==='busy'||s==='wait');b.classList.toggle('act',['off','auth','err','ready'].includes(s)||(s==='ok'&&!hasFiles()))}
 function tap(){
   if(state==='busy'||state==='wait')return;
   if(token()&&state!=='off'&&hasFiles()){sync();return}

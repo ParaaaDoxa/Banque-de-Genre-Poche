@@ -157,7 +157,7 @@ nav button{padding:0 6px;font-size:15px;white-space:nowrap}
 
 <style>
 .top{display:flex;gap:8px;align-items:center;margin-bottom:12px}
-.top{flex-wrap:wrap}.top button{flex:1}#bOld{flex-basis:100%;order:3}#bSync{font-size:15px}#bSync.act{border:2px solid var(--cy);color:var(--cy);font-weight:600}
+.top{flex-wrap:nowrap}.top button{flex:1}#bBlank{flex:0 0 64px}#bSync{font-size:15px}.cfoot{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 8px}.cfoot button{flex:1;min-height:40px;font-size:13px;opacity:.75}#bSync.act{border:2px solid var(--cy);color:var(--cy);font-weight:600}
 .top .sel{background:var(--ink);color:var(--bg);font-weight:700}
 .idea{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px}
 .idea.todo{border-left:6px solid var(--or)}
@@ -184,23 +184,8 @@ nav button{padding:0 6px;font-size:15px;white-space:nowrap}
 </style>
 <main id="v-carnet" class="hide">
   <div class="top">
-    <button id="tTodo" class="sel">◐ À reprendre</button>
-    <button id="tAll">Tout</button>
-    <button id="bOld">🕰 Vieille idée</button>
+    <button id="bSync">☁ Synchro Drive</button>
     <button id="bBlank" aria-label="Nouvelle idée vide">＋</button>
-    <button id="bIO" style="flex-basis:100%;order:4">⇅ Importer · sauvegarder</button>
-  </div>
-  <div id="io" class="ed my hide" style="margin:0 0 12px">
-    <div class="lab" style="padding-right:0">📥 Importer des idées : fichiers .json (export Banque ou sauvegarde) ou code POCHE1:</div>
-    <button id="bFile" style="width:100%">📂 Choisir des fichiers .json</button>
-    <input id="fIn" type="file" accept=".json,application/json" multiple class="hide">
-    <textarea id="codeIn" placeholder="Colle ici un ou plusieurs codes POCHE1:…"></textarea>
-    <button id="bCode" style="width:100%">📥 Importer le code collé</button>
-    <button id="bSync" style="width:100%;margin-top:6px">☁ Synchro Drive</button>
-    <button id="bOut" style="width:100%;margin-top:6px">☁ Déconnecter Google Drive de cet appareil</button>
-    <div class="lab" style="padding-right:0;margin-top:6px">💾 Secours : tout le carnet et tes défis dans un fichier (les prises audio, elles, sont copiées sur Drive)</div>
-    <button id="bBak" style="width:100%">⬇ Télécharger une sauvegarde</button>
-    <div id="ioMsg" class="small" aria-live="polite"></div>
   </div>
   <div class="cfilt">
     <input id="qS" type="search" placeholder="🔎 Chercher : nom, note, accords, tag" aria-label="Chercher dans le carnet">
@@ -208,6 +193,11 @@ nav button{padding:0 6px;font-size:15px;white-space:nowrap}
     <div id="fInfo" class="meta"></div>
   </div>
   <div id="list"></div>
+  <div class="cfoot">
+    <button id="bBak">⬇ Sauvegarde de secours (fichier)</button>
+    <button id="bOut">☁ Déconnecter Drive</button>
+  </div>
+  <div id="ioMsg" class="small" aria-live="polite"></div>
 </main>
 
 <style>
@@ -230,7 +220,7 @@ nav .np.stop{background:var(--bg);color:var(--ink)!important;border:2px solid va
   <button id="nT" class="sel">🎛 Jam</button>
   <button id="nP" class="np" aria-label="Lancer ou arrêter la boucle">▶ Boucle</button>
   <button id="nL" aria-label="Jam en cours, plein écran">🎸 Live</button>
-  <button id="nC">💾 Carnet <span id="cnt"></span></button>
+  <button id="nC">📓 Carnet <span id="cnt"></span></button>
 </nav>
 <div id="sheet" class="sheet hide">
   <form id="form">
@@ -802,7 +792,7 @@ async function delDefi(id){
 }
 
 /* carnet */
-let db=null,ideas=[],filt='todo',editing=null,local=false;
+let db=null,ideas=[],filt='all',editing=null,local=false;
 const LK='poche-ideas';
 function loadLocal(){try{ideas=JSON.parse(localStorage.getItem(LK)||'[]')}catch(e){ideas=[]}}
 function saveLocal(){try{localStorage.setItem(LK,JSON.stringify(ideas))}catch(e){}}
@@ -830,15 +820,15 @@ function list(){
   const act=[CF.q&&'« '+CF.q+' »',CF.g,CF.k,CF.t&&'#'+CF.t].filter(Boolean);
   $('fInfo').textContent=act.length?v.length+' idée'+(v.length>1?'s':'')+' · filtres : '+act.join(' · '):'';
   const gk=x=>by==='genre'?(x.genre||'Sans genre'):by==='key'?(x.key||'Sans tonalité'):by==='status'?ST[stOf(x)]:null;let last=null;
-  $('list').innerHTML=v.length?v.map(x=>{const st=stOf(x),gv=x===sp?null:gk(x),hd=gv!=null&&gv!==last?`<h3 class="grp">${esc(gv)}</h3>`:'';if(gv!=null)last=gv;return hd+`<div class="idea ${st==='done'?'done':'todo'}${x===sp?' spot':''}" data-id="${esc(x.id)}">${x===sp?`<div class="meta"><b>🕰 Ressortie du carnet · ${Math.max(0,Math.round((Date.now()-x.created)/864e5))} j</b></div>`:''}
+  $('list').innerHTML=v.length?v.map(x=>{const st=stOf(x),gv=x===sp?null:gk(x),hd=gv!=null&&gv!==last?`<h3 class="grp">${esc(gv)}</h3>`:'';if(gv!=null)last=gv;return hd+`<div class="idea ${st==='done'?'done':'todo'}${x===sp?' spot':''}" data-id="${esc(x.id)}">
     <h2>${esc(x.name)}</h2><div class="meta"><b>${ST[st]}</b></div>
     <div class="meta">${esc(new Date(x.created).toLocaleDateString('fr-FR',{day:'numeric',month:'short'}))} · ${esc(x.where)}</div>${tagsOf(x).length?`<div>${tagsOf(x).map(t=>`<button class="tg2" data-tag="${esc(t)}">#${esc(t)}</button>`).join('')}</div>`:''}
     ${x.genre?`<div class="tags">${esc(summary(x))}<br><b>${esc(x.chords)}</b></div>`:''}
     ${x.cons?`<div class="meta">Contrainte : ${esc(x.cons)}</div>`:''}
     ${x.note?`<div class="txt">${esc(x.note)}</div>`:''}
     ${takesHtml(x)}
-    <div class="row"><button data-a="st">Passer à : ${ST[NX[st]]}</button>${Array.isArray(x.seq)?'<button data-a="rp">▶ Reprendre</button><button data-a="re">↺ Rejouer</button>'+(dl?'<button data-a="mid">⬇ MIDI (.mid)</button>':''):''}${as&&Array.isArray(x.seq)&&x.seq.length>=2&&takesOf(x).length<8?'<button data-a="rec">🎙 Prise calée</button>':''}${dl&&takesOf(x).length?'<button data-a="pack">⬇ Pack Ableton (.zip)</button>':''}<button data-a="bk">📤 Vers la Banque</button><button data-a="cp">Copier</button><button data-a="ed">Modifier</button><button data-a="del">Supprimer</button></div>
-  </div>`}).join(''):`<div class="empty">${filt==='todo'?'Rien à reprendre.':'Carnet vide.'}<br>Règle une grille, jamme, puis 💾 Garder.</div>`;
+    <div class="row">${Array.isArray(x.seq)&&x.seq.length?'<button class="primary" data-a="rp" style="flex-basis:100%;min-height:48px;font-size:16px">▶ Rouvrir dans Poche</button>':''}<button data-a="st">Passer à : ${ST[NX[st]]}</button>${Array.isArray(x.seq)?(dl?'<button data-a="mid">⬇ MIDI (.mid)</button>':''):''}${as&&Array.isArray(x.seq)&&x.seq.length>=2&&takesOf(x).length<8?'<button data-a="rec">🎙 Prise calée</button>':''}${dl&&takesOf(x).length?'<button data-a="pack">⬇ Pack Ableton (.zip)</button>':''}<button data-a="ed">Modifier</button><button data-a="del">Supprimer</button></div>
+  </div>`}).join(''):`<div class="empty">Carnet vide.<br>Règle une grille, jamme, puis 💾 Garder.</div>`;
 }
 async function put(x){
   if(local){const i=ideas.findIndex(y=>y.id===x.id);i<0?ideas.push(x):ideas[i]=x;saveLocal();list();return}
@@ -899,16 +889,6 @@ function bankObj(x){const o={format:'poche-idee',v:1,name:String(x.name||''),cre
   if(o.seq.length&&o.mode!=null&&o.keyIdx!=null)o.chordsDetail=o.seq.map(c=>{const ch=chord(o.keyIdx,o.mode,c);return {name:ch.name,rn:ch.rn,notes:ch.pcs.map(p=>NOTES[p]),midi:ch.midi,len:c.len}});
   return o}
 window.PocheBank=bankObj;
-function toBanque(x,b){
-  const row=b.parentElement;if(row.querySelector('.bkx')){row.querySelector('.bkx').remove();return}
-  const d=document.createElement('div');d.className='bkx';d.style.cssText='flex-basis:100%;display:flex;gap:8px;flex-wrap:wrap';
-  d.innerHTML=(dl?'<button data-x="f" style="flex:1">⬇ Fichier .json</button>':'')+'<button data-x="c" style="flex:1">⧉ Copier le code</button>';
-  row.appendChild(d);
-  d.onclick=async e=>{const t=e.target.closest('button');if(!t)return;e.stopPropagation();const js=JSON.stringify(bankObj(x));
-    if(t.dataset.x==='c'){const code='POCHE1:'+btoa(unescape(encodeURIComponent(js)));try{await navigator.clipboard.writeText(code);t.textContent='Code copié ✓'}catch(_){t.textContent='Copie refusée'}}
-    else{const base=(String(x.name||'poche').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9 _-]/g,'').trim().slice(0,60))||'poche';
-      try{await dl.save({filename:base+'.poche.json',data:js});t.textContent='Enregistré ✓'}catch(er){t.textContent=er&&er.code==='declined'?'Annulé':'Indisponible ici'}}};
-}
 async function saveMidi(x,b){
   const base=(String(x.name||'poche').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9 _-]/g,'').trim().slice(0,60))||'poche';
   try{await dl.save({filename:base+'.mid',data:midiBytes(x)});b.textContent='⬇ Enregistré ✓'}
@@ -937,12 +917,6 @@ function replay(x){
 }
 $('qS').addEventListener('input',e=>{CF.q=e.target.value.trim();list()});
 ['fG','fK','fT','fS'].forEach(id=>$(id).addEventListener('change',e=>{CF[{fG:'g',fK:'k',fT:'t',fS:'s'}[id]]=e.target.value;list()}));
-$('bOld').onclick=()=>{
-  const live=ideas.filter(x=>stOf(x)!=='done').sort((a,b)=>a.created-b.created);
-  if(!live.length){toast('◌ Rien à ressortir pour l\'instant');return}
-  const old=live.filter(x=>Date.now()-x.created>7*864e5),pool=(old.length?old:live).slice(0,3).filter(x=>x.id!==spot);
-  spot=(pool.length?pick(pool):live[0]).id;filt='all';$('tAll').classList.add('sel');$('tTodo').classList.remove('sel');list();window.scrollTo(0,0);
-};
 $('bBlank').onclick=()=>open({where:WHERE[1]});
 $('bCancel').onclick=()=>{$('sheet').classList.add('hide');editing=null};
 $('form').addEventListener('submit',e=>{
@@ -960,9 +934,7 @@ $('list').addEventListener('click',e=>{
   if(a==='rp'){S.half=!!x.half;if(TIMBRES[x.timbre])S.timbre=x.timbre;if(x.inst){const n=String(x.inst).split(', ');Object.keys(INSTN).forEach(i=>S.inst[i]=n.includes(INSTN[i]))}replay(x)}
   if(a==='st')put(Object.assign({},x,{status:NX[stOf(x)]}));
   if(a==='mid')saveMidi(x,b);
-  if(a==='bk')toBanque(x,b);
   if(a==='ed')open(Object.assign({},x));
-  if(a==='cp'){navigator.clipboard?.writeText(asText(x)).then(()=>{b.textContent='Copié ✓'},()=>{b.textContent='Copie refusée'})}
   if(a==='del'){const tk=takesOf(x);if(b.dataset.c){del(id);if(as)tk.forEach(t=>as.delete(t.id).catch(()=>{}))}else{b.dataset.c=1;b.textContent=tk.length?'Confirmer ? (efface aussi '+tk.length+' prise'+(tk.length>1?'s':'')+')':'Confirmer ?'}}
   if(a==='rec'){replay(x);recTarget=x.id;S.recSync=true;S.open.rec=true;save();renderJam();jtab('rec')}
   if(a==='pack')savePack(x,b);
@@ -1127,7 +1099,7 @@ async function recKeep(btn){
   blobs[tk.id]=p.blob;
   const x=dest?Object.assign({},dest,{takes:takesOf(dest).concat(tk)}):Object.assign(makeIdea(),{takes:[tk],where:WHERE[5]});
   await put(x);setPend(null);recTarget='';recMsg('');renderJam();
-  toast('🎙 Prise gardée · '+x.name,'Voir',()=>{spot=x.id;filt='all';$('tAll').classList.add('sel');$('tTodo').classList.remove('sel');tab('c');list();window.scrollTo(0,0)});
+  toast('🎙 Prise gardée · '+x.name,'Voir',()=>{spot=x.id;tab('c');list();window.scrollTo(0,0)});
 }
 async function tuneSave(b){
   const x=tune&&ideas.find(y=>y.id===tune.xid);if(!x){tune=null;renderJam();return}
@@ -1185,8 +1157,6 @@ function tab(t){
 }
 $('nP').onclick=()=>{play?stop():start();save()};
 $('nT').onclick=()=>tab('t');$('nC').onclick=()=>tab('c');
-$('tTodo').onclick=()=>{filt='todo';$('tTodo').classList.add('sel');$('tAll').classList.remove('sel');list()};
-$('tAll').onclick=()=>{filt='all';$('tAll').classList.add('sel');$('tTodo').classList.remove('sel');list()};
 
 if(resumed)$('sub').textContent='↺ Reprise de ta dernière session.';
 renderJam();jtab('inst');list();
@@ -1212,12 +1182,7 @@ async function importAll(objs){
 }
 const ioMsg=t=>{$('ioMsg').textContent=t};
 const ioDone=r=>ioMsg(r.n||r.nd?'✓ '+r.n+' idée(s)'+(r.nd?' · '+r.nd+' défi(s)':'')+' importé(s)'+(r.dup?' · '+r.dup+' déjà là':''):r.dup?'◌ Tout était déjà dans le carnet':'✕ Rien de lisible');
-$('bOut').onclick=()=>{if(!$('bOut').dataset.c){$('bOut').dataset.c=1;$('bOut').textContent='Confirmer ? (le carnet reste sur l\'appareil)';return}delete $('bOut').dataset.c;$('bOut').textContent='☁ Déconnecter Google Drive de cet appareil';window.PocheSync&&PocheSync.logout()};
-$('bIO').onclick=()=>$('io').classList.toggle('hide');
-$('bFile').onclick=()=>$('fIn').click();
-$('fIn').onchange=async e=>{const objs=[];for(const f of e.target.files){try{objs.push(JSON.parse(await f.text()))}catch(_){}}e.target.value='';ioDone(await importAll(objs))};
-$('bCode').onclick=async()=>{const objs=[];for(const m of $('codeIn').value.matchAll(/POCHE1:([A-Za-z0-9+/=]+)/g)){try{objs.push(JSON.parse(decodeURIComponent(escape(atob(m[1])))))}catch(_){}}
-  const r=await importAll(objs);if(r.n)$('codeIn').value='';ioDone(r)};
+$('bOut').onclick=()=>{if(!$('bOut').dataset.c){$('bOut').dataset.c=1;$('bOut').textContent='Confirmer ? (le carnet reste ici)';return}delete $('bOut').dataset.c;$('bOut').textContent='☁ Déconnecter Drive';window.PocheSync&&PocheSync.logout()};
 $('bBak').onclick=async()=>{const d=new Date().toISOString().slice(0,10);
   try{await dl.save({filename:'poche-sauvegarde-'+d+'.json',data:JSON.stringify({format:'poche-sauvegarde',v:1,saved:Date.now(),ideas:ideas.map(bankObj),defis:MY})});ioMsg('✓ Sauvegarde dans Téléchargements')}catch(_){ioMsg('✕ Téléchargement impossible')}};
 
