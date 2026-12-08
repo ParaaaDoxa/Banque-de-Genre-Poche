@@ -142,6 +142,7 @@ ol.plan{margin:4px 0 0;padding-left:22px}ol.plan li{margin:2px 0}
 #live .lvpos{flex:0 0 auto;width:min(44%,300px);background:var(--card);border-radius:12px;padding:6px}#live .lvpos svg{width:100%;height:auto;max-height:42vh}
 #live .lvtiles{display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start;flex:1}#live .lvtiles button{min-height:48px;font:700 18px var(--mono);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px 10px}#live .lvtiles small{font:400 12px var(--mono);color:var(--dim)}
 #live .lvtiles .tg[aria-pressed="true"] small{color:inherit}
+#live .lvtiles .lvout{opacity:.45;border-style:dashed}#live .lvtiles .lvlp{min-height:48px;font-size:15px;font-weight:600}#live .lvtiles .lvlp.on{border:2px solid var(--ink)}
 #live .lvst{display:flex;flex-wrap:wrap;gap:4px}#live .lvst .pill{font-size:13px;padding:2px 8px}#live .lvst .pill.full{font-size:14px}#live .lvnx{font-size:14px;color:var(--dim);margin-top:2px}#live .lvnx b{color:var(--ink)}
 #live .lvr{display:flex;flex-direction:column;gap:8px}#live .lvr .primary{min-height:64px}
 #live .lvrow{display:grid;grid-template-columns:52px 1fr 52px;gap:6px;align-items:center}#live .lvrow .val{text-align:center;font:700 22px var(--mono)}#live .lvrow .tg{grid-column:span 1}
@@ -674,6 +675,8 @@ async function wake(on){
   const s=$('wk');if(s)s.textContent=wakeTxt;
 }
 document.addEventListener('visibilitychange',()=>{if(play&&document.visibilityState==='visible')wake(true)});
+/* boucle d'entraînement : S.lp = indices des accords qui tournent (vide = toute la suite) */
+function ord(){const n=S.seq.length,l=(Array.isArray(S.lp)?S.lp:[]).filter(i=>Number.isInteger(i)&&i>=0&&i<n);return l.length?[...new Set(l)].sort((a,b)=>a-b):S.seq.map((_,i)=>i)}
 function start(){
   if(!audio())return;play=true;nextT=ac.currentTime+.12;countIn=S.count?16:0;step=0;ci=0;left=0;tours=0;loop0=nextT+countIn*sd();
   timer=setInterval(tick,25);renderJam();wake(true);
@@ -684,15 +687,16 @@ function sched(t){
   const at=f=>setTimeout(f,Math.max(0,(t-ac.currentTime)*1000));
   if(countIn>0){if(countIn%4===0){hit(t,countIn===16?'C':'c');const n=countIn/4;at(()=>status('◌ Décompte · '+n))}countIn--;return}
   const sq=S.seq;
-  if(left<=0){ci%=sq.length;if(ci===0)tours++;const c=sq[ci],steps=Math.max(1,Math.round(c.len*16));curCh=chord(S.key,S.mode,c);
+  const od=ord();
+  if(left<=0){ci%=od.length;if(ci===0)tours++;const ri=od[ci],c=sq[ri],steps=Math.max(1,Math.round(c.len*16));curCh=chord(S.key,S.mode,c);
     curHit=HITS.includes(c.hits)?c.hits:1;curTot=steps;const hs=16/curHit;
-    playChord(curCh,t,(curHit>1?Math.min(hs,steps):steps)*sd()*(curHit>1?.9:.97),S.timbre);left=steps;const i=ci,nm=curCh.name;at(()=>{mark(i);status('▶ Accord '+(i+1)+'/'+sq.length+' · '+nm+(S.half?' · ½ tempo':''))});ci++}
+    playChord(curCh,t,(curHit>1?Math.min(hs,steps):steps)*sd()*(curHit>1?.9:.97),S.timbre);left=steps;const i=ri,nm=curCh.name;at(()=>{mark(i);status('▶ Accord '+(i+1)+'/'+sq.length+(od.length<sq.length?' · 🔁 partie':'')+' · '+nm+(S.half?' · ½ tempo':''))});ci++}
   else if(curHit>1){const hs=16/curHit;if((curTot-left)%hs===0)playChord(curCh,t,Math.min(hs,left)*sd()*.9,S.timbre)}
   else if(S.timbre==='pluck'&&step%4===0)playChord(curCh,t,sd()*3,'pluck');
   const b=step%16;
   if(S.metro&&b%4===0)hit(t,b===0?'C':'c');
   if(S.drums){const p=PAT[G().p];if(p.k[b]==='x')hit(t,'k');if(p.s[b]==='x')hit(t,'s');if(p.h[b]==='x')hit(t,'h')}
-  if(liveOn){const ix=(ci-1+sq.length)%sq.length,tot=Math.max(1,Math.round(sq[ix].len*16)),pos=tot-left;at(()=>liveTick(ix,pos,tot))}
+  if(liveOn){const ix=od[(ci-1+od.length)%od.length],tot=Math.max(1,Math.round(sq[ix].len*16)),pos=tot-left;at(()=>liveTick(ix,pos,tot))}
   left--;step++;
 }
 function tonic(){if(play||!audio())return;playChord(chord(S.key,S.mode,{d:0,s7:false}),ac.currentTime+.02,1.1,S.timbre)}
@@ -1209,12 +1213,13 @@ function lvStruct(){const st=OPSTR[G().p];if(!st)return '';const bars=Math.floor
   return `<div class="lvst">${st.s.map(([n,b],j)=>`<span class="pill${j===cur?' full':''}">${j===cur?'▶ ':j<cur||cur<0?'✓ ':''}${esc(n)} ${b}</span>`).join('')}</div>
    <div class="lvnx">${!play?'Structure type · '+esc(st.t):cur<0?'✓ Structure terminée':cur<st.s.length-1?`dans ${nx} mes. : <b>${esc(st.s[cur+1][0])}</b>`:`fin dans ${nx} mes.`}</div>`}
 function liveRender(){const e=$('live');if(!e||!liveOn)return;
-  const sq=S.seq,i=play&&playIdx>=0?playIdx:Math.min(lvSel,sq.length-1),c=sq[i],ch=chord(S.key,S.mode,c),n=(i+1)%sq.length,nc=chord(S.key,S.mode,sq[n]);lvIx=i;
+  const sq=S.seq,i=play&&playIdx>=0?playIdx:Math.min(lvSel,sq.length-1),c=sq[i],ch=chord(S.key,S.mode,c),od=ord(),n=od[(od.indexOf(i)+1)%od.length]??(i+1)%sq.length,nc=chord(S.key,S.mode,sq[n]);lvIx=i;
   const L=lvInstList();
   e.innerHTML=`<div class="lvl">
     <div class="lvtop"><div class="lvch">${esc(ch.name)}</div><div class="lvnext" id="lvNext">→ ${esc(nc.name)}</div></div>
     <div class="lvbeat"><span id="lvDots">${'○ '.repeat(4)}</span><span id="lvBar">${lenTxt2(c.len)}</span><span id="lvTour">${play?'':'■ à l\'arrêt'}</span></div>
-    <div class="lvmid">${lvPos(ch,c)}<div class="lvtiles">${sq.map((x,j)=>`<button class="tg" data-l="sel" data-i="${j}" aria-pressed="${j===i}">${j===i?(play?'▶ ':'● '):''}${esc(chord(S.key,S.mode,x).name)}<small>${lenTxt2(x.len)}</small></button>`).join('')}
+    <div class="lvmid">${lvPos(ch,c)}<div class="lvtiles">${sq.map((x,j)=>{const inL=od.includes(j),part=od.length<sq.length;return `<button class="tg${part&&!inL?' lvout':''}" data-l="${lvLoop?'lp':'sel'}" data-i="${j}" aria-pressed="${lvLoop?inL:j===i}">${lvLoop?(inL?'⟲ ':'○ '):j===i?(play?'▶ ':'● '):part&&inL?'⟲ ':''}${esc(chord(S.key,S.mode,x).name)}<small>${lenTxt2(x.len)}${(x.hits||1)>1?' · '+x.hits+'×':''}</small></button>`}).join('')}
+      <button class="lvlp${lvLoop?' on':''}" data-l="lpmode" aria-pressed="${lvLoop}">${lvLoop?'✓ Valider la partie':'🔁 Boucler une partie'}</button>${od.length<sq.length?'<button data-l="lpall">↺ Toute la suite</button>':''}
       ${L.length>1?`<button data-l="inst">${L.map(k=>k===lvInst?'['+IEMO[k]+']':IEMO[k]).join(' ')}</button>`:''}</div></div>
     <div id="lvSt">${lvStruct()}</div></div>
    <div class="lvr">
@@ -1227,7 +1232,7 @@ function liveRender(){const e=$('live');if(!e||!liveOn)return;
     <div class="lvrow"><button data-l="hits" data-v="-1" ${(c.hits||1)<=1?'disabled':''} aria-label="Moins de frappes">−</button><div class="val">${(c.hits||1)===1?'1 · tenu':c.hits+'×'}</div><button data-l="hits" data-v="1" ${(c.hits||1)>=8?'disabled':''} aria-label="Plus de frappes">＋</button></div>
     ${lvRecHtml()}
     <button data-l="out">✕ Sortir</button></div>${lvPanel&&lvTakes.length?lvTakesHtml():''}`}
-let lvTakes=[],lvPanel=false;
+let lvTakes=[],lvPanel=false,lvLoop=false;
 function lvRecHtml(){const k=RINST[lvInst]?lvInst:'vln';
   return rec&&rec.live?`<button class="primary rec on" data-l="rstop">■ Stop prise · <span id="recT">${fmt((performance.now()-rec.t0)/1000)}</span></button>`
    :`<button class="primary rec" data-l="rgo" ${rec?'disabled':''}>● Rec ${IEMO[k]}</button>${lvTakes.length?`<button data-l="panel">🎙 ${lvTakes.length} prise${lvTakes.length>1?'s':''} à garder</button>`:''}`}
@@ -1251,7 +1256,7 @@ function liveTick(ix,pos,tot){if(!liveOn)return;if(ix!==lvIx){liveRender()}
   const d=$('lvDots');if(d)d.textContent=[0,1,2,3].map(j=>j<=beat?'●':'○').join(' ');
   const b=$('lvBar');if(b)b.textContent='mes. '+bar+'/'+nb;
   const t=$('lvTour');if(t){const s=Math.max(0,Math.round(step*sd()));t.textContent='Tour '+tours+' · '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
-  const nx=$('lvNext');if(nx){nx.classList.toggle('warn',last);nx.textContent=(last?'↻ ':'→ ')+chord(S.key,S.mode,S.seq[(ix+1)%S.seq.length]).name}
+  const nx=$('lvNext');if(nx){nx.classList.toggle('warn',last);nx.textContent=(last?'↻ ':'→ ')+chord(S.key,S.mode,S.seq[(()=>{const od=ord();return od[(od.indexOf(ix)+1)%od.length]??(ix+1)%S.seq.length})()]).name}
   if(pos%16===0){const st=$('lvSt');if(st)st.innerHTML=lvStruct()}}
 async function liveOpen(){liveOn=true;lvSel=sel>=0?sel:0;let e=$('live');
   if(!e){e=document.createElement('div');e.id='live';e.setAttribute('role','dialog');e.setAttribute('aria-label','Jam en cours');document.body.appendChild(e);e.addEventListener('click',liveClick)}
@@ -1275,6 +1280,9 @@ function liveClick(ev){const b=ev.target.closest('button');if(!b)return;const a=
   else if(a==='rgo'){S.recSync=true;lvPanel=false;recStart(true);return}
   else if(a==='rstop'){recStop();return}
   else if(a==='panel')lvPanel=!lvPanel;
+  else if(a==='lpmode')lvLoop=!lvLoop;
+  else if(a==='lpall'){S.lp=[];lvLoop=false}
+  else if(a==='lp'){const j=+b.dataset.i,cur=ord(),all=cur.length===sq.length;let l=all?[]:cur.slice();l=l.includes(j)?l.filter(x=>x!==j):l.concat(j);S.lp=l.length===sq.length?[]:l}
   else if(a==='tkdel'){if(!b.dataset.c){b.dataset.c=1;b.textContent='Sûr ?';return}const p=lvTakes.splice(+b.dataset.i,1)[0];if(p)URL.revokeObjectURL(p.url);if(!lvTakes.length)lvPanel=false}
   else if(a==='tkkeep'){lvKeep(b);return}
   save();liveRender()}
