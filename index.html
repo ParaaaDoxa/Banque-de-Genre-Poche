@@ -42,11 +42,15 @@ button:disabled{opacity:.35}
 header{padding:20px 18px 6px;max-width:560px;margin:auto}
 header h1{margin:0;font-size:30px;line-height:1.05;display:flex;align-items:baseline;gap:10px}
 header .ver{font:600 13px var(--mono);color:var(--dim);border:1px solid var(--line);border-radius:6px;padding:1px 7px}
+header .hinst{margin-left:auto;display:flex;gap:6px}
+header .hinst button{min-height:40px;min-width:48px;padding:2px 8px;font-size:20px;border-radius:10px;border:1.5px dashed var(--line);background:transparent;opacity:.55;display:flex;align-items:center;gap:3px}
+header .hinst button[aria-pressed="true"]{opacity:1;border:2px solid var(--ink);background:var(--ink);color:var(--bg)}
+header .hinst button small{font:700 12px var(--mono)}
 header p{margin:4px 0 0;color:var(--dim);font-size:14px}
 #note{margin:10px 18px 0;max-width:524px;padding:10px 14px;border-radius:12px;background:#3a2a17;color:#ffd6a8;font-size:14px}
 @media(min-width:560px){#note{margin-inline:auto}}
 </style>
-<header class="appbar"><h1>Poche</h1><span class="ver" id="ver">app</span><p id="sub" class="hide">Règle ta grille, lance la boucle, joue. Garde l'idée pour l'ordi.</p></header>
+<header class="appbar"><h1>Poche</h1><span class="ver" id="ver">app</span><div id="hinst" class="hinst" role="group" aria-label="Instruments joués"></div><p id="sub" class="hide">Règle ta grille, lance la boucle, joue. Garde l'idée pour l'ordi.</p></header>
 <div id="note" class="hide"></div>
 
 <style>
@@ -116,7 +120,7 @@ ol.plan{margin:4px 0 0;padding-left:22px}ol.plan li{margin:2px 0}
 #st{min-height:24px;text-align:center;font-weight:600;margin-top:8px}
 .actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:4px}
 .ghost{font-weight:600;min-height:54px}
-#jtabs{position:sticky;top:0;z-index:3;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:0 -6px 12px;padding:6px;background:rgba(30,30,30,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+#jtabs{position:sticky;top:0;z-index:3;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:0 -6px 12px;padding:6px;background:rgba(30,30,30,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 #jtabs button{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:58px;padding:4px 2px;font-size:22px;line-height:1;border-radius:12px}
 #jtabs button span{font-size:12px;font-weight:600}
 #jtabs button[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -152,7 +156,7 @@ nav button{padding:0 6px;font-size:15px;white-space:nowrap}
 .ipick .tg i{margin-left:auto;font-style:normal;font-weight:700}
 </style>
 <main id="v-jam"><div id="jtabs" role="tablist" aria-label="Mini-applis">
-<button role="tab" data-j="inst">🎻<span>Instruments</span></button><button role="tab" data-j="grille">🎼<span>Grille</span></button><button role="tab" data-j="loop">🔁<span>Boucle</span></button><button role="tab" data-j="rec">🎙<span>Prise</span></button><button role="tab" data-j="cons">★<span>Défi</span></button>
+<button role="tab" data-j="grille">🎼<span>Grille</span></button><button role="tab" data-j="loop">🔁<span>Boucle</span></button><button role="tab" data-j="rec">🎙<span>Prise</span></button><button role="tab" data-j="cons">★<span>Défi</span></button>
 </div><div id="jam" data-t="inst"></div></main>
 
 <style>
@@ -397,17 +401,17 @@ let liveOn=false,lvSel=0,lvInst=null,lvIx=-1,tours=0;
 function lockBtn(k){return `<button class="lock" data-a="lock" data-k="${k}" aria-pressed="${!!S.lock[k]}">${S.lock[k]?'🔒 gardé':'🔓'}</button>`}
 const sh=k=>'',JT={genre:'grille',bpm:'grille',key:'grille',prog:'grille',jsur:'grille',loop:'loop',rec:'rec',cons:'cons'};
 function hd(k,l,sum){return `<div class="hd" data-s="${k}"><span class="hl">${l}</span><span class="hs">${sum}</span></div>`}
-/* onglets mini-applis : on démarre toujours sur Instruments */
-let jt='inst';
+/* onglets mini-applis : on démarre sur Grille ; les instruments sont dans l'en-tête */
+let jt='grille';
 function jtab(t){jt=t;$('jam').dataset.t=t;document.querySelectorAll('#jtabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.j===t));window.scrollTo(0,0)}
+function renderHinst(){const e=$('hinst');if(e)e.innerHTML=Object.keys(INSTN).map(k=>`<button data-k="${k}" aria-pressed="${!!S.inst[k]}" aria-label="${INSTN[k]}" title="${INSTN[k]}">${IEMO[k]}<small>${S.inst[k]?'✓':''}</small></button>`).join('')}
 function renderJam(){
+  renderHinst();
   document.documentElement.dataset.genre=({jungle:'jungle',lofi:'lofi',ukg:'basse',tekno:'techno',amb:'ambient'})[G().p]||'techno';
   if(typeof Mascotte!=='undefined')Mascotte.suivreGenre();
   const g=G(),chs=S.seq.map(c=>chord(S.key,S.mode,c));
   const lenTxt=l=>l===.5?'½ mes.':l+' mes.';
-  let h=`<section data-t="inst" class="cell">${hd('inst','🎻 Avec quoi tu joues ?','Choisis d\'abord tes instruments')}
-   <div class="ipick">${Object.keys(INSTN).map(k=>`<button class="tg" data-a="inst" data-k="${k}" aria-pressed="${!!S.inst[k]}"><b>${IEMO[k]}</b>${INSTN[k]}<i>${S.inst[k]?'☑':'☐'}</i></button>`).join('')}</div>
-   <button class="primary" data-a="jt" data-v="grille" style="margin-top:12px">Continuer → 🎼 Grille</button></section>
+  let h=`
   <section data-t="${JT.genre}" class="cell${S.lock.genre?' on':''}">${hd('genre','Genre',esc(g.n))}<div class="lab">Tempo type ${g.b[0]}–${g.b[1]}</div>
    <select id="sGenre" aria-label="Genre">${GENRES.map((x,i)=>`<option value="${i}"${i===S.g?' selected':''}>${x.n}</option>`).join('')}</select>${lockBtn('genre')}</section>
   <section data-t="${JT.bpm}" class="cell${S.lock.bpm?' on':''}">${hd('bpm','Tempo',S.bpm+' BPM'+(S.half?' · ½ tempo':''))}
@@ -763,6 +767,7 @@ $('jam').addEventListener('click',e=>{
   else return;
   save();renderJam();
 });
+$('hinst').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;S.inst[k]=!S.inst[k];if(S.cons&&!curCons())newCons();save();renderJam();if(liveOn)liveRender()});
 $('jam').addEventListener('change',e=>{
   const t=e.target;
   if(t.id==='sGenre'){S.g=+t.value;const g=G();S.timbre=g.tb;if(!S.lock.bpm)S.bpm=clamp(S.bpm,g.b[0],g.b[1])}
@@ -1163,7 +1168,7 @@ $('nP').onclick=()=>{play?stop():start();save()};
 $('nT').onclick=()=>tab('t');$('nC').onclick=()=>tab('c');
 
 if(resumed)$('sub').textContent='↺ Reprise de ta dernière session.';
-renderJam();jtab('inst');list();
+renderJam();jtab('grille');list();
 document.querySelectorAll('#jtabs button').forEach(b=>b.onclick=()=>jtab(b.dataset.j));
 /* import / sauvegarde */
 function fromBank(o){
@@ -1202,7 +1207,7 @@ function lvPos(ch,c){const k=lvInst&&S.inst[lvInst]?lvInst:lvInstList()[0];lvIns
   if(k==='uku')return `<div class="lvpos uku">${ukuSvg(ukuShape(ch,c))}</div>`;
   if(k==='op1')return `<div class="lvpos">${op1Svg(ch.midi)}</div>`;
   if(k==='vln')return `<div class="lvpos"><div class="pills">${[...new Set(ch.midi.map(m=>m%12))].map(p=>`<span class="pill full">● ${FR[p]}</span>`).join('')}</div></div>`;
-  return '<p class="legend">Choisis un instrument dans 🎻 Instruments.</p>'}
+  return '<p class="legend">Choisis un instrument en haut, à côté de « Poche ».</p>'}
 function lvStruct(){const st=OPSTR[G().p];if(!st)return '';const bars=Math.floor(step/16);let acc=0,cur=-1;
   st.s.forEach(([n,b],j)=>{if(cur<0&&bars<acc+b)cur=j;if(cur<0)acc+=b});
   const nx=cur>=0?acc+st.s[cur][1]-bars:0;
