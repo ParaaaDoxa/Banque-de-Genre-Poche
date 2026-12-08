@@ -217,9 +217,9 @@ nav .np.stop{background:var(--bg);color:var(--ink)!important;border:2px solid va
 <link rel="stylesheet" href="css/theme-banque.css">
 <div class="masc-dock"><p id="mascbulle" class="masc-bulle" aria-live="polite"></p><div id="masc" class="masc" role="img" tabindex="0"></div></div>
 <nav>
-  <button id="nT" class="sel">🎛 Jam</button>
+  <button id="nT" class="sel">🎛 Réglages</button>
   <button id="nP" class="np" aria-label="Lancer ou arrêter la boucle">▶ Boucle</button>
-  <button id="nL" aria-label="Jam en cours, plein écran">🎸 Live</button>
+  <button id="nL" aria-label="Jam, plein écran">🎸 Jam</button>
   <button id="nC">📓 Carnet <span id="cnt"></span></button>
 </nav>
 <div id="sheet" class="sheet hide">
@@ -441,7 +441,7 @@ function renderJam(){
   }
   h+=`<div class="row"><button data-a="reset" style="flex:1">↺ Réinitialiser les accords</button></div>`+lockBtn('prog')+`</section>
   <section data-t="${JT.loop}" class="cell">${hd('loop','Boucle',play?'▶ en cours':TIMBRES[S.timbre]+(S.drums?' · rythme':'')+(S.metro?' · métronome':''))}
-   <button class="primary" data-a="live" style="margin-top:8px">🎸 Jam en cours · plein écran</button>
+   <button class="primary" data-a="live" style="margin-top:8px">🎸 Jam · plein écran</button>
    <button class="primary${play?' stop':''}" data-a="play" style="margin-top:8px">${play?'■ Stop':'▶ Jouer la boucle'}</button>
    <div id="st" aria-live="polite">${esc(stTxt)}</div>
    <select id="sTb" aria-label="Timbre">${Object.keys(TIMBRES).map(k=>`<option value="${k}"${k===S.timbre?' selected':''}>Timbre : ${TIMBRES[k]}${k===g.tb?' (défaut '+esc(g.n)+')':''}</option>`).join('')}</select>
@@ -941,7 +941,7 @@ $('list').addEventListener('click',e=>{
   const tid=b.dataset.t,tk=tid&&takesOf(x).find(t=>t.id===tid),ti=tk?takesOf(x).indexOf(tk):-1;if(!tk)return;
   if(a==='tplay')playTake(tk,b);
   if(a==='twav')saveWav(tk,b,x,ti);
-  if(a==='ttune'){if(pend){toast('◌ Garde ou jette d\'abord la prise en attente dans le Jam');return}
+  if(a==='ttune'){if(pend){toast('◌ Garde ou jette d\'abord la prise en attente dans Réglages');return}
     if(play)stop();replay(x);S.half=!!x.half;tune={xid:x.id,t:Object.assign({},tk,{bpm:tk.bpm||Math.round(x.half?x.bpm/2:x.bpm)})};recMsg('');
     S.open.rec=true;save();renderJam();jtab('rec')}
   if(a==='tdel'){if(!b.dataset.c){b.dataset.c=1;b.textContent='Effacer la prise ?';return}
