@@ -33,7 +33,7 @@ button{cursor:pointer;min-height:44px;border-radius:14px;border:1px solid var(--
 button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--cy);outline-offset:2px}
 button:disabled{opacity:.35}
 .hide{display:none!important}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (prefers-reduced-motion:reduce){*:not(.masc):not(.masc *),*:not(.masc):not(.masc *)::before,*:not(.masc):not(.masc *)::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -130,7 +130,7 @@ ol.plan{margin:4px 0 0;padding-left:22px}ol.plan li{margin:2px 0}
 #jam[data-t="grille"] .actions[data-t="grille"],#jam[data-t="grille"] .chk[data-t="grille"]{display:grid}
 .hd{cursor:pointer;color:inherit;font:inherit}
 .opk{display:block;width:100%;height:auto;margin-top:6px}.opsum{margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--deep);font:600 15px var(--mono)}
-.lv{overflow:hidden}.lv .masc-dock{display:none}
+.lv{overflow:hidden}
 #live{position:fixed;inset:0;z-index:60;background:var(--bg);display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:12px;padding:10px max(12px,env(safe-area-inset-right)) 10px max(12px,env(safe-area-inset-left));overflow:auto}
 #live .lvl{display:flex;flex-direction:column;gap:6px;min-width:0}
 #live .lvtop{display:flex;align-items:baseline;gap:18px}
@@ -224,6 +224,8 @@ nav .np.stop{background:var(--bg);color:var(--ink)!important;border:2px solid va
 </style>
 <link rel="stylesheet" href="css/mascotte.css">
 <link rel="stylesheet" href="css/theme-banque.css">
+<style>/* écran Jam : le fennec passe devant, en haut de la zone de gauche */
+body.lv .masc-dock{z-index:63!important;top:6px;bottom:auto!important;right:250px!important}body.lv .masc-dock .masc{width:96px!important;height:91px!important}@media (orientation:portrait){body.lv .masc-dock{right:12px!important}}</style>
 <div class="masc-dock"><p id="mascbulle" class="masc-bulle" aria-live="polite"></p><div id="masc" class="masc" role="img" tabindex="0"></div></div>
 <nav>
   <button id="nT" class="sel">🎛 Réglages</button>
