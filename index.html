@@ -1117,6 +1117,10 @@ async function playTake(t,b){
     const a=document.createElement('audio');a.controls=true;a.src=players[t.id];b.closest('.take').insertBefore(a,b.parentElement);b.remove();a.play().catch(()=>{})}
   catch(e){b.disabled=false;b.textContent=e&&e.code==='missing'?'◌ Fichier introuvable':'◌ Lecture impossible ici'}
 }
+/* pour sync.js : la prise en WAV (même nom que le pack Ableton), sinon le fichier brut */
+window.PocheTakeFile=async(x,t,i)=>{const blob=await takeBlob(t),nm=wavName(x,t,i);
+  try{return {name:nm+'.wav',type:'audio/wav',data:await wavOf(t,blob)}}
+  catch(e){const ext=(String(blob.type).split('/')[1]||'bin').split(';')[0].replace('mpeg','mp3').replace('x-m4a','m4a');return {name:nm+'.'+ext,type:blob.type||'application/octet-stream',data:blob}}};
 /* WAV 16 bits : une prise calée démarre une mesure avant la grille (le décompte), comme le MIDI du pack */
 async function wavOf(t,blob){
   if(!audio())throw {code:'audio'};
