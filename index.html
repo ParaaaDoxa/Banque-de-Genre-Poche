@@ -95,6 +95,7 @@ main{max-width:560px;margin:auto;padding:14px 18px}
 .sug button{font-size:14px;padding:4px 10px;line-height:1.25;text-align:left}
 .hd{display:flex;flex-direction:column;align-items:flex-start;width:100%;min-height:48px;margin:-4px 0 0;padding:2px 86px 2px 0;border:0;background:transparent;text-align:left;border-radius:10px}
 .hl{font:700 17px "IBM Plex Sans",sans-serif}.hs{font-size:14px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.secs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.secs .tg{display:flex;flex-direction:column;align-items:center;min-height:48px;padding:4px 10px;font-weight:700}.secs .tg small{font-weight:400;font-size:12px}
 .cell.shut{padding-bottom:8px}.cell.shut>:not(.hd):not(.lock){display:none!important}
 .my{display:grid;gap:8px}.my input,.my textarea,.my select{width:100%;font-size:16px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;margin:0}
 .my textarea{min-height:70px;resize:vertical}.myl{display:flex;align-items:center;gap:8px}.myl span{flex:1}
@@ -397,7 +398,25 @@ let resumed=false;
 try{const o=JSON.parse(localStorage.getItem(SK)||'null');if(o&&Array.isArray(o.seq)&&o.seq.length>=2){S=Object.assign(S,o);resumed=true}}catch(e){}
 if(typeof S.cons==='number')S.cons=S.cons>=0?'b'+S.cons:'';
 S.open=S.open||{};if(S.open.rec===undefined)S.open.rec=true;
-function save(){try{localStorage.setItem(SK,JSON.stringify(S))}catch(e){}}
+function secSync(){if(Array.isArray(S.secs)&&S.secs[S.sec])S.secs[S.sec].seq=S.seq.map(cl)}
+function save(){secSync();try{localStorage.setItem(SK,JSON.stringify(S))}catch(e){}}
+/* sections : la suite affichée (S.seq) est toujours celle de la section choisie */
+const ZERO=()=>[{d:0,s7:false,len:1,inv:0,hits:1},{d:0,s7:false,len:1,inv:0,hits:1}];
+function secGo(j){if(!Array.isArray(S.secs)||!S.secs[j])return;secSync();S.sec=j;S.seq=S.secs[j].seq.map(cl);if(S.seq.length<1)S.seq=ZERO();S.lp=[];sel=-1}
+function secOn(){const st=OPSTR[G().p]||{s:[['A',8],['B',8]]};S.secs=st.s.map(([n,b])=>({n,bars:b,seq:S.seq.map(cl)}));S.sec=0;S.secMode=S.secMode||'chain'}
+function secHtml(){
+  if(!Array.isArray(S.secs)||!S.secs.length)return `<section data-t="grille" class="cell">${hd('secs','🧩 Structure','une seule suite')}<div class="lab">Découpe le morceau en sections (Intro, Couplet…), chacune avec sa suite.</div><button data-a="secon" style="width:100%;margin-top:6px">🧩 Découper en sections · modèle ${esc(G().n)}</button></section>`;
+  const c=S.secs[S.sec]||S.secs[0];
+  return `<section data-t="grille" class="cell">${hd('secs','🧩 Structure',S.secs.length+' sections · '+(S.secMode==='stay'?'⟲ reste sur '+esc(c.n):'⇉ enchaîne'))}
+   <div class="lab">Touche une section = afficher et modifier sa suite</div>
+   <div class="secs">${S.secs.map((x,j)=>`<button class="tg" data-a="sec" data-i="${j}" aria-pressed="${j===S.sec}">${j===S.sec?'● ':''}${esc(x.n)}<small>${x.bars} mes.</small></button>`).join('')}</div>
+   <div class="row" style="margin-top:8px"><button class="tg" data-a="secmode" data-v="chain" aria-pressed="${S.secMode!=='stay'}" style="flex:1">${S.secMode!=='stay'?'☑':'☐'} ⇉ Enchaîner</button><button class="tg" data-a="secmode" data-v="stay" aria-pressed="${S.secMode==='stay'}" style="flex:1">${S.secMode==='stay'?'☑':'☐'} ⟲ Rester sur la section</button></div>
+   <div class="lab">« ${esc(c.n)} »</div>
+   <div class="row tempo"><span class="lab" style="padding:0;flex:1">Longueur</span><button data-a="secbars" data-v="-1" aria-label="Moins de mesures">−</button><div class="val" style="font-size:18px;flex:0 0 96px;white-space:nowrap">${c.bars} mes.</div><button data-a="secbars" data-v="1" aria-label="Plus de mesures">+</button></div>
+   <div class="row"><button data-a="secren" style="flex:1">✎ Renommer</button>${S.sec>0?'<button data-a="seccopy" style="flex:1">⧉ Reprendre la suite précédente</button>':''}<button data-a="seczero" style="flex:1">○ Repartir de zéro</button></div>
+   <div class="row"><button data-a="secadd" data-v="copy" style="flex:1">＋ Section (même suite)</button><button data-a="secadd" data-v="zero" style="flex:1">＋ Section (vide)</button></div>
+   <div class="row"><button data-a="secdel" style="flex:1">✕ Retirer « ${esc(c.n)} »</button><button data-a="secoff" style="flex:1">Une seule suite</button></div></section>`}
+
 const G=()=>GENRES[S.g]||GENRES[0];
 let sel=-1,fsel=-1,sug=null,stTxt='',wakeTxt='';
 let liveOn=false,lvSel=0,lvInst=null,lvIx=-1,tours=0;
@@ -429,6 +448,7 @@ function renderJam(){
    <div class="row"><button data-a="scale" style="flex:1">🔊 Écouter la gamme de ${FR[S.key]} ${MODES[S.mode].n}</button></div>
    <div class="lab">Mode · couleur</div>
    <div class="modes">${Object.keys(MODES).map(m=>`<button class="tg" data-a="mode" data-v="${m}" aria-pressed="${m===S.mode}"><b>${MODES[m].n}</b>${MODES[m].c}</button>`).join('')}</div>${lockBtn('key')}</section>
+  ${secHtml()}
   <section data-t="${JT.prog}" class="cell${S.lock.prog?' on':''}">${hd('prog','Accords · '+S.seq.length+'/8',esc(chs.map(x=>x.name).join(' – ')))}<div class="lab">Touche une tuile = écouter et modifier</div>
    <div class="chords">${chs.map((x,i)=>`<button class="ch${i===sel?' sel':''}" data-a="ch" data-i="${i}"><b>${esc(x.name)}</b><small>${esc(x.rn)}</small><small>${x.pcs.map(p=>NOTES[p]).join(' ')}</small><small>${lenTxt(S.seq[i].len)}</small></button>`).join('')}</div><div class="row"><button data-a="rprog" style="flex:1">🎲 Nouvelle suite · ${S.seq.length} accords</button></div>`;
   if(sel>=0&&S.seq[sel]){
@@ -665,7 +685,7 @@ function hit(t,type){
 }
 
 /* boucle : tourne jusqu'à Stop */
-let curHit=1,curTot=16,play=false,timer=null,nextT=0,countIn=0,step=0,ci=0,left=0,playIdx=-1,curCh=null,wl=null;
+let secSteps=0,curHit=1,curTot=16,play=false,timer=null,nextT=0,countIn=0,step=0,ci=0,left=0,playIdx=-1,curCh=null,wl=null;
 const sd=()=>60/(S.half?S.bpm/2:S.bpm)/4;
 function mark(i){const chg=i!==playIdx;playIdx=i;document.querySelectorAll('.ch').forEach(b=>b.classList.toggle('play',+b.dataset.i===i));if(chg)renderInst()}
 function status(t){stTxt=t;const e=$('st');if(e)e.textContent=t}
@@ -678,7 +698,7 @@ document.addEventListener('visibilitychange',()=>{if(play&&document.visibilitySt
 /* boucle d'entraînement : S.lp = indices des accords qui tournent (vide = toute la suite) */
 function ord(){const n=S.seq.length,l=(Array.isArray(S.lp)?S.lp:[]).filter(i=>Number.isInteger(i)&&i>=0&&i<n);return l.length?[...new Set(l)].sort((a,b)=>a-b):S.seq.map((_,i)=>i)}
 function start(){
-  if(!audio())return;play=true;nextT=ac.currentTime+.12;countIn=S.count?16:0;step=0;ci=0;left=0;tours=0;loop0=nextT+countIn*sd();
+  if(!audio())return;play=true;nextT=ac.currentTime+.12;countIn=S.count?16:0;step=0;ci=0;secSteps=0;left=0;tours=0;loop0=nextT+countIn*sd();
   timer=setInterval(tick,25);renderJam();wake(true);
 }
 function stop(){const r=rec&&rec.sync;if(tkSrc){try{tkSrc.stop()}catch(e){}tkSrc=null}play=false;clearInterval(timer);cut();mark(-1);status('');wake(false);renderJam();if(r)recStop()}
@@ -686,6 +706,8 @@ function tick(){while(nextT<ac.currentTime+.12){sched(nextT);nextT+=sd()}}
 function sched(t){
   const at=f=>setTimeout(f,Math.max(0,(t-ac.currentTime)*1000));
   if(countIn>0){if(countIn%4===0){hit(t,countIn===16?'C':'c');const n=countIn/4;at(()=>status('◌ Décompte · '+n))}countIn--;return}
+  if(left<=0&&Array.isArray(S.secs)&&S.secs.length>1&&S.secMode!=='stay'&&secSteps>=(S.secs[S.sec]||{bars:8}).bars*16){
+    secGo((S.sec+1)%S.secs.length);secSteps=0;ci=0;at(()=>{renderJam();if(liveOn)liveRender()})}
   const sq=S.seq;
   const od=ord();
   if(left<=0){ci%=od.length;if(ci===0)tours++;const ri=od[ci],c=sq[ri],steps=Math.max(1,Math.round(c.len*16));curCh=chord(S.key,S.mode,c);
@@ -697,7 +719,7 @@ function sched(t){
   if(S.metro&&b%4===0)hit(t,b===0?'C':'c');
   if(S.drums){const p=PAT[G().p];if(p.k[b]==='x')hit(t,'k');if(p.s[b]==='x')hit(t,'s');if(p.h[b]==='x')hit(t,'h')}
   if(liveOn){const ix=od[(ci-1+od.length)%od.length],tot=Math.max(1,Math.round(sq[ix].len*16)),pos=tot-left;at(()=>liveTick(ix,pos,tot))}
-  left--;step++;
+  left--;step++;secSteps++;
 }
 function tonic(){if(play||!audio())return;playChord(chord(S.key,S.mode,{d:0,s7:false}),ac.currentTime+.02,1.1,S.timbre)}
 function scale(){if(play||!audio())return;const b=57+((S.key-9+12)%12),st=MODES[S.mode].s,t0=ac.currentTime+.05,dt=.32;
@@ -750,6 +772,16 @@ $('jam').addEventListener('click',e=>{
   else if(a==='jt'){jtab(b.dataset.v);return}
   else if(a==='live'){liveOpen();return}
   else if(a==='fold'){S.open=S.open||{};S.open[b.dataset.s]=!S.open[b.dataset.s]}
+  else if(a==='secon'){secOn()}
+  else if(a==='sec'){secGo(+b.dataset.i)}
+  else if(a==='secmode'){S.secMode=b.dataset.v}
+  else if(a==='secbars'){const c=S.secs[S.sec];c.bars=clamp(c.bars+ +b.dataset.v*(c.bars>=8||+b.dataset.v>0&&c.bars>=4?4:1),1,128)}
+  else if(a==='secren'){const c=S.secs[S.sec],n=prompt('Nom de la section',c.n);if(n&&n.trim())c.n=n.trim().slice(0,24)}
+  else if(a==='seccopy'){if(S.sec>0){secSync();S.seq=S.secs[S.sec-1].seq.map(cl);S.lp=[];sel=-1}}
+  else if(a==='seczero'){S.seq=ZERO();S.lp=[];sel=-1;toast('○ Suite vide · touche une tuile pour choisir l\'accord')}
+  else if(a==='secadd'){secSync();const c=S.secs[S.sec],x={n:'Section '+(S.secs.length+1),bars:8,seq:b.dataset.v==='zero'?ZERO():c.seq.map(cl)};S.secs.splice(S.sec+1,0,x);secGo(S.sec+1)}
+  else if(a==='secdel'){if(S.secs.length<=1){S.secs=null}else{if(!b.dataset.c){b.dataset.c=1;b.textContent='Sûr ? Sa suite sera perdue';return}const j=S.sec;S.secs.splice(j,1);S.sec=Math.min(j,S.secs.length-1);S.seq=S.secs[S.sec].seq.map(cl);S.lp=[];sel=-1}}
+  else if(a==='secoff'){if(!b.dataset.c){b.dataset.c=1;b.textContent='Sûr ? Seule « '+S.secs[S.sec].n+' » reste';return}S.secs=null}
   else if(a==='cfold'){S.shut=S.shut||{};S.shut[b.dataset.s]=!S.shut[b.dataset.s]}
   else if(a==='inst'){const k=b.dataset.k;S.inst[k]=!S.inst[k];if(S.cons&&!curCons())newCons()}
   else if(a==='cno')S.cons='';
@@ -908,6 +940,7 @@ function bankObj(x){const o={format:'poche-idee',v:1,name:String(x.name||''),cre
   seq:Array.isArray(x.seq)?x.seq.map(cl):[],timbre:String(x.timbre||''),inst:String(x.inst||''),cons:String(x.cons||''),where:String(x.where||''),note:String(x.note||''),tags:tagsOf(x),
   takes:takesOf(x).map((t,i)=>({inst:t.inst,instrument:INSTN[t.inst],dur:t.dur,bpm:t.bpm,synced:t.off!=null,shiftMs:Math.round(+t.shift||0),created:t.created,file:wavName(x,t,i)+'.wav'}))};
   if(o.seq.length&&o.mode!=null&&o.keyIdx!=null)o.chordsDetail=o.seq.map(c=>{const ch=chord(o.keyIdx,o.mode,c);return {name:ch.name,rn:ch.rn,notes:ch.pcs.map(p=>NOTES[p]),midi:ch.midi,len:c.len}});
+  if(Array.isArray(x.secs)&&x.secs.length&&o.mode!=null&&o.keyIdx!=null)o.sections=x.secs.map(c=>({name:String(c.n||''),bars:+c.bars||8,seq:(c.seq||[]).map(cl),chords:(c.seq||[]).map(q=>chord(o.keyIdx,o.mode,cl(q)).name).join(' – ')}));
   return o}
 window.PocheBank=bankObj;
 async function saveMidi(x,b){
@@ -924,6 +957,7 @@ function makeIdea(){
     chords:chs.map((c,i)=>c.name+(S.seq[i].len!==1?' ('+(S.seq[i].len===.5?'½':S.seq[i].len)+')':'')).join(' – '),
     cons:cs?cs.t:'',inst:Object.keys(INSTN).filter(i=>S.inst[i]).map(i=>INSTN[i]).join(', '),
     where:wh,tags:[],name:g.n+' '+NOTES[S.key]+' '+S.bpm,note:'',created:Date.now(),status:'raw'};
+  secSync();if(Array.isArray(S.secs)&&S.secs.length)x.secs=S.secs.map(c=>({n:c.n,bars:c.bars,seq:c.seq.map(cl)}));
   x.id='i'+x.created.toString(36)+Math.random().toString(36).slice(2,6);
   return x;
 }
@@ -934,7 +968,8 @@ function replay(x){
   if(+x.bpm)S.bpm=clamp(Math.round(+x.bpm),40,220);
   const sq=x.seq.filter(c=>c&&Number.isInteger(c.d)).slice(0,8).map(cl);
   if(sq.length>=2)S.seq=sq;
-  sel=-1;save();renderJam();tab('t');jtab('grille');
+  if(Array.isArray(x.secs)&&x.secs.length){S.secs=x.secs.map(c=>({n:String(c.n||'Section').slice(0,24),bars:clamp(+c.bars||8,1,128),seq:(Array.isArray(c.seq)?c.seq:[]).slice(0,8).map(cl)}));S.sec=0;S.seq=S.secs[0].seq.length?S.secs[0].seq.map(cl):S.seq}else S.secs=null;
+  S.lp=[];sel=-1;save();renderJam();tab('t');jtab('grille');
 }
 $('qS').addEventListener('input',e=>{CF.q=e.target.value.trim();list()});
 ['fG','fK','fT','fS'].forEach(id=>$(id).addEventListener('change',e=>{CF[{fG:'g',fK:'k',fT:'t',fS:'s'}[id]]=e.target.value;list()}));
@@ -1207,7 +1242,11 @@ function lvPos(ch,c){const k=lvInst&&S.inst[lvInst]?lvInst:lvInstList()[0];lvIns
   if(k==='op1')return `<div class="lvpos">${op1Svg(ch.midi)}</div>`;
   if(k==='vln')return `<div class="lvpos"><div class="pills">${[...new Set(ch.midi.map(m=>m%12))].map(p=>`<span class="pill full">● ${FR[p]}</span>`).join('')}</div></div>`;
   return '<p class="legend">Choisis un instrument en haut, à côté de « Poche ».</p>'}
-function lvStruct(){const st=OPSTR[G().p];if(!st)return '';const bars=Math.floor(step/16);let acc=0,cur=-1;
+function lvStruct(){
+  if(Array.isArray(S.secs)&&S.secs.length){const c=S.secs[S.sec],rest=Math.max(0,c.bars-Math.floor(secSteps/16));
+    return `<div class="lvst">${S.secs.map((x,j)=>`<button class="pill${j===S.sec?' full':''}" data-l="sec" data-i="${j}">${j===S.sec?'▶ ':''}${esc(x.n)} ${x.bars}</button>`).join('')}</div>
+     <div class="lvnx">${S.secMode==='stay'?'⟲ Reste sur <b>'+esc(c.n)+'</b>':!play?'⇉ Enchaîne les sections':S.secs.length>1?`dans ${rest} mes. : <b>${esc(S.secs[(S.sec+1)%S.secs.length].n)}</b>`:''}</div>`}
+  const st=OPSTR[G().p];if(!st)return '';const bars=Math.floor(step/16);let acc=0,cur=-1;
   st.s.forEach(([n,b],j)=>{if(cur<0&&bars<acc+b)cur=j;if(cur<0)acc+=b});
   const nx=cur>=0?acc+st.s[cur][1]-bars:0;
   return `<div class="lvst">${st.s.map(([n,b],j)=>`<span class="pill${j===cur?' full':''}">${j===cur?'▶ ':j<cur||cur<0?'✓ ':''}${esc(n)} ${b}</span>`).join('')}</div>
@@ -1281,6 +1320,7 @@ function liveClick(ev){const b=ev.target.closest('button');if(!b)return;const a=
   else if(a==='rstop'){recStop();return}
   else if(a==='panel')lvPanel=!lvPanel;
   else if(a==='lpmode')lvLoop=!lvLoop;
+  else if(a==='sec'){secGo(+b.dataset.i);secSteps=0;if(play){ci=0;left=0}renderJam()}
   else if(a==='lpall'){S.lp=[];lvLoop=false}
   else if(a==='lp'){const j=+b.dataset.i,cur=ord(),all=cur.length===sq.length;let l=all?[]:cur.slice();l=l.includes(j)?l.filter(x=>x!==j):l.concat(j);S.lp=l.length===sq.length?[]:l}
   else if(a==='tkdel'){if(!b.dataset.c){b.dataset.c=1;b.textContent='Sûr ?';return}const p=lvTakes.splice(+b.dataset.i,1)[0];if(p)URL.revokeObjectURL(p.url);if(!lvTakes.length)lvPanel=false}
