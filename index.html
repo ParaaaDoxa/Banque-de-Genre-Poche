@@ -437,6 +437,7 @@ function renderJam(){
      ${Number.isInteger(c.k)?`<div class="row"><button data-a="home" style="flex:1">↩ Revenir en ${NOTES[S.key]} ${MODES[S.mode].n}</button></div>`:''}
      <div class="lab">Renversement · basse = 1re note jouée</div><div class="degs" style="grid-template-columns:repeat(2,minmax(0,1fr))">${cc.iv.map((_,j)=>{const x=chord(S.key,S.mode,Object.assign({},c,{inv:j}));return `<button class="tg" data-a="inv" data-v="${j}" aria-pressed="${j===cc.inv}"><b>${INVN[j]}</b>${esc(x.name)} · basse ${FR[x.midi[0]%12]}</button>`}).join('')}</div>
      <div class="lab">Durée</div><div class="row" style="margin-top:4px">${[.5,1,2].map(v=>`<button class="tg" data-a="len" data-v="${v}" aria-pressed="${c.len===v}" style="flex:1">${v===.5?'½':v} mesure${v===2?'s':''}</button>`).join('')}</div>
+     <div class="lab">Frappes par mesure</div><div class="row" style="margin-top:4px">${HITS.map(v=>`<button class="tg" data-a="hits" data-v="${v}" aria-pressed="${(c.hits||1)===v}" style="flex:1">${v===1?'1 · tenu':v+'×'}</button>`).join('')}</div>
      <div class="row"><button data-a="mv" data-v="-1" ${sel===0?'disabled':''} aria-label="Déplacer à gauche">◀</button><button data-a="mv" data-v="1" ${sel===S.seq.length-1?'disabled':''} aria-label="Déplacer à droite">▶</button><button data-a="rm" ${S.seq.length<=2?'disabled':''} style="flex:1">✕ Retirer</button><button data-a="close" style="flex:1">✓ Fini</button></div></div>`;
   }
   if(S.seq.length<8){
@@ -663,7 +664,7 @@ function hit(t,type){
 }
 
 /* boucle : tourne jusqu'à Stop */
-let play=false,timer=null,nextT=0,countIn=0,step=0,ci=0,left=0,playIdx=-1,curCh=null,wl=null;
+let curHit=1,curTot=16,play=false,timer=null,nextT=0,countIn=0,step=0,ci=0,left=0,playIdx=-1,curCh=null,wl=null;
 const sd=()=>60/(S.half?S.bpm/2:S.bpm)/4;
 function mark(i){const chg=i!==playIdx;playIdx=i;document.querySelectorAll('.ch').forEach(b=>b.classList.toggle('play',+b.dataset.i===i));if(chg)renderInst()}
 function status(t){stTxt=t;const e=$('st');if(e)e.textContent=t}
@@ -684,7 +685,9 @@ function sched(t){
   if(countIn>0){if(countIn%4===0){hit(t,countIn===16?'C':'c');const n=countIn/4;at(()=>status('◌ Décompte · '+n))}countIn--;return}
   const sq=S.seq;
   if(left<=0){ci%=sq.length;if(ci===0)tours++;const c=sq[ci],steps=Math.max(1,Math.round(c.len*16));curCh=chord(S.key,S.mode,c);
-    playChord(curCh,t,steps*sd()*.97,S.timbre);left=steps;const i=ci,nm=curCh.name;at(()=>{mark(i);status('▶ Accord '+(i+1)+'/'+sq.length+' · '+nm+(S.half?' · ½ tempo':''))});ci++}
+    curHit=HITS.includes(c.hits)?c.hits:1;curTot=steps;const hs=16/curHit;
+    playChord(curCh,t,(curHit>1?Math.min(hs,steps):steps)*sd()*(curHit>1?.9:.97),S.timbre);left=steps;const i=ci,nm=curCh.name;at(()=>{mark(i);status('▶ Accord '+(i+1)+'/'+sq.length+' · '+nm+(S.half?' · ½ tempo':''))});ci++}
+  else if(curHit>1){const hs=16/curHit;if((curTot-left)%hs===0)playChord(curCh,t,Math.min(hs,left)*sd()*.9,S.timbre)}
   else if(S.timbre==='pluck'&&step%4===0)playChord(curCh,t,sd()*3,'pluck');
   const b=step%16;
   if(S.metro&&b%4===0)hit(t,b===0?'C':'c');
@@ -716,6 +719,7 @@ $('jam').addEventListener('click',e=>{
   else if(a==='mod'){if(sq.length<=6){const lc=chord(S.key,S.mode,sq[sq.length-1]),t=mods(lc.key,lc.mode)[+b.dataset.v];
     sq.push({d:4,s7:true,len:1,k:t.k,m:'maj'},{d:0,s7:false,len:1,k:t.k,m:t.m});sel=sq.length-1;listen(sel)}}
   else if(a==='len')sq[sel].len=+b.dataset.v;
+  else if(a==='hits')sq[sel].hits=+b.dataset.v;
   else if(a==='mv'){const j=sel+ +b.dataset.v;[sq[sel],sq[j]]=[sq[j],sq[sel]];sel=j}
   else if(a==='rm'){if(sq.length>2){sq.splice(sel,1);sel=Math.min(sel,sq.length-1)}}
   else if(a==='close')sel=-1;
@@ -866,14 +870,16 @@ function toast(t,lab,fn){
   clearTimeout(tt);tt=setTimeout(()=>e.remove(),6000);
 }
 /* MIDI : format 0, 480 tics par noire, une boucle, livré dans un .zip */
-function cl(c){const o={d:clamp(c.d|0,0,6),s7:!!c.s7,len:[.5,1,2].includes(c.len)?c.len:1,inv:clamp(c.inv|0,0,3)};if(Number.isInteger(c.k)&&MODES[c.m]){o.k=clamp(c.k,0,11);o.m=c.m}return o}
+const HITS=[1,2,4,8];
+function cl(c){const o={d:clamp(c.d|0,0,6),s7:!!c.s7,len:[.5,1,2,3,4].includes(c.len)?c.len:1,inv:clamp(c.inv|0,0,3),hits:HITS.includes(c.hits)?c.hits:1};if(Number.isInteger(c.k)&&MODES[c.m]){o.k=clamp(c.k,0,11);o.m=c.m}return o}
 function vlq(n){const b=[n&127];while(n>>=7)b.unshift((n&127)|128);return b}
 function midiBytes(x,lead){
   const bpm=clamp(+x.bpm||120,40,220),us=Math.round(6e7/bpm),key=clamp(x.keyIdx|0,0,11),mode=MODES[x.mode]?x.mode:'min';
   const ev=[0,255,81,3,us>>16&255,us>>8&255,us&255, 0,255,88,4,4,2,24,8];
-  x.seq.forEach((c,j)=>{const ch=chord(key,mode,cl(c)),len=Math.round(([.5,1,2].includes(c.len)?c.len:1)*1920);
-    ch.midi.forEach((m,i)=>ev.push(...vlq(lead&&!j&&!i?1920:0),144,m+12,90));
-    ch.midi.forEach((m,i)=>ev.push(...vlq(i?0:len),128,m+12,0))});
+  x.seq.forEach((c,j)=>{const cc=cl(c),ch=chord(key,mode,cc),len=Math.round(cc.len*1920),hl=cc.hits>1?1920/cc.hits:len;
+    for(let o=0,k=0;o<len;o+=hl,k++){const d=Math.min(hl,len-o);
+      ch.midi.forEach((m,i)=>ev.push(...vlq(lead&&!j&&!k&&!i?1920:0),144,m+12,90));
+      ch.midi.forEach((m,i)=>ev.push(...vlq(i?0:d),128,m+12,0))}});
   ev.push(0,255,47,0);
   const L=ev.length;
   return new Uint8Array([77,84,104,100,0,0,0,6,0,0,0,1,1,224,77,84,114,107,L>>>24&255,L>>16&255,L>>8&255,L&255,...ev]);
@@ -1217,6 +1223,8 @@ function liveRender(){const e=$('live');if(!e||!liveOn)return;
     <div class="lvrow"><button class="tg" data-l="metro" aria-pressed="${S.metro}">${S.metro?'☑':'☐'} Métro</button><button class="tg" data-l="drums" aria-pressed="${S.drums}">${S.drums?'☑':'☐'} Rythme</button></div>
     <div class="lab" style="padding:0">Mesures de ${esc(ch.name)}</div>
     <div class="lvrow"><button data-l="len" data-v="-1" ${c.len<=.5?'disabled':''} aria-label="Retirer une mesure">−</button><div class="val">${c.len===.5?'½':c.len}</div><button data-l="len" data-v="1" ${c.len>=4?'disabled':''} aria-label="Ajouter une mesure">＋</button></div>
+    <div class="lab" style="padding:0">Frappes par mesure</div>
+    <div class="lvrow"><button data-l="hits" data-v="-1" ${(c.hits||1)<=1?'disabled':''} aria-label="Moins de frappes">−</button><div class="val">${(c.hits||1)===1?'1 · tenu':c.hits+'×'}</div><button data-l="hits" data-v="1" ${(c.hits||1)>=8?'disabled':''} aria-label="Plus de frappes">＋</button></div>
     ${lvRecHtml()}
     <button data-l="out">✕ Sortir</button></div>${lvPanel&&lvTakes.length?lvTakesHtml():''}`}
 let lvTakes=[],lvPanel=false;
@@ -1261,6 +1269,7 @@ function liveClick(ev){const b=ev.target.closest('button');if(!b)return;const a=
   else if(a==='metro')S.metro=!S.metro;
   else if(a==='drums')S.drums=!S.drums;
   else if(a==='len'){const k=LENS.indexOf(sq[i].len),j=clamp((k<0?1:k)+ +b.dataset.v,0,LENS.length-1);sq[i].len=LENS[j]}
+  else if(a==='hits'){const k=HITS.indexOf(sq[i].hits||1);sq[i].hits=HITS[clamp((k<0?0:k)+ +b.dataset.v,0,HITS.length-1)]}
   else if(a==='sel'){lvSel=+b.dataset.i;if(!play)listen(lvSel)}
   else if(a==='inst'){const L=lvInstList();lvInst=L[(L.indexOf(lvInst)+1)%L.length]}
   else if(a==='rgo'){S.recSync=true;lvPanel=false;recStart(true);return}
