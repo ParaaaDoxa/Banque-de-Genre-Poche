@@ -838,7 +838,7 @@ async function del(id){
   if(local){ideas=ideas.filter(x=>x.id!==id);saveLocal();list();return}
   try{await db.collection('ideas').doc(id).delete()}catch(e){note('Suppression impossible, réessaie.')}
 }
-function open(x){
+function openIdea(x){
   editing=x;$('sheet').classList.remove('hide');
   $('fTitle').textContent=x.created?'Modifier l\'idée':'Garder l\'idée';
   $('recap').textContent=x.genre?summary(x)+' · '+x.chords:'Idée libre';
@@ -894,7 +894,7 @@ async function saveMidi(x,b){
   try{await dl.save({filename:base+'.mid',data:midiBytes(x)});b.textContent='⬇ Enregistré ✓'}
   catch(e){const c=e&&e.code;b.textContent=c==='declined'?'⬇ Annulé':c==='host_unavailable'?'⬇ Ouvre la page dans un navigateur':c==='rate_limited'?'⬇ Patiente puis réessaie':'⬇ Indisponible ici'}
 }
-function keep(){const x=makeIdea();put(x);toast('✓ Gardé · ◌ brute','Nommer, noter',()=>open(Object.assign({},x)))}
+function keep(){const x=makeIdea();put(x);toast('✓ Gardé · ◌ brute','Nommer, noter',()=>openIdea(Object.assign({},x)))}
 function makeIdea(){
   const g=G(),chs=S.seq.map(c=>chord(S.key,S.mode,c));
   const k=NOTES[S.key]+' '+MODES[S.mode].n,cs=curCons();
@@ -917,7 +917,7 @@ function replay(x){
 }
 $('qS').addEventListener('input',e=>{CF.q=e.target.value.trim();list()});
 ['fG','fK','fT','fS'].forEach(id=>$(id).addEventListener('change',e=>{CF[{fG:'g',fK:'k',fT:'t',fS:'s'}[id]]=e.target.value;list()}));
-$('bBlank').onclick=()=>open({where:WHERE[1]});
+$('bBlank').onclick=()=>openIdea({where:WHERE[1]});
 $('bCancel').onclick=()=>{$('sheet').classList.add('hide');editing=null};
 $('form').addEventListener('submit',e=>{
   e.preventDefault();const x=Object.assign({},editing);
@@ -934,7 +934,7 @@ $('list').addEventListener('click',e=>{
   if(a==='rp'){S.half=!!x.half;if(TIMBRES[x.timbre])S.timbre=x.timbre;if(x.inst){const n=String(x.inst).split(', ');Object.keys(INSTN).forEach(i=>S.inst[i]=n.includes(INSTN[i]))}replay(x)}
   if(a==='st')put(Object.assign({},x,{status:NX[stOf(x)]}));
   if(a==='mid')saveMidi(x,b);
-  if(a==='ed')open(Object.assign({},x));
+  if(a==='ed')openIdea(Object.assign({},x));
   if(a==='del'){const tk=takesOf(x);if(b.dataset.c){del(id);if(as)tk.forEach(t=>as.delete(t.id).catch(()=>{}))}else{b.dataset.c=1;b.textContent=tk.length?'Confirmer ? (efface aussi '+tk.length+' prise'+(tk.length>1?'s':'')+')':'Confirmer ?'}}
   if(a==='rec'){replay(x);recTarget=x.id;S.recSync=true;S.open.rec=true;save();renderJam();jtab('rec')}
   if(a==='pack')savePack(x,b);
