@@ -898,6 +898,7 @@ function bankObj(x){const o={format:'poche-idee',v:1,name:String(x.name||''),cre
   takes:takesOf(x).map((t,i)=>({inst:t.inst,instrument:INSTN[t.inst],dur:t.dur,bpm:t.bpm,synced:t.off!=null,shiftMs:Math.round(+t.shift||0),created:t.created,file:wavName(x,t,i)+'.wav'}))};
   if(o.seq.length&&o.mode!=null&&o.keyIdx!=null)o.chordsDetail=o.seq.map(c=>{const ch=chord(o.keyIdx,o.mode,c);return {name:ch.name,rn:ch.rn,notes:ch.pcs.map(p=>NOTES[p]),midi:ch.midi,len:c.len}});
   return o}
+window.PocheBank=bankObj;
 function toBanque(x,b){
   const row=b.parentElement;if(row.querySelector('.bkx')){row.querySelector('.bkx').remove();return}
   const d=document.createElement('div');d.className='bkx';d.style.cssText='flex-basis:100%;display:flex;gap:8px;flex-wrap:wrap';

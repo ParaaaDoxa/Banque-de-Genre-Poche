@@ -3,12 +3,14 @@
    Fusion : pour chaque idée ou défi, la version la plus récente (_u) gagne ; les suppressions (_del) aussi. */
 (()=>{
 const CLIENT_ID='1040691315040-q8a60k0fklu06t7sv3tnd8nrfv7gag3q.apps.googleusercontent.com';
-const SCOPE='https://www.googleapis.com/auth/drive.appdata';
+const SCOPE='https://www.googleapis.com/auth/drive.appdata https://www.googleapis.com/auth/drive.file';
+const FSCOPE='https://www.googleapis.com/auth/drive.file',FICHES='Poche-fiches.json',FID='poche-drive-fiches-id',FSUM='poche-drive-fiches-sum';
 const FILE='poche-data.json',COLS=['ideas','defis'],TK='poche-drive-token',ON='poche-drive-on',LAST='poche-drive-last',AUP='poche-drive-audio',ADEL='poche-drive-audio-del';
 const API='https://www.googleapis.com/drive/v3/files',UP='https://www.googleapis.com/upload/drive/v3/files';
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
 let tokenClient=null,busy=false,again=false,timer=null,state='';
 
+function hasFiles(){try{const t=JSON.parse(ls.get(TK)||'null');return !!(t&&String(t.sc||'').includes(FSCOPE))}catch(e){return false}}
 function token(){try{const t=JSON.parse(ls.get(TK)||'null');return t&&t.exp>Date.now()+60e3?t.t:null}catch(e){return null}}
 function loadGis(){return new Promise((ok,ko)=>{if(window.google&&google.accounts&&google.accounts.oauth2)return ok();
   const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=()=>ok();s.onerror=()=>ko(new Error('gis'));document.head.appendChild(s)})}
@@ -16,10 +18,10 @@ function loadGis(){return new Promise((ok,ko)=>{if(window.google&&google.account
    sinon Chrome la bloque sans rien dire. */
 let pending=null;
 function prepare(){return loadGis().then(()=>{if(!tokenClient)tokenClient=google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:SCOPE,
-  callback:r=>{const p=pending;pending=null;if(r&&r.access_token){ls.set(TK,JSON.stringify({t:r.access_token,exp:Date.now()+(+r.expires_in||3600)*1000}));ls.set(ON,'1');p&&p.ok()}else p&&p.ko()},
+  callback:r=>{const p=pending;pending=null;if(r&&r.access_token){ls.set(TK,JSON.stringify({t:r.access_token,exp:Date.now()+(+r.expires_in||3600)*1000,sc:String(r.scope||'')}));ls.set(ON,'1');p&&p.ok()}else p&&p.ko()},
   error_callback:()=>{const p=pending;pending=null;p&&p.ko()}})})}
 function login(){ /* synchrone jusqu'à l'ouverture de la fenêtre */
-  return new Promise((ok,ko)=>{pending={ok,ko};tokenClient.requestAccessToken({prompt:ls.get(ON)?'':'consent'})});
+  return new Promise((ok,ko)=>{pending={ok,ko};tokenClient.requestAccessToken({prompt:ls.get(ON)&&hasFiles()?'':'consent'})});
 }
 async function api(url,opt={}){
   const t=token();if(!t){const e=new Error('auth');e.auth=true;throw e}
@@ -55,9 +57,32 @@ async function sync(){
       await api(`${UP}?uploadType=multipart`,{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+b},
         body:`--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${meta}\r\n--${b}\r\nContent-Type: application/json\r\n\r\n${body}\r\n--${b}--`})}
     await syncAudio();
+    await syncFiches().catch(()=>{});
     ls.set(LAST,String(Date.now()));show('ok');
   }catch(e){show(e.auth?'auth':navigator.onLine?'err':'offline')}
   finally{busy=false;if(again){again=false;soon()}}
+}
+/* Fiches pour la Banque : copie lisible des idées dans un fichier VISIBLE de Drive (Poche-fiches.json).
+   La Banque le lit avec le connecteur Google Drive. Envoi à part : la fusion ci-dessus n'est pas touchée.
+   drive.file : Poche ne voit que les fichiers qu'elle a créés elle-même. */
+async function syncFiches(){
+  if(!hasFiles()||typeof window.PocheBank!=='function')return;
+  const m=window.PocheStore.read('ideas'),fiches=[];
+  for(const id in m){const x=m[id];if(!x||x._del)continue;try{fiches.push(Object.assign({id,updated:+x._u||0},window.PocheBank(x)))}catch(e){}}
+  fiches.sort((a,b)=>(b.created||0)-(a.created||0));
+  const body=JSON.stringify({format:'poche-fiches',v:1,app:'Poche',fiches}),sum=fiches.length+':'+body.length+':'+fiches.reduce((s,f)=>s+f.updated,0);
+  let fid=ls.get(FID);if(fid&&ls.get(FSUM)===sum)return;
+  const full=JSON.stringify(Object.assign({saved:Date.now()},JSON.parse(body)));
+  if(fid){const r=await fetch(`${UP}/${fid}?uploadType=media`,{method:'PATCH',headers:{Authorization:'Bearer '+token(),'Content-Type':'application/json'},body:full});
+    if(r.status===404){fid=null;ls.set(FID,null)}else if(!r.ok)throw new Error('http '+r.status)}
+  if(!fid){const q=encodeURIComponent(`name='${FICHES}' and trashed=false`);
+    const l=await (await api(`${API}?q=${q}&fields=files(id)`)).json();fid=l.files&&l.files[0]&&l.files[0].id;
+    if(fid)await api(`${UP}/${fid}?uploadType=media`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:full});
+    else{const b='poche'+Date.now(),meta=JSON.stringify({name:FICHES,mimeType:'application/json',description:'Fiches de Poche, lues par la Banque de Genres. Mis à jour automatiquement.'});
+      fid=(await (await api(`${UP}?uploadType=multipart&fields=id`,{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+b},
+        body:`--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${meta}\r\n--${b}\r\nContent-Type: application/json\r\n\r\n${full}\r\n--${b}--`})).json()).id}
+    ls.set(FID,fid)}
+  ls.set(FSUM,sum);
 }
 /* prises audio : un fichier Drive par prise (take-<id>), envoyé une fois, téléchargé seulement quand on l'écoute */
 const jget=k=>{try{return JSON.parse(ls.get(k)||'null')}catch(e){return null}};
@@ -93,15 +118,15 @@ function ago(){const l=+ls.get(LAST);if(!l)return '';const m=Math.round((Date.no
 const TXT={off:'☁ Synchro Drive : se connecter à Google',auth:'↻ Synchro en pause : toucher pour reconnecter',offline:'◌ Hors ligne : synchro au retour du réseau',
   busy:'↻ Synchro en cours…',wait:'◌ Préparation de Google…',ready:'☁ Prêt : touche encore pour te connecter',err:'✕ Synchro échouée : toucher pour réessayer'};
 function show(s){state=s;const b=document.getElementById('bSync');if(!b)return;
-  b.textContent=s==='ok'?'✓ Synchro Drive '+ago():TXT[s]||'';b.setAttribute('aria-busy',s==='busy'||s==='wait');b.classList.toggle('act',['off','auth','err','ready'].includes(s))}
+  b.textContent=s==='ok'?(hasFiles()?'✓ Synchro Drive '+ago():'☁ Fiches vers la Banque : toucher pour autoriser'):TXT[s]||'';b.setAttribute('aria-busy',s==='busy'||s==='wait');b.classList.toggle('act',['off','auth','err','ready'].includes(s)||(s==='ok'&&!hasFiles()))}
 function tap(){
   if(state==='busy'||state==='wait')return;
-  if(token()&&state!=='off'){sync();return}
+  if(token()&&state!=='off'&&hasFiles()){sync();return}
   if(!navigator.onLine){show('offline');return}
   if(!tokenClient){show('wait');prepare().then(()=>show('ready')).catch(()=>show('err'));return}
   login().then(sync,()=>show(ls.get(ON)?'auth':'off'));
 }
-function logout(){const t=token();ls.set(TK,null);ls.set(ON,null);ls.set(LAST,null);ls.set(AUP,null);ls.set(ADEL,null);
+function logout(){const t=token();ls.set(TK,null);ls.set(ON,null);ls.set(LAST,null);ls.set(AUP,null);ls.set(ADEL,null);ls.set(FID,null);ls.set(FSUM,null);
   if(t&&window.google&&google.accounts)try{google.accounts.oauth2.revoke(t)}catch(e){}show('off')}
 
 window.PocheSync={sync,tap,logout,fetchAudio,audioDeleted,changed:()=>{if(ls.get(ON))soon()}};
