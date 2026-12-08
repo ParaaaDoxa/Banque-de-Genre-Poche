@@ -120,7 +120,7 @@ ol.plan{margin:4px 0 0;padding-left:22px}ol.plan li{margin:2px 0}
 #st{min-height:24px;text-align:center;font-weight:600;margin-top:8px}
 .actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:4px}
 .ghost{font-weight:600;min-height:54px}
-#jtabs{position:sticky;top:0;z-index:3;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:0 -6px 12px;padding:6px;background:rgba(30,30,30,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+#jtabs{position:sticky;top:0;z-index:3;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:0 -6px 12px;padding:6px;background:rgba(30,30,30,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 #jtabs button{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:58px;padding:4px 2px;font-size:22px;line-height:1;border-radius:12px}
 #jtabs button span{font-size:12px;font-weight:600}
 #jtabs button[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -146,7 +146,10 @@ ol.plan{margin:4px 0 0;padding-left:22px}ol.plan li{margin:2px 0}
 #live .lvr{display:flex;flex-direction:column;gap:8px}#live .lvr .primary{min-height:64px}
 #live .lvrow{display:grid;grid-template-columns:52px 1fr 52px;gap:6px;align-items:center}#live .lvrow .val{text-align:center;font:700 22px var(--mono)}#live .lvrow .tg{grid-column:span 1}
 #live .lvrow:has(.tg){grid-template-columns:1fr 1fr}
-@media (orientation:portrait){#live{grid-template-columns:1fr}}
+#live .lvtk{position:fixed;inset:auto auto 12px 12px;width:min(460px,calc(100vw - 280px));max-height:calc(100vh - 24px);overflow:auto;background:var(--card);border:2px solid var(--ink);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px;z-index:61}
+#live .lvtkh{display:flex;justify-content:space-between;align-items:center}#live .lvtkh button{min-height:40px;min-width:44px}
+#live .lvtkr{display:grid;grid-template-columns:auto 1fr 44px;gap:8px;align-items:center}#live .lvtkr audio{width:100%;height:36px}#live .lvtkr span{font:600 15px var(--mono)}
+@media (orientation:portrait){#live{grid-template-columns:1fr}#live .lvtk{width:calc(100vw - 24px)}}
 nav button{padding:0 6px;font-size:15px;white-space:nowrap}
 .fpick{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.fpick .tg{min-height:44px;font-weight:600;flex:1 0 auto}
 .ipick{display:grid;gap:10px;margin-top:8px}
@@ -156,7 +159,7 @@ nav button{padding:0 6px;font-size:15px;white-space:nowrap}
 .ipick .tg i{margin-left:auto;font-style:normal;font-weight:700}
 </style>
 <main id="v-jam"><div id="jtabs" role="tablist" aria-label="Mini-applis">
-<button role="tab" data-j="grille">🎼<span>Grille</span></button><button role="tab" data-j="loop">🔁<span>Boucle</span></button><button role="tab" data-j="rec">🎙<span>Prise</span></button><button role="tab" data-j="cons">★<span>Défi</span></button>
+<button role="tab" data-j="grille">🎼<span>Grille</span></button><button role="tab" data-j="loop">🔁<span>Boucle</span></button><button role="tab" data-j="cons">★<span>Défi</span></button>
 </div><div id="jam" data-t="inst"></div></main>
 
 <style>
@@ -753,7 +756,6 @@ $('jam').addEventListener('click',e=>{
   else if(a==='rsync')S.recSync=S.recSync===false;
   else if(a==='rgo'){recStart();return}
   else if(a==='rstop'){recStop();return}
-  else if(a==='rimp'){const f=$('rFile');if(f)f.click();return}
   else if(a==='rkeep'){recKeep(b);return}
   else if(a==='rwav'){if(pend)saveWav(pend,b,null,0);return}
   else if(a==='rloop'){if(play)stop();else{S.count=true;start()}save();return}
@@ -774,7 +776,6 @@ $('jam').addEventListener('change',e=>{
   else if(t.id==='sKey')S.key=+t.value;
   else if(t.id==='sMode')S.mode=t.value;
   else if(t.id==='sTb')S.timbre=t.value;
-  else if(t.id==='rFile'){recImport(t.files&&t.files[0]);return}
   else if(t.id==='rDest'){recTarget=t.value;return}
   else return;
   save();renderJam();
@@ -941,7 +942,7 @@ $('list').addEventListener('click',e=>{
   if(a==='mid')saveMidi(x,b);
   if(a==='ed')openIdea(Object.assign({},x));
   if(a==='del'){const tk=takesOf(x);if(b.dataset.c){del(id);if(as)tk.forEach(t=>as.delete(t.id).catch(()=>{}))}else{b.dataset.c=1;b.textContent=tk.length?'Confirmer ? (efface aussi '+tk.length+' prise'+(tk.length>1?'s':'')+')':'Confirmer ?'}}
-  if(a==='rec'){replay(x);recTarget=x.id;S.recSync=true;S.open.rec=true;save();renderJam();jtab('rec')}
+  if(a==='rec'){replay(x);recTarget=x.id;S.recSync=true;save();renderJam();liveOpen()}
   if(a==='pack')savePack(x,b);
   const tid=b.dataset.t,tk=tid&&takesOf(x).find(t=>t.id===tid),ti=tk?takesOf(x).indexOf(tk):-1;if(!tk)return;
   if(a==='tplay')playTake(tk,b);
@@ -953,7 +954,7 @@ $('list').addEventListener('click',e=>{
     b.disabled=true;(as?as.delete(tk.id):Promise.resolve()).catch(()=>{}).then(()=>put(Object.assign({},x,{takes:takesOf(x).filter(t=>t.id!==tid)})))}
 });
 /* prises audio : violon ou ukulélé, rattachées à une idée du carnet (fichier sur l'appareil + copie Drive, pointeur dans l'idée) */
-const RINST={vln:'🎻',uku:'🪕'},AID=/^[0-9a-f]{32}$/;
+const RINST={vln:'🎻',uku:'🪕',op1:'🎹'},AID=/^[0-9a-f]{32}$/;
 function takesOf(x){return Array.isArray(x&&x.takes)?x.takes.filter(t=>t&&AID.test(String(t.id))&&RINST[t.inst]).slice(0,8):[]}
 const fmt=s=>{s=Math.max(0,Math.round(+s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 let as=null,rec=null,pend=null,recTarget='',recMsgTxt='',loop0=0;
@@ -1022,40 +1023,28 @@ function recHtml(){
   }else if(tune){
     const x=ideas.find(y=>y.id===tune.xid);
     h+=`<div class="legend">${esc(x?x.name:'')} · ${RINST[tune.t.inst]} ${INSTN[tune.t.inst]} · ${fmt(tune.t.dur)}</div>${tuneHtml(tune.t,true)}`;
-  }else if(micBlocked){
-    h+=`<div class="chk" style="grid-template-columns:repeat(2,minmax(0,1fr))">${Object.keys(RINST).map(k=>`<button class="tg" data-a="rinst" data-k="${k}" aria-pressed="${k===ri}">${RINST[k]} ${INSTN[k]}</button>`).join('')}</div>
-     <div class="legend">Le micro n'est pas accessible dans l'appli : enregistre avec le dictaphone du téléphone, le clap sert de repère.</div>
-     <ol class="plan"><li>Lance le dictaphone (micro du téléphone, pas celui des Jabra), pose le téléphone près de l'instrument.</li>
-      <li>Reviens ici, mets les Jabra et lance la boucle avec le décompte.</li>
-      <li>👏 Frappe fort dans tes mains <b>sur le 1er clic du décompte</b>, puis joue.</li>
-      <li>Arrête le dictaphone, puis 📁 importe le fichier.</li></ol>
-     <button class="primary" data-a="rloop" style="margin-top:8px">${play?'■ Stop':'▶ Boucle avec décompte'}</button>
-     <div class="row"><button class="tg" data-a="rsync" aria-pressed="${sync}" style="flex:1">${sync?'☑':'☐'} Caler sur le clap dès l'import</button></div>
-     <div class="row"><button data-a="rimp" style="flex:1;font-weight:600">📁 Importer la prise</button></div><input type="file" id="rFile" accept="audio/*,.m4a,.wav,.mp3" hidden>
-     <div class="legend">Le clap compense aussi la latence des écouteurs sans fil : tu l'entends en retard, tu frappes en retard, tu joues en retard, du même retard. Il reste à affiner en ms si besoin.</div>`;
   }else{
     h+=`<div class="chk" style="grid-template-columns:repeat(2,minmax(0,1fr))">${Object.keys(RINST).map(k=>`<button class="tg" data-a="rinst" data-k="${k}" aria-pressed="${k===ri}">${RINST[k]} ${INSTN[k]}</button>`).join('')}</div>
      <div class="row"><button class="tg" data-a="rsync" aria-pressed="${sync}" style="flex:1">${sync?'☑':'☐'} Calée sur la boucle : décompte, puis mesure 1</button></div>
      <button class="primary rec" data-a="rgo" style="margin-top:8px">● Enregistrer · ${INSTN[ri]}</button>
-     <div class="row"><button data-a="rimp" style="flex:1">📁 Importer un fichier audio</button></div><input type="file" id="rFile" accept="audio/*,.m4a,.wav,.mp3" hidden>
      <div class="legend">${sync?'Lance la boucle et la prise ensemble. Casque conseillé, sinon la boucle s\'entend dans la prise. ':''}Micro réglé pour un instrument : sans réduction de bruit ni gain auto. ${recTarget?'Rattachée à « '+esc((ideas.find(x=>x.id===recTarget)||{}).name||'')+' » au moment de garder.':''}</div>`;
   }
   return h+`<div id="recM" class="small" aria-live="polite" style="margin-top:6px">${esc(recMsgTxt)}</div></section>`;
 }
 function setPend(p){if(pend&&pend.url)URL.revokeObjectURL(pend.url);pend=p;if(p){p.mime=String(p.blob.type||'').split(';')[0].trim();p.url=URL.createObjectURL(p.blob)}}
-async function recStart(){
+async function recStart(live){
   if(rec)return;
   const md=navigator.mediaDevices;
-  if(!md||!md.getUserMedia||!window.MediaRecorder){recMsg('◌ Micro indisponible ici : enregistre avec le dictaphone du téléphone puis 📁 Importer.');return}
+  if(!md||!md.getUserMedia||!window.MediaRecorder){recMsg('◌ Micro indisponible sur ce navigateur.');return}
   const sync=S.recSync!==false;
   if(sync){if(!audio())return;if(play)stop()}
   recMsg('◌ Ouverture du micro…');
   let st;
   try{st=await md.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}
-  catch(e){micBlocked=true;recMsg('◌ Micro inaccessible dans l\'appli : passe par le dictaphone, étapes ci-dessus.');if(sync&&play)stop();renderJam();return}
+  catch(e){recMsg('◌ Micro refusé : autorise le micro pour Poche dans Chrome.');if(sync&&play)stop();renderJam();return}
   const mime=['audio/webm;codecs=opus','audio/mp4','audio/webm'].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'';
-  let mr;try{mr=new MediaRecorder(st,Object.assign({audioBitsPerSecond:256000},mime?{mimeType:mime}:{}))}catch(e){st.getTracks().forEach(t=>t.stop());recMsg('◌ Enregistrement impossible sur ce navigateur : 📁 Importe un fichier.');return}
-  const r={mr,st,chunks:[],inst:S.recInst==='uku'?'uku':'vln',sync,t0:performance.now(),off:null,bpm:Math.round(S.half?S.bpm/2:S.bpm)};
+  let mr;try{mr=new MediaRecorder(st,Object.assign({audioBitsPerSecond:256000},mime?{mimeType:mime}:{}))}catch(e){st.getTracks().forEach(t=>t.stop());recMsg('◌ Enregistrement impossible sur ce navigateur.');return}
+  const r={mr,st,chunks:[],live:!!live,inst:live?(RINST[lvInst]?lvInst:'vln'):S.recInst==='uku'?'uku':'vln',sync,t0:performance.now(),off:null,bpm:Math.round(S.half?S.bpm/2:S.bpm)};
   mr.ondataavailable=e=>{if(e.data&&e.data.size)r.chunks.push(e.data)};
   mr.onstop=()=>recDone(r);
   mr.onstart=()=>{r.t0=performance.now();if(!sync||rec!==r)return;const acT=ac.currentTime;start();
@@ -1068,19 +1057,14 @@ async function recStart(){
 }
 function recStop(){const r=rec;if(!r)return;rec=null;r.t1=performance.now();clearInterval(r.iv);
   try{if(r.mr.state!=='inactive')r.mr.stop();else recDone(r)}catch(e){recDone(r)}
-  r.st.getTracks().forEach(t=>t.stop());if(r.sync&&play)stop();else renderJam()}
+  r.st.getTracks().forEach(t=>t.stop());if(r.sync&&play)stop();else renderJam();if(liveOn)liveRender()}
 function recDone(r){if(r.done)return;r.done=1;
-  if(!r.chunks.length){recMsg('◌ Prise vide, rien n\'a été capté.');renderJam();return}
+  if(!r.chunks.length){recMsg('◌ Prise vide, rien n\'a été capté.');renderJam();if(liveOn)liveRender();return}
   const b=new Blob(r.chunks,{type:r.mr.mimeType||r.chunks[0].type||'audio/webm'});
+  if(r.live){const p={blob:b,inst:r.inst,dur:((r.t1||performance.now())-r.t0)/1000,off:r.sync&&r.off!=null?r.off:null,bpm:r.bpm,shift:0};
+    p.mime=String(b.type||'').split(';')[0].trim();p.url=URL.createObjectURL(b);lvTakes.push(p);renderJam();if(liveOn)liveRender();return}
   setPend({blob:b,inst:r.inst,dur:((r.t1||performance.now())-r.t0)/1000,off:r.sync&&r.off!=null?r.off:null,bpm:r.bpm});
   recMsg('Écoute, puis garde-la avec une idée.');S.open.rec=true;renderJam()}
-async function recImport(f){
-  if(!f)return;if(f.size>60*1048576){recMsg('◌ Fichier trop lourd.');return}
-  let dur=0;try{if(audio()){const b=await ac.decodeAudioData(await f.arrayBuffer());dur=b.duration}}catch(e){recMsg('◌ Ce fichier audio n\'est pas lisible ici.');return}
-  const ext=(f.name.match(/\.([a-z0-9]+)$/i)||[])[1]||'',guess={m4a:'audio/mp4',mp4:'audio/mp4',wav:'audio/wav',mp3:'audio/mpeg',ogg:'audio/ogg',webm:'audio/webm',flac:'audio/flac',aac:'audio/aac'}[ext.toLowerCase()]||'';
-  if(play)stop();tune=null;
-  setPend({blob:f.type?f:new Blob([f],{type:guess}),inst:S.recInst==='uku'?'uku':'vln',dur,off:null,shift:0,bpm:Math.round(S.half?S.bpm/2:S.bpm)});recMsg('Fichier importé : garde-le avec une idée.');
-  if(S.recSync!==false)await clapSync(pend);renderJam()}
 /* mp4 et webm sont stockés tels quels ; les autres formats (wav, mp3, ogg…) en texte base64 */
 async function upTake(p){
   const m=p.mime||'',vt=/^(audio|video)\/(mp4|x-m4a|m4a)$/.test(m)?'video/mp4':/^(audio|video)\/webm$/.test(m)?'video/webm':'';
@@ -1228,7 +1212,26 @@ function liveRender(){const e=$('live');if(!e||!liveOn)return;
     <div class="lvrow"><button class="tg" data-l="metro" aria-pressed="${S.metro}">${S.metro?'☑':'☐'} Métro</button><button class="tg" data-l="drums" aria-pressed="${S.drums}">${S.drums?'☑':'☐'} Rythme</button></div>
     <div class="lab" style="padding:0">Mesures de ${esc(ch.name)}</div>
     <div class="lvrow"><button data-l="len" data-v="-1" ${c.len<=.5?'disabled':''} aria-label="Retirer une mesure">−</button><div class="val">${c.len===.5?'½':c.len}</div><button data-l="len" data-v="1" ${c.len>=4?'disabled':''} aria-label="Ajouter une mesure">＋</button></div>
-    <button data-l="out">✕ Sortir</button></div>`}
+    ${lvRecHtml()}
+    <button data-l="out">✕ Sortir</button></div>${lvPanel&&lvTakes.length?lvTakesHtml():''}`}
+let lvTakes=[],lvPanel=false;
+function lvRecHtml(){const k=RINST[lvInst]?lvInst:'vln';
+  return rec&&rec.live?`<button class="primary rec on" data-l="rstop">■ Stop prise · <span id="recT">${fmt((performance.now()-rec.t0)/1000)}</span></button>`
+   :`<button class="primary rec" data-l="rgo" ${rec?'disabled':''}>● Rec ${IEMO[k]}</button>${lvTakes.length?`<button data-l="panel">🎙 ${lvTakes.length} prise${lvTakes.length>1?'s':''} à garder</button>`:''}`}
+function lvTakesHtml(){const dest=recTarget&&ideas.find(x=>x.id===recTarget);
+  return `<div class="lvtk" role="dialog" aria-label="Prises de la session"><div class="lvtkh"><b>🎙 Prises de la session</b><button data-l="panel" aria-label="Fermer">✕</button></div>
+   ${lvTakes.map((p,j)=>`<div class="lvtkr"><span>${j+1}. ${IEMO[p.inst]||''} ${fmt(p.dur)}${p.off!=null?' · ⌖':''}</span><audio controls preload="metadata" src="${esc(p.url)}"></audio><button data-l="tkdel" data-i="${j}" aria-label="Jeter la prise ${j+1}">✕</button></div>`).join('')}
+   <div class="legend">${dest?'Rangées dans « '+esc(dest.name)+' »':'Rangées dans une nouvelle idée avec les réglages actuels'} · 8 prises max par idée.</div>
+   <button class="primary" data-l="tkkeep">💾 Garder ${lvTakes.length>1?'les '+lvTakes.length+' prises':'la prise'}</button></div>`}
+async function lvKeep(btn){if(!lvTakes.length||!as)return;
+  const dest=recTarget?ideas.find(x=>x.id===recTarget):null,room=8-(dest?takesOf(dest).length:0);
+  if(lvTakes.length>room){toast('◌ 8 prises max par idée : jette-en '+(lvTakes.length-room));return}
+  btn.disabled=true;btn.textContent='⏳ Enregistrement…';const tks=[];
+  for(const p of lvTakes){try{const tk=await upTake(p);blobs[tk.id]=p.blob;tks.push(tk)}catch(e){btn.disabled=false;btn.textContent='◌ Échec, réessaie';return}}
+  const x=dest?Object.assign({},dest,{takes:takesOf(dest).concat(tks)}):Object.assign(makeIdea(),{takes:tks,where:WHERE[5]});
+  await put(x);lvTakes.forEach(p=>URL.revokeObjectURL(p.url));lvTakes=[];lvPanel=false;recTarget=x.id;liveRender();
+  toast('🎙 '+tks.length+' prise'+(tks.length>1?'s':'')+' gardée'+(tks.length>1?'s':'')+' · '+x.name)}
+window.addEventListener('beforeunload',e=>{if(lvTakes.length){e.preventDefault();e.returnValue=''}});
 const lenTxt2=l=>(l===.5?'½':l)+' mes.';
 function liveTick(ix,pos,tot){if(!liveOn)return;if(ix!==lvIx){liveRender()}
   const beat=Math.floor((pos%16)/4),bar=Math.floor(pos/16)+1,nb=Math.max(1,Math.ceil(tot/16)),last=pos>=tot-Math.min(16,tot);
@@ -1248,13 +1251,18 @@ function liveClose(fromBack){if(!fromBack&&history.state&&history.state.live)try
 window.addEventListener('popstate',()=>{if(liveOn)liveClose(true)});
 function liveClick(ev){const b=ev.target.closest('button');if(!b)return;const a=b.dataset.l,sq=S.seq,i=play&&playIdx>=0?playIdx:Math.min(lvSel,sq.length-1);
   if(a==='play'){play?stop():start()}
-  else if(a==='out'){liveClose();save();return}
+  else if(a==='out'){if(rec&&rec.live)recStop();liveClose();save();return}
   else if(a==='bpm')S.bpm=clamp(S.bpm+ +b.dataset.v,40,220);
   else if(a==='metro')S.metro=!S.metro;
   else if(a==='drums')S.drums=!S.drums;
   else if(a==='len'){const k=LENS.indexOf(sq[i].len),j=clamp((k<0?1:k)+ +b.dataset.v,0,LENS.length-1);sq[i].len=LENS[j]}
   else if(a==='sel'){lvSel=+b.dataset.i;if(!play)listen(lvSel)}
   else if(a==='inst'){const L=lvInstList();lvInst=L[(L.indexOf(lvInst)+1)%L.length]}
+  else if(a==='rgo'){S.recSync=true;lvPanel=false;recStart(true);return}
+  else if(a==='rstop'){recStop();return}
+  else if(a==='panel')lvPanel=!lvPanel;
+  else if(a==='tkdel'){if(!b.dataset.c){b.dataset.c=1;b.textContent='Sûr ?';return}const p=lvTakes.splice(+b.dataset.i,1)[0];if(p)URL.revokeObjectURL(p.url);if(!lvTakes.length)lvPanel=false}
+  else if(a==='tkkeep'){lvKeep(b);return}
   save();liveRender()}
 $('nL').onclick=liveOpen;
 }
