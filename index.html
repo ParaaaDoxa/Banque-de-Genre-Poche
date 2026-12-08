@@ -129,7 +129,10 @@ ol.plan{margin:4px 0 0;padding-left:22px}ol.plan li{margin:2px 0}
 #jam[data-t="inst"] [data-t="inst"],#jam[data-t="grille"] [data-t="grille"],#jam[data-t="loop"] [data-t="loop"],#jam[data-t="rec"] [data-t="rec"],#jam[data-t="cons"] [data-t="cons"]{display:block}
 #jam[data-t="grille"] .actions[data-t="grille"],#jam[data-t="grille"] .chk[data-t="grille"]{display:grid}
 .hd{cursor:pointer;color:inherit;font:inherit}
-.opk{display:block;width:100%;height:auto;margin-top:6px}.opsum{margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--deep);font:600 15px var(--mono)}
+.opk{display:block;width:100%;height:auto;margin-top:6px}
+.op1top{display:flex;gap:8px;align-items:center}.op1scr{flex:1;background:#000;color:#f0f0f0;border-radius:8px;padding:6px 8px;font:600 13px var(--mono)}
+.op1ch{font-size:20px;font-weight:700}.op1tr{display:flex;gap:4px;margin:4px 0}.op1tr button{flex:1;min-height:32px;background:#000;color:#f0f0f0;border:1.5px solid #6E6E6E;border-radius:6px;font:700 13px var(--mono)}
+.op1tr button.on{background:#f0f0f0;color:#000;border-color:#f0f0f0}.op1lf{color:#A8A8A8}.op1enc{flex:0 0 34%;max-width:150px;height:auto}.opsum{margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--deep);font:600 15px var(--mono)}
 .lv{overflow:hidden}
 #live{position:fixed;inset:0;z-index:60;background:var(--bg);display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:12px;padding:10px max(12px,env(safe-area-inset-right)) 10px max(12px,env(safe-area-inset-left));overflow:auto}
 #live .lvl{display:flex;flex-direction:column;gap:6px;min-width:0}
@@ -553,11 +556,26 @@ function neckSvg(cp,sp,tp){
   return s+'</svg>';
 }
 function op1Svg(ms){
-  const W=[0,2,4,5,7,9,11],lo=Math.floor(Math.min(...ms)/12)*12;let hi=Math.max(...ms)+2;while(!W.includes(hi%12))hi++;hi=Math.max(hi,lo+11);let w='',b='',wi=0;
-  for(let m=lo;m<=hi;m++){const p=m%12,on=ms.includes(m);
-    if(W.includes(p)){const x=wi*40;w+=`<rect x="${x+1}" y="0" width="38" height="128" rx="4" fill="#e9edf5"/>`+(on?`<circle cx="${x+20}" cy="100" r="17" fill="#1E1E1E"/><text x="${x+20}" y="105" text-anchor="middle" fill="#F0F0F0" font-size="15" font-weight="700">${NOTES[p]}</text>`:p===0?`<text x="${x+20}" y="120" text-anchor="middle" fill="#6E6E6E" font-size="11">C</text>`:'');wi++}
-    else{const x=wi*40-13;b+=`<rect x="${x}" y="0" width="26" height="78" rx="3" fill="#1E1E1E"/>`+(on?`<circle cx="${x+13}" cy="56" r="13" fill="#F0F0F0"/><text x="${x+13}" y="61" text-anchor="middle" fill="#1E1E1E" font-size="13" font-weight="700">${NOTES[p]}</text>`:'')}}
-  return `<svg class="opk" viewBox="0 0 ${wi*40} 130" role="img" aria-label="Clavier OP-1, notes ${ms.map(m=>FR[m%12]).join(', ')}">${w}${b}</svg>`;
+  /* Clavier OP-1 original : 24 touches grises de Fa à Mi, dièses sur la rangée du haut */
+  const N=[5,7,9,11,0,2,4],SH={5:6,7:8,9:10,0:1,2:3},lo0=Math.min(...ms);let base=lo0;while(base%12!==5)base--;
+  const on=new Set(ms.map(m=>{while(m>base+23)m-=12;return m}));let up='',dn='';
+  for(let o=0;o<2;o++)N.forEach((p,k)=>{const i=o*7+k,x=i*40,m=base+o*12+((p-5+12)%12),hit=on.has(m);
+    dn+=`<rect x="${x+2}" y="46" width="36" height="40" rx="7" fill="#cfd3da"/>`+(hit?`<circle cx="${x+20}" cy="66" r="15" fill="#1E1E1E"/><text x="${x+20}" y="71" text-anchor="middle" fill="#F0F0F0" font-size="14" font-weight="700">${NOTES[p]}</text>`:i===0?`<text x="${x+20}" y="71" text-anchor="middle" fill="#1E1E1E" font-size="13" font-weight="700">Fa</text>`:'');
+    if(SH[p]!==undefined){const q=SH[p],ms2=m+1,h2=on.has(ms2),x2=x+20;
+      up+=`<rect x="${x2+2}" y="2" width="36" height="40" rx="7" fill="#cfd3da"/>`+(h2?`<circle cx="${x2+20}" cy="22" r="15" fill="#1E1E1E"/><text x="${x2+20}" y="27" text-anchor="middle" fill="#F0F0F0" font-size="13" font-weight="700">${NOTES[q]}</text>`:'')}});
+  return `<svg class="opk" viewBox="0 0 560 88" role="img" aria-label="Clavier OP-1 de Fa à Mi, notes ${ms.map(m=>FR[m%12]).join(', ')}">${up}${dn}</svg>`;
+}
+/* Écran noir + 4 molettes (repère seulement, aucun effet sur l'audio) */
+function op1Body(ch,L){
+  const bs=4*60/(S.half?S.bpm/2:S.bpm),bars=S.seq.reduce((a,x)=>a+x.len,0),fit=Math.floor(360/(bars*bs)),t=S.opT|0,
+    left=L&&play?Math.max(0,fit-tours):fit,at=L?'data-l':'data-a';
+  const enc=[['#3d8bff','①'],['#2fbf71','②'],['#f0f0f0','③'],['#ff8a1f','④']].map(([c,n],i)=>
+    `<circle cx="${22+i*44}" cy="22" r="17" fill="${c}" stroke="#1E1E1E" stroke-width="2"/><text x="${22+i*44}" y="28" text-anchor="middle" fill="#1E1E1E" font-size="16" font-weight="700">${n}</text>`).join('');
+  return `<div class="op1"><div class="op1top"><div class="op1scr"><div class="op1ch">${esc(ch.name)}</div>
+    <div class="op1tr">${[0,1,2,3].map(i=>`<button ${at}="opT" data-i="${i}" class="${i===t?'on':''}" aria-pressed="${i===t}">${i===t?'▶':''}T${i+1}</button>`).join('')}</div>
+    <div class="op1lf">${L&&play?'reste ≈ ':'≈ '}${left} tours · 6 min</div></div>
+    <svg class="op1enc" viewBox="0 0 176 44" role="img" aria-label="Molettes ① bleue ② verte ③ blanche ④ orange">${enc}</svg></div>
+   ${op1Svg(ch.midi)}${L?'':`<div class="legend">Mode bande : ① bleue défile la bande · ③ blanche vitesse · ④ orange niveau d'enregistrement</div>`}</div>`;
 }
 
 function ukuFiche(){
@@ -622,7 +640,7 @@ function renderInst(){
   if(S.inst.uku)h+=`<div class="blk"><h3>Ukulélé · GCEA droitier</h3><div class="uku">${ukuSvg(ukuShape(ch,c))}<p class="legend">Une position simple pour ${esc(ch.name)}. Chiffre = case de départ si plus haut que la 1re.</p></div>
     <div class="scroll">${neckSvg(cp,sp,ch.key)}</div><div class="legend">● accord · ○ autre note de la gamme · ■ tonique ${esc(FR[ch.key])} · rangée du haut = corde La · glisse pour voir les cases 7 à 12</div>${ukuFiche()}</div>`;
   if(S.inst.op1){const bs=4*60/(S.half?S.bpm/2:S.bpm),bars=S.seq.reduce((a,x)=>a+x.len,0);
-    h+=`<div class="blk"><h3>OP-1 · ${esc(ch.name)}</h3>${op1Svg(ch.midi)}<div class="legend">● ${ch.midi.map(m=>FR[m%12]).join(' · ')} · à partir du Do</div>
+    h+=`<div class="blk"><h3>OP-1 · ${esc(ch.name)}</h3>${op1Body(ch,false)}<div class="legend">● ${ch.midi.map(m=>FR[m%12]).join(' · ')} · 1re touche à gauche = Fa, comme sur l'OP-1</div>
     <div class="opsum">1 tour = ${bars} mes. ≈ ${(bars*bs).toFixed(1).replace(".",",")} s · bande ≈ ${Math.floor(360/(bars*bs))} tours</div>${opFiche()}</div>`}
   if(S.inst.vln){const other=sp.filter(p=>!cp.includes(p)),open=[7,2,9,4].filter(p=>cp.includes(p));
     h+=`<div class="blk"><h3>Violon · notes jouables</h3><div class="legend">● Notes de l'accord</div><div class="pills">${[...new Set(cp)].map(p=>`<span class="pill full">● ${NOTES[p]} · ${FR[p]}</span>`).join('')}</div>
@@ -774,6 +792,7 @@ $('jam').addEventListener('click',e=>{
   else if(a==='jt'){jtab(b.dataset.v);return}
   else if(a==='live'){liveOpen();return}
   else if(a==='fold'){S.open=S.open||{};S.open[b.dataset.s]=!S.open[b.dataset.s]}
+  else if(a==='opT')S.opT=+b.dataset.i;
   else if(a==='secon'){secOn()}
   else if(a==='sec'){secGo(+b.dataset.i)}
   else if(a==='secmode'){S.secMode=b.dataset.v}
@@ -1241,7 +1260,7 @@ const LENS=[.5,1,2,3,4];
 function lvInstList(){return ['uku','op1','vln'].filter(k=>S.inst[k])}
 function lvPos(ch,c){const k=lvInst&&S.inst[lvInst]?lvInst:lvInstList()[0];lvInst=k||null;
   if(k==='uku')return `<div class="lvpos uku">${ukuSvg(ukuShape(ch,c))}</div>`;
-  if(k==='op1')return `<div class="lvpos">${op1Svg(ch.midi)}</div>`;
+  if(k==='op1')return `<div class="lvpos">${op1Body(ch,true)}</div>`;
   if(k==='vln')return `<div class="lvpos"><div class="pills">${[...new Set(ch.midi.map(m=>m%12))].map(p=>`<span class="pill full">● ${FR[p]}</span>`).join('')}</div></div>`;
   return '<p class="legend">Choisis un instrument en haut, à côté de « Poche ».</p>'}
 function lvStruct(){
@@ -1318,6 +1337,7 @@ function liveClick(ev){const b=ev.target.closest('button');if(!b)return;const a=
   else if(a==='hits'){const k=HITS.indexOf(sq[i].hits||1);sq[i].hits=HITS[clamp((k<0?0:k)+ +b.dataset.v,0,HITS.length-1)]}
   else if(a==='sel'){lvSel=+b.dataset.i;if(!play)listen(lvSel)}
   else if(a==='inst'){const L=lvInstList();lvInst=L[(L.indexOf(lvInst)+1)%L.length]}
+  else if(a==='opT')S.opT=+b.dataset.i;
   else if(a==='rgo'){S.recSync=true;lvPanel=false;recStart(true);return}
   else if(a==='rstop'){recStop();return}
   else if(a==='panel')lvPanel=!lvPanel;
