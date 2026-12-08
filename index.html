@@ -136,7 +136,8 @@ ol.plan{margin:4px 0 0;padding-left:22px}ol.plan li{margin:2px 0}
 .lv{overflow:hidden}
 #live{position:fixed;inset:0;z-index:60;background:var(--bg);display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:12px;padding:10px max(12px,env(safe-area-inset-right)) 10px max(12px,env(safe-area-inset-left));overflow:auto}
 #live .lvl{display:flex;flex-direction:column;gap:6px;min-width:0}
-#live .lvtop{display:flex;align-items:baseline;gap:18px}
+#live .lvtop{display:flex;align-items:baseline;gap:18px;padding-left:96px}
+#live .lvx{position:fixed;top:max(8px,env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left));z-index:62;min-height:44px;padding:0 12px;font-size:15px;opacity:.5}#live .lvx:hover,#live .lvx:focus-visible{opacity:1}
 #live .lvch{font:700 clamp(56px,16vh,120px)/1 var(--mono);color:var(--cy)}
 #live .lvnext{font:700 clamp(24px,7vh,44px)/1 var(--mono);color:var(--dim);border:2px solid transparent;border-radius:10px;padding:2px 8px}
 #live .lvnext.warn{color:var(--ink);border-color:var(--ink);animation:lvwarn .5s steps(2) infinite}
@@ -1291,7 +1292,7 @@ function liveRender(){const e=$('live');if(!e||!liveOn)return;
     <div class="lab" style="padding:0">Frappes par mesure</div>
     <div class="lvrow"><button data-l="hits" data-v="-1" ${(c.hits||1)<=1?'disabled':''} aria-label="Moins de frappes">−</button><div class="val">${(c.hits||1)===1?'1 · tenu':c.hits+'×'}</div><button data-l="hits" data-v="1" ${(c.hits||1)>=8?'disabled':''} aria-label="Plus de frappes">＋</button></div>
     ${lvRecHtml()}
-    <button data-l="out">✕ Sortir</button></div>${lvPanel&&lvTakes.length?lvTakesHtml():''}`}
+    </div><button class="lvx" data-l="out" aria-label="Sortir du Jam">✕ Sortir</button>${lvPanel&&lvTakes.length?lvTakesHtml():''}`}
 let lvTakes=[],lvPanel=false,lvLoop=false;
 function lvRecHtml(){const k=RINST[lvInst]?lvInst:'vln';
   return rec&&rec.live?`<button class="primary rec on" data-l="rstop">■ Stop prise · <span id="recT">${fmt((performance.now()-rec.t0)/1000)}</span></button>`
