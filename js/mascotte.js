@@ -82,7 +82,7 @@ const Mascotte=(()=>{
       a:[[22,-4,"w"],[-2,2,"w"],[24,10,"w"],[1,-5,"w"],[20,18,"w"]],b:[[23,-3,"w"],[-3,4,"w"],[24,7,"w"],[3,-4,"w"],[22,20,"w"],[-2,9,"w"]]}};
   const POOL=g=>{const base=["violon","ukulele","op1","clavier","batterie"];
     if(g==="techno")return [...base,"industriel","industriel","industriel"];
-    if(g==="ambient")return ["violon","ukulele","op1","clavier","surf","surf","espace","espace"];
+    if(g==="ambient")return ["violon","ukulele","op1","clavier","surf","surf"];
     return base};
   const px=(x,y,c)=>`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${COL[c]}"/>`;
   const pxs=a=>a.map(([x,y,c])=>px(x,y,c)).join("");

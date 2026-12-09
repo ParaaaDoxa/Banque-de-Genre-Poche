@@ -33,7 +33,7 @@ button{cursor:pointer;min-height:44px;border-radius:14px;border:1px solid var(--
 button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--cy);outline-offset:2px}
 button:disabled{opacity:.35}
 .hide{display:none!important}
-@media (prefers-reduced-motion:reduce){*:not(.masc):not(.masc *),*:not(.masc):not(.masc *)::before,*:not(.masc):not(.masc *)::after{animation:none!important;transition:none!important}}
+@media (prefers-reduced-motion:reduce){*:not(.masc):not(.masc *):not(.masc-dock),*:not(.masc):not(.masc *)::before,*:not(.masc):not(.masc *)::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -91,6 +91,7 @@ main{max-width:560px;margin:auto;padding:14px 18px}
 .degs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:4px}
 .degs button{padding:2px 4px;font-size:14px;line-height:1.2}
 .degs button b{display:block;font-size:16px}
+.degs .best{border:2.5px dotted var(--ink)}.degs .best i{display:block;font-style:normal;font-size:12px;font-weight:700}
 .sug{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .sug button{font-size:14px;padding:4px 10px;line-height:1.25;text-align:left}
 .hd{display:flex;flex-direction:column;align-items:flex-start;width:100%;min-height:48px;margin:-4px 0 0;padding:2px 86px 2px 0;border:0;background:transparent;text-align:left;border-radius:10px}
@@ -137,12 +138,12 @@ ol.plan{margin:4px 0 0;padding-left:22px}ol.plan li{margin:2px 0}
 #st{min-height:24px;text-align:center;font-weight:600;margin-top:8px}
 .actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:4px}
 .ghost{font-weight:600;min-height:54px}
-#jtabs{position:sticky;top:0;z-index:3;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:0 -6px 12px;padding:6px;background:rgba(30,30,30,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+#jtabs{position:sticky;top:0;z-index:3;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:0 -6px 12px;padding:6px;background:rgba(30,30,30,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 #jtabs button{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:58px;padding:4px 2px;font-size:22px;line-height:1;border-radius:12px}
-#jtabs button span{font-size:12px;font-weight:600}
+#jtabs button span{font-size:12px;font-weight:600}#jtabs button i{font-style:normal;display:flex;align-items:center;justify-content:center;width:100%;height:26px;line-height:1;text-align:center}
 #jtabs button[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 #jam [data-t]{display:none}
-#jam[data-t="inst"] [data-t="inst"],#jam[data-t="grille"] [data-t="grille"],#jam[data-t="loop"] [data-t="loop"],#jam[data-t="rec"] [data-t="rec"],#jam[data-t="cons"] [data-t="cons"]{display:block}
+#jam[data-t="inst"] [data-t="inst"],#jam[data-t="grille"] [data-t="grille"],#jam[data-t="loop"] [data-t="loop"],#jam[data-t="rec"] [data-t="rec"],#jam[data-t="cons"] [data-t="cons"],#jam[data-t="batt"] [data-t="batt"]{display:block}
 #jam[data-t="grille"] .actions[data-t="grille"],#jam[data-t="grille"] .chk[data-t="grille"]{display:grid}
 .hd{cursor:pointer;color:inherit;font:inherit}
 .opk{display:block;width:100%;height:auto;margin-top:6px}
@@ -180,17 +181,20 @@ ol.plan{margin:4px 0 0;padding-left:22px}ol.plan li{margin:2px 0}
 #live .lvrb.rep{border-style:dashed}#live .lvrb.rep[aria-pressed="true"]{background:#5a5a5a;color:#f0f0f0;border-color:#cfcfcf}#live .lvrb small{font-size:12px;font-style:italic}
 #live .lvrl.off select{opacity:.5}#live .lvpin[aria-pressed="true"]{border-color:#f0f0f0;border-width:2px}
 #live .lvrn{font-size:12px;color:#A8A8A8}
+#live .lvsr .lvmini{width:100%;text-align:left;background:#000;color:#f0f0f0;border:1.5px dashed #6E6E6E;font:600 14px var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#live .lvsr .lvmini b{float:right}
+#live .lvrc{display:flex;gap:8px;align-items:flex-start;font:400 12px/1.35 var(--mono);color:#C8C8C8;margin:-2px 0 4px}#live .lvrc img{width:56px;flex:none;border-radius:4px;background:#0f0e12}#live .lvrc b{color:#f0f0f0}
+#live .lvrl{grid-template-columns:72px minmax(0,1fr) minmax(0,1.6fr)!important}#live .lvsr optgroup{font-style:normal}
 #live .lvfr{display:grid;gap:3px;background:#000;color:#f0f0f0;border-radius:12px;padding:8px;margin-top:4px;font:600 13px var(--mono)}
 #live .lvfl{display:flex;align-items:center;font-size:12px;white-space:nowrap;overflow:hidden}
 #live .lvfs{min-height:40px;min-width:0;padding:2px 3px;background:#000;color:#f0f0f0;border:1.5px solid #6E6E6E;border-radius:6px;font:600 12px var(--mono);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-#live .lvfs small{font-size:10px;color:#A8A8A8}#live .lvfs[aria-pressed="true"]{background:#f0f0f0;color:#000;border-color:#f0f0f0}#live .lvfs[aria-pressed="true"] small{color:#333}
+#live .lvfs small{font-size:10px;color:#A8A8A8}#live .lvfc small{font-size:10px;margin-left:2px;font-weight:600}#live .lvfs[aria-pressed="true"]{background:#f0f0f0;color:#000;border-color:#f0f0f0}#live .lvfs[aria-pressed="true"] small{color:#333}
 #live .lvfc{height:30px;min-width:0;display:flex;align-items:center;justify-content:center;border-bottom:1.5px dashed #555;color:#777;font-size:13px}
 #live .lvfc.on{background:#d8d8d8;color:#000;border:1.5px solid #f0f0f0;border-radius:4px;font-weight:700}
 #live .lvfc.cur{box-shadow:inset 0 0 0 2px #f0f0f0}#live .lvfc.on.cur{box-shadow:inset 0 0 0 2px #000}
 #live .lvfn{font-size:11px;color:var(--dim);margin-top:2px}
 #live .lvr{display:flex;flex-direction:column;gap:8px}#live .lvr .primary{min-height:64px}
 #live .lvrow{display:grid;grid-template-columns:52px 1fr 52px;gap:6px;align-items:center}#live .lvrow .val{text-align:center;font:700 22px var(--mono)}#live .lvrow .tg{grid-column:span 1}
-#live .lvrow:has(.tg){grid-template-columns:1fr 1fr}
+#live .lvrow:has(.tg){grid-template-columns:1fr 1fr}#live .lvrow.bp{grid-template-columns:44px 1fr 44px 58px}#live .lvrow.bp .tg{padding:0 4px;font-weight:700}
 #live .lvtk{position:fixed;inset:auto auto 12px 12px;width:min(460px,calc(100vw - 280px));max-height:calc(100vh - 24px);overflow:auto;background:var(--card);border:2px solid var(--ink);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px;z-index:61}
 #live .lvtkh{display:flex;justify-content:space-between;align-items:center}#live .lvtkh button{min-height:40px;min-width:44px}
 #live .lvtkr{display:grid;grid-template-columns:auto 1fr 44px;gap:8px;align-items:center}#live .lvtkr audio{width:100%;height:36px}#live .lvtkr span{font:600 15px var(--mono)}
@@ -203,8 +207,8 @@ nav button{padding:0 6px;font-size:15px;white-space:nowrap}
 .ipick .tg[aria-pressed="true"]{border:2px solid var(--cy)}
 .ipick .tg i{margin-left:auto;font-style:normal;font-weight:700}
 </style>
-<main id="v-jam"><div id="jtabs" role="tablist" aria-label="Mini-applis">
-<button role="tab" data-j="grille">🎼<span>Grille</span></button><button role="tab" data-j="loop">🔁<span>Boucle</span></button><button role="tab" data-j="cons">★<span>Défi</span></button>
+<main id="v-jam"><div id="gen"></div><div id="jtabs" role="tablist" aria-label="Mini-applis">
+<button role="tab" data-j="grille"><i aria-hidden="true">🎼</i><span>Harmonie</span></button><button role="tab" data-j="loop"><i aria-hidden="true">🔁</i><span>Boucle</span></button><button role="tab" data-j="batt"><i aria-hidden="true">🥁</i><span>Batterie</span></button><button role="tab" data-j="cons"><i aria-hidden="true">★</i><span>Défi</span></button>
 </div><div id="jam" data-t="inst"></div></main>
 
 <style>
@@ -256,6 +260,7 @@ nav button{padding:0 6px;font-size:15px;white-space:nowrap}
 nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:1fr 1.1fr 1fr 1fr;gap:8px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(30,30,30,.94);border-top:1px solid var(--line);backdrop-filter:blur(8px)}
 nav button{min-height:52px;font-weight:600}
 nav .sel{background:var(--ink);color:var(--bg)}
+#nC{position:relative;overflow:visible}#cnt:empty{display:none}#cnt{position:absolute;top:-8px;right:-4px;min-width:24px;height:24px;padding:0 6px;border-radius:12px;background:var(--bg);color:var(--ink);border:2px solid var(--ink);font:700 13px/20px var(--mono);text-align:center}
 nav .np{background:var(--cy);color:var(--on-ac);border-color:var(--cy);font-weight:700}
 nav .np.stop{background:var(--bg);color:var(--ink)!important;border:2px solid var(--ink)}
 .sheet{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;z-index:5}
@@ -267,14 +272,17 @@ nav .np.stop{background:var(--bg);color:var(--ink)!important;border:2px solid va
 </style>
 <link rel="stylesheet" href="css/mascotte.css">
 <link rel="stylesheet" href="css/theme-banque.css">
-<style>/* écran Jam : le fennec passe devant, en haut de la zone de gauche */
-body.lv .masc-dock{z-index:63!important;top:6px;bottom:auto!important;right:250px!important}body.lv .masc-dock .masc{width:96px!important;height:91px!important}@media (orientation:portrait){body.lv .masc-dock{right:12px!important}}</style>
+<style>/* écran Jam : le fennec vit dans l'espace libre à droite du gros accord, défile avec l'écran et s'y promène */
+#live .lvmasc{flex:1;align-self:stretch;position:relative;min-width:104px;min-height:84px}
+#live .lvmasc .masc-dock{position:absolute!important;top:0!important;bottom:auto!important;right:auto!important;left:0;z-index:2;animation:balade 16s ease-in-out infinite alternate}
+#live .lvmasc .masc-dock .masc{width:88px!important;height:84px!important}#live .lvmasc .masc-bulle{display:none}
+@keyframes balade{0%,8%{left:0}45%,55%{left:calc(100% - 92px)}92%,100%{left:calc(50% - 46px)}}</style>
 <div class="masc-dock"><p id="mascbulle" class="masc-bulle" aria-live="polite"></p><div id="masc" class="masc" role="img" tabindex="0"></div></div>
 <nav>
   <button id="nT" class="sel">🎛 Réglages</button>
   <button id="nP" class="np" aria-label="Garder l'idée dans le Carnet">💾 Garder</button>
   <button id="nL" aria-label="Jam, plein écran">🎸 Jam</button>
-  <button id="nC">📓 Carnet <span id="cnt"></span></button>
+  <button id="nC">📓 Carnet<span id="cnt"></span></button>
 </nav>
 <div id="sheet" class="sheet hide">
   <form id="form">
@@ -336,12 +344,12 @@ const PROGS={maj:[[0,4,5,3],[0,5,3,4],[1,4,0,0],[0,3,5,4],[5,3,0,4],[0,2,3,3]],
 /* V3.27.0 · Genres et sous-genres de la Banque v1.14.0 (énergie 1 = calme → 5 = énervé). n = « Genre · Sous-genre », nom exact attendu par l'import de la Banque */
 const GEN6=[['jungle','Jungle','🥁'],['lofi','Lo-fi','📼'],['techno','Techno','🏭'],['basse','Basse musique','🌋'],['ambient','Ambiant','🌫'],['rap','Rap','🎤']];
 const GSUB={
- jungle:[['🌌','Atmospheric / intelligent',[160,175],['min','maj','dor'],'pad'],['💿','Neo-jungle',[160,175],['min','dor'],'ep'],['💀','Darkside',[155,170],['min','phr'],'orgue'],['⚡','Hardcore',[130,155],['min','phr'],'pluck'],['📢','Ragga-jungle',[160,170],['min','dor','phr'],'pad']],
- lofi:[['🛏️','Sleep / study',[60,75],['maj','min'],'ep'],['🎷','Jazzhop / chillhop',[70,90],['dor','maj','min'],'ep'],['🎛️','Boom-bap poussiéreux',[85,95],['min','dor'],'ep'],['🏠','Lo-fi house',[115,125],['min','dor'],'orgue']],
- techno:[['🌀','Dub techno',[118,128],['min','dor'],'pad'],['🌅','Melodic techno',[120,125],['min','dor'],'pluck'],['⚙️','Industrielle / hard techno',[130,160],['phr','min'],'pluck'],['🚚','Tekno / free party',[150,185],['min','phr'],'pluck']],
- basse:[['🌧️','Future garage / post-dubstep',[128,140],['min','dor'],'pad'],['🎤','UK garage, 2-step, speed garage',[130,138],['min','dor'],'orgue'],['🌑','Dark garage',[136,140],['min','phr'],'orgue'],['🔊','Dubstep / grime',[138,142],['min','phr'],'pluck'],['💥','Riddim / halftime / bass house',[125,150],['min','phr'],'pluck']],
- ambient:[['☁️','Ambient, drones',[60,90],['maj','min','dor','mix'],'pad'],['🎹','Piano, néo-classique',[60,90],['maj','min'],'ep'],['🎬','Ciné, orchestral',[60,90],['min','maj'],'pad'],['🕳️','Dark ambient',[50,80],['phr','min'],'pad']],
- rap:[['🌙','Trip-hop / cloud rap',[65,90],['min','dor'],'pad'],['🎷','Jazz rap / alternatif',[80,100],['dor','maj','min'],'ep'],['📻','Âge d\'or : boom bap · G-funk',[80,100],['min','dor'],'ep'],['🎛️','Trap / afro-trap',[130,150],['min','phr'],'pluck'],['🔔','Drill / phonk',[138,150],['min','phr'],'pluck']]};
+ jungle:[['🌌','Atmospheric / intelligent',[160,175],['min','maj','dor'],'nappe'],['💿','Neo-jungle',[160,175],['min','dor'],'ep'],['💀','Darkside',[155,170],['min','phr'],'stab'],['⚡','Hardcore',[130,155],['min','phr'],'pluck'],['📢','Ragga-jungle',[160,170],['min','dor','phr'],'nappe']],
+ lofi:[['🛏️','Sleep / study',[60,75],['maj','min'],'ep'],['🎷','Jazzhop / chillhop',[70,90],['dor','maj','min'],'ep'],['🎛️','Boom-bap poussiéreux',[85,95],['min','dor'],'ep'],['🏠','Lo-fi house',[115,125],['min','dor'],'stab']],
+ techno:[['🌀','Dub techno',[118,128],['min','dor'],'nappe'],['🌅','Melodic techno',[120,125],['min','dor'],'pluck'],['⚙️','Industrielle / hard techno',[130,160],['phr','min'],'pluck'],['🚚','Tekno / free party',[150,185],['min','phr'],'pluck']],
+ basse:[['🌧️','Future garage / post-dubstep',[128,140],['min','dor'],'nappe'],['🎤','UK garage, 2-step, speed garage',[130,138],['min','dor'],'stab'],['🌑','Dark garage',[136,140],['min','phr'],'stab'],['🔊','Dubstep / grime',[138,142],['min','phr'],'pluck'],['💥','Riddim / halftime / bass house',[125,150],['min','phr'],'pluck']],
+ ambient:[['☁️','Ambient, drones',[60,90],['maj','min','dor','mix'],'nappe'],['🎹','Piano, néo-classique',[60,90],['maj','min'],'ep'],['🎬','Ciné, orchestral',[60,90],['min','maj'],'nappe'],['🕳️','Dark ambient',[50,80],['phr','min'],'nappe']],
+ rap:[['🌙','Trip-hop / cloud rap',[65,90],['min','dor'],'nappe'],['🎷','Jazz rap / alternatif',[80,100],['dor','maj','min'],'ep'],['📻','Âge d\'or : boom bap · G-funk',[80,100],['min','dor'],'ep'],['🎛️','Trap / afro-trap',[130,150],['min','phr'],'pluck'],['🔔','Drill / phonk',[138,150],['min','phr'],'pluck']]};
 const GPF={jungle:'jungle',lofi:'lofi',techno:'tekno',basse:'ukg',ambient:'amb',rap:'rap'};
 const GENRES=[];GEN6.forEach(([k,gn,gi])=>GSUB[k].forEach(([ic,sn,b,m,tb],e)=>GENRES.push({n:gn+' · '+sn,gk:k,gn,gi,ic,sn,e:e+1,ne:GSUB[k].length,b,m,tb,p:GPF[k]})));
 const GOLD=['Jungle · Neo-jungle','Jungle · Atmospheric / intelligent','Jungle · Darkside','Jungle · Neo-jungle','Lo-fi · Jazzhop / chillhop','Basse musique · UK garage, 2-step, speed garage','Techno · Tekno / free party','Ambiant · Ambient, drones','Ambiant · Dark ambient'];
@@ -409,7 +417,8 @@ const OPSTR={rap:{t:'Rap, couplets et refrains',s:[['Intro',8],['Couplet 1',16],
  tekno:{t:'Techno, 256 mesures',s:[['Intro',32],['Build 1',32],['Breakdown 1',32],['Build 2',32],['Drop',48],['Breakdown 2',32],['Outro',48]]},
  amb:{t:'Ambient',s:[['Intro sans percu',16],['Développement',32],['Variation de timbre',16],['Outro',16]],w:'mesures indicatives : ton doc ne les donne pas'},
  ukg:{t:'UK garage',s:[['Intro',16],['Groove',16],['Drop',16],['Break',8],['Drop 2',16],['Outro',16]],w:'pas dans ton doc : repère à vérifier'}};
-const TIMBRES={pad:'Pad',ep:'Piano électrique',orgue:'Orgue',pluck:'Pincé'};
+const TIMBRES={ep:'Piano électrique',pluck:'Pincé',piano:'Piano feutré',nappe:'Nappe douce',stab:'Stab',cloche:'Cloche'};
+const TBOLD={pad:'nappe',orgue:'stab'};
 const WHERE=['OP-1 (bande)','Mémo audio du téléphone','Ukulélé, rien enregistré','Violon, rien enregistré','Ailleurs','Prise audio dans Poche'];
 const MAJ=[0,2,4,5,7,9,11],ROM=['I','II','III','IV','V','VI','VII'];
 const FN=d=>[0,2,5].includes(d)?'T':[1,3].includes(d)?'S':'D';
@@ -436,6 +445,9 @@ function chord(key0,mode0,c){
 const ROLE={0:'fondamentale',3:'tierce mineure',4:'tierce majeure',6:'quinte diminuée',7:'quinte juste',8:'quinte augmentée',9:'7e diminuée',10:'7e mineure',11:'7e majeure'};
 const INVN=['État fondamental','1er renversement','2e renversement','3e renversement'];
 const fam=m=>['maj','mix'].includes(m)?'maj':'min';
+/* V3.29.0 · S.keyKeep : vrai = garder les accords tels quels (ils deviennent empruntés à l'ancienne tonalité) */
+function keySet(nk,nm){if(S.keyKeep)S.seq.forEach(c=>{if(!Number.isInteger(c.k)){c.k=S.key;c.m=S.mode}});S.key=nk;S.mode=nm;
+  S.seq.forEach(c=>{if(Number.isInteger(c.k)&&c.k===S.key&&c.m===S.mode){delete c.k;delete c.m}})}
 function mods(K,M){
   const f=fam(M),opp=f==='maj'?'min':'maj';
   return [{l:'↗ quinte au-dessus',k:(K+7)%12,m:f},{l:'↘ quinte en dessous',k:(K+5)%12,m:f},
@@ -446,24 +458,25 @@ function mods(K,M){
 
 /* état : rouvre la dernière session */
 const SK='poche-v2-session';
-let S={g:0,bpm:170,half:false,key:9,mode:'min',seq:[{d:0,s7:false,len:1},{d:3,s7:false,len:1}],timbre:'pad',count:true,metro:true,drums:false,lock:{},open:{prog:true,loop:true,inst:true},inst:{uku:true,op1:false,vln:false},cons:'',surp:1,onlyMine:false,mvol:.3};
+let S={g:0,bpm:170,half:false,key:9,mode:'min',seq:[{d:0,s7:false,len:1},{d:3,s7:false,len:1}],timbre:'nappe',count:true,metro:true,drums:false,lock:{},open:{prog:true,loop:true,inst:true},inst:{uku:true,op1:false,vln:false},cons:'',surp:1,onlyMine:false,mvol:.3};
 let resumed=false;
 try{const o=JSON.parse(localStorage.getItem(SK)||'null');if(o&&Array.isArray(o.seq)&&o.seq.length>=2){S=Object.assign(S,o);resumed=true}}catch(e){}
+if(TBOLD[S.timbre])S.timbre=TBOLD[S.timbre];if(!TIMBRES[S.timbre])S.timbre='ep';
 if(typeof S.cons==='number')S.cons=S.cons>=0?'b'+S.cons:'';
 S.open=S.open||{};if(S.open.rec===undefined)S.open.rec=true;
 if(S.gv!==2){const i=GENRES.findIndex(x=>x.n===GOLD[S.g]);S.g=i>=0?i:1;S.gv=2}
-function secSync(){if(Array.isArray(S.secs)&&S.secs[S.sec])S.secs[S.sec].seq=S.seq.map(cl)}
+function secSync(){if(Array.isArray(S.secs)&&S.secs[S.sec]){const c=S.secs[S.sec];c.seq=S.seq.map(cl);c.k=S.key;c.m=S.mode}}
 function save(){secSync();try{localStorage.setItem(SK,JSON.stringify(S))}catch(e){}}
 /* sections : la suite affichée (S.seq) est toujours celle de la section choisie */
 const ZERO=()=>[{d:0,s7:false,len:1,inv:0,hits:1},{d:0,s7:false,len:1,inv:0,hits:1}];
-function secGo(j){if(!Array.isArray(S.secs)||!S.secs[j])return;secSync();S.sec=j;S.seq=S.secs[j].seq.map(cl);if(S.seq.length<1)S.seq=ZERO();S.lp=[];sel=-1}
-function secOn(){const st=OPSTR[G().p]||{s:[['A',8],['B',8]]};S.secs=st.s.map(([n,b])=>({n,bars:b,seq:S.seq.map(cl)}));S.sec=0;S.secMode=S.secMode||'chain'}
+function secGo(j){if(!Array.isArray(S.secs)||!S.secs[j])return;secSync();S.sec=j;const c=S.secs[j];if(Number.isInteger(c.k)&&MODES[c.m]){S.key=clamp(c.k,0,11);S.mode=c.m}S.seq=c.seq.map(cl);if(S.seq.length<1)S.seq=ZERO();S.lp=[];sel=-1}
+function secOn(){const st=OPSTR[G().p]||{s:[['A',8],['B',8]]};S.secs=st.s.map(([n,b])=>({n,bars:b,seq:S.seq.map(cl),k:S.key,m:S.mode}));S.sec=0;S.secMode=S.secMode||'chain'}
 function secHtml(){
   if(!Array.isArray(S.secs)||!S.secs.length)return `<section data-t="grille" class="cell">${hd('secs','🧩 Structure','une seule suite')}<div class="lab">Découpe le morceau en sections (Intro, Couplet…), chacune avec sa suite.</div><button data-a="secon" style="width:100%;margin-top:6px">🧩 Découper en sections · modèle ${esc(G().n)}</button></section>`;
   const c=S.secs[S.sec]||S.secs[0];
   return `<section data-t="grille" class="cell">${hd('secs','🧩 Structure',S.secs.length+' sections · '+(S.secMode==='stay'?'⟲ reste sur '+esc(c.n):'⇉ enchaîne'))}
-   <div class="lab">Touche une section = afficher et modifier sa suite</div>
-   <div class="secs">${S.secs.map((x,j)=>`<button class="tg" data-a="sec" data-i="${j}" aria-pressed="${j===S.sec}">${j===S.sec?'● ':''}${esc(x.n)}<small>${x.bars} mes.</small></button>`).join('')}</div>
+   <div class="lab">Touche une section = afficher et modifier sa suite · touche 2 fois = la boucler ⟲</div>
+   <div class="secs">${S.secs.map((x,j)=>`<button class="tg" data-a="sec" data-i="${j}" aria-pressed="${j===S.sec}">${j===S.sec?(S.secMode==='stay'?'⟲ ':'● '):''}${esc(x.n)}<small>${x.bars} mes.</small></button>`).join('')}</div>
    <div class="row" style="margin-top:8px"><button class="tg" data-a="secmode" data-v="chain" aria-pressed="${S.secMode!=='stay'}" style="flex:1">${S.secMode!=='stay'?'☑':'☐'} ⇉ Enchaîner</button><button class="tg" data-a="secmode" data-v="stay" aria-pressed="${S.secMode==='stay'}" style="flex:1">${S.secMode==='stay'?'☑':'☐'} ⟲ Rester sur la section</button></div>
    <div class="lab">« ${esc(c.n)} »</div>
    <div class="row tempo"><span class="lab" style="padding:0;flex:1">Longueur</span><button data-a="secbars" data-v="-1" aria-label="Moins de mesures">−</button><div class="val" style="font-size:18px;flex:0 0 96px;white-space:nowrap">${c.bars} mes.</div><button data-a="secbars" data-v="1" aria-label="Plus de mesures">+</button></div>
@@ -472,11 +485,18 @@ function secHtml(){
    <div class="row"><button data-a="secdel" style="flex:1">✕ Retirer « ${esc(c.n)} »</button><button data-a="secoff" style="flex:1">Une seule suite</button></div></section>`}
 
 const G=()=>GENRES[S.g]||GENRES[0];
+/* V3.29.0 · 1er accord d'une section : celui qui enchaîne le mieux avec le dernier accord de la section d'avant.
+   Score : notes communes + mouvement de basse (quinte descendante = le plus fort, puis quarte, puis pas conjoint) ; même accord = pénalisé */
+function linkBest(K,M,s7){if(!Array.isArray(S.secs)||S.sec<1)return null;const pv=S.secs[S.sec-1],q=pv&&pv.seq&&pv.seq[pv.seq.length-1];if(!q)return null;
+  const pk=Number.isInteger(pv.k)?pv.k:S.key,pm=MODES[pv.m]?pv.m:S.mode,pc=chord(pk,pm,cl(q));let best=null,bs=-1e9;
+  for(let d=0;d<7;d++){const x=chord(K,M,{d,s7}),com=x.pcs.filter(p=>pc.pcs.includes(p)).length,r=(x.pcs[0]-pc.pcs[0]+12)%12;
+    const sc=com+(r===5?2.5:r===7?1:[1,2,10,11].includes(r)?.5:0)+(d===0?.6:0)-(x.name===pc.name?2:0);if(sc>bs){bs=sc;best=d}}
+  return {d:best,prev:pc.name,sec:pv.n}}
 let sel=-1,fsel=-1,sug=null,stTxt='',wakeTxt='';
 let liveOn=false,lvSel=0,lvInst=null,lvIx=-1,tours=0;
 
 function lockBtn(k){return `<button class="lock" data-a="lock" data-k="${k}" aria-pressed="${!!S.lock[k]}">${S.lock[k]?'🔒 gardé':'🔓'}</button>`}
-const sh=k=>'',JT={genre:'grille',bpm:'grille',key:'grille',prog:'grille',jsur:'grille',loop:'loop',rec:'rec',cons:'cons'};
+const sh=k=>'',JT={genre:'grille',bpm:'loop',key:'grille',prog:'grille',jsur:'grille',loop:'loop',rec:'rec',cons:'cons'};
 function hd(k,l,sum){const o=!(S.shut&&S.shut[k]);return `<button type="button" class="hd" data-a="cfold" data-s="${k}" aria-expanded="${o}"><span class="hl">${o?'▾':'▸'} ${l}</span><span class="hs">${sum}</span></button>`}
 /* onglets mini-applis : on démarre sur Grille ; les instruments sont dans l'en-tête */
 let jt='grille';
@@ -489,24 +509,22 @@ function renderJam(){
   const g=G(),chs=S.seq.map(c=>chord(S.key,S.mode,c));
   const lenTxt=l=>l===.5?'½ mes.':l+' mes.';
   let h=`
-  <section data-t="${JT.genre}" class="cell${S.lock.genre?' on':''}">${hd('genre','Genre',esc(g.gi+' '+g.gn+' · '+g.ic+' '+g.sn))}${genreHtml()}${lockBtn('genre')}</section>
-  <section data-t="${JT.bpm}" class="cell${S.lock.bpm?' on':''}">${hd('bpm','Tempo',S.bpm+' BPM'+(S.half?' · ½ tempo':''))}
-   <div class="row tempo"><button data-a="bpm" data-v="-5">−5</button><button data-a="bpm" data-v="-1">−1</button><div class="val">${S.bpm}</div><button data-a="bpm" data-v="1">+1</button><button data-a="bpm" data-v="5">+5</button></div>
-   <div class="row"><button class="tg" data-a="half" aria-pressed="${S.half}" style="flex:1">${S.half?'☑':'☐'} ½ tempo${S.half?' · jeu à '+Math.round(S.bpm/2):''}</button></div>${lockBtn('bpm')}</section>
-  <section data-t="${JT.key}" class="cell${S.lock.key?' on':''}">${hd('key','Tonalité',FR[S.key]+' '+MODES[S.mode].n+' · '+NOTES[S.key])}<div class="lab">Cercle des quintes · voisines en pointillés = tonalités proches</div>
+  <section data-t="${JT.key}" class="cell${S.lock.key?' on':''}">${hd('key','Tonalité',FR[S.key]+' '+MODES[S.mode].n+' · '+NOTES[S.key]+(Array.isArray(S.secs)&&S.secs[S.sec]?' · '+esc(S.secs[S.sec].n):''))}${Array.isArray(S.secs)&&S.secs[S.sec]?`<div class="lab">🧩 Tonalité de « ${esc(S.secs[S.sec].n)} » seulement · les autres sections gardent la leur</div>`:''}
+   <div class="row"><button class="tg" data-a="kkeep" data-v="0" aria-pressed="${!S.keyKeep}" style="flex:1">${S.keyKeep?'☐':'☑'} Les accords suivent</button><button class="tg" data-a="kkeep" data-v="1" aria-pressed="${!!S.keyKeep}" style="flex:1">${S.keyKeep?'☑':'☐'} Garder les accords</button></div>
+   <div class="legend">${S.keyKeep?'Les accords ne bougent pas : seule la liste des accords proposés change.':'Les accords gardent leur place dans la gamme (I, IV, V…) et sont transposés.'}</div><div class="lab">Cercle des quintes · voisines en pointillés = tonalités proches</div>
    <div class="wheel">${FIFTHS.map((k,i)=>{const a=i/12*2*Math.PI,ds=Math.min((i-FIFTHS.indexOf(S.key)+12)%12,(FIFTHS.indexOf(S.key)-i+12)%12);
      return `<button class="k${k===S.key?' cur':ds===1?' nb':''}" data-a="key" data-v="${k}" aria-pressed="${k===S.key}" style="left:${(50+40*Math.sin(a)).toFixed(2)}%;top:${(50-40*Math.cos(a)).toFixed(2)}%">${NOTES[k]}<small>${FR[k]}</small></button>`}).join('')}
     <div class="ctr"><b>${FR[S.key]}</b><span>${NOTES[S.key]} ${MODES[S.mode].n}</span><small>${esc(relTxt())}</small></div></div>
-   <div class="row"><button data-a="semi" data-v="-1" style="flex:1">↓ ½ ton toute la grille</button><button data-a="semi" data-v="1" style="flex:1">↑ ½ ton toute la grille</button></div>
+   <div class="row"><button data-a="semi" data-v="-1" style="flex:1">↓ ½ ton</button><button data-a="semi" data-v="1" style="flex:1">↑ ½ ton</button></div>
    <div class="row"><button data-a="scale" style="flex:1">🔊 Écouter la gamme de ${FR[S.key]} ${MODES[S.mode].n}</button></div>
    <div class="lab">Mode · couleur</div>
    <div class="modes">${Object.keys(MODES).map(m=>`<button class="tg" data-a="mode" data-v="${m}" aria-pressed="${m===S.mode}"><b>${MODES[m].n}</b>${MODES[m].c}</button>`).join('')}</div>${lockBtn('key')}</section>
-  ${secHtml()}
   <section data-t="${JT.prog}" class="cell${S.lock.prog?' on':''}">${hd('prog','Accords · '+S.seq.length+'/8',esc(chs.map(x=>x.name).join(' – ')))}<div class="lab">Touche une tuile = écouter et modifier</div>
    <div class="chords">${chs.map((x,i)=>`<button class="ch${i===sel?' sel':''}" data-a="ch" data-i="${i}"><b>${esc(x.name)}</b><small>${esc(x.rn)}</small><small>${x.pcs.map(p=>NOTES[p]).join(' ')}</small><small>${lenTxt(S.seq[i].len)}</small></button>`).join('')}</div><div class="row"><button data-a="rprog" style="flex:1">🎲 Nouvelle suite · ${S.seq.length} accords</button></div>`;
   if(sel>=0&&S.seq[sel]){
     const c=S.seq[sel],cc=chord(S.key,S.mode,c),K=cc.key,M=cc.mode;
-    h+=`<div class="ed"><div class="lab">Accord ${sel+1} · degré${Number.isInteger(c.k)?' en '+NOTES[K]+' '+MODES[M].n:''}</div><div class="degs">${[0,1,2,3,4,5,6].map(d=>{const x=chord(K,M,{d,s7:c.s7});return `<button class="tg" data-a="deg" data-d="${d}" aria-pressed="${d===c.d}"><b>${x.rn}</b>${esc(x.name)} · ${esc(FR[(K+MODES[M].s[d])%12])}</button>`}).join('')}
+    const lk=sel===0?linkBest(K,M,c.s7):null;
+    h+=`<div class="ed"><div class="lab">Accord ${sel+1} · degré${Number.isInteger(c.k)?' en '+NOTES[K]+' '+MODES[M].n:''}</div>${lk?`<div class="legend">◌ pointillés = enchaîne le mieux après ${esc(lk.prev)} (fin de « ${esc(lk.sec)} »)</div>`:''}<div class="degs">${[0,1,2,3,4,5,6].map(d=>{const x=chord(K,M,{d,s7:c.s7}),bk=lk&&lk.d===d;return `<button class="tg${bk?' best':''}" data-a="deg" data-d="${d}" aria-pressed="${d===c.d}"><b>${x.rn}</b>${esc(x.name)} · ${esc(FR[(K+MODES[M].s[d])%12])}${bk?'<i>◌ lien</i>':''}</button>`}).join('')}
       <button class="tg" data-a="s7" aria-pressed="${!!c.s7}">${c.s7?'☑':'☐'} 7e</button></div>
      ${Number.isInteger(c.k)?`<div class="row"><button data-a="home" style="flex:1">↩ Revenir en ${NOTES[S.key]} ${MODES[S.mode].n}</button></div>`:''}
      <div class="lab">Renversement · basse = 1re note jouée</div><div class="degs" style="grid-template-columns:repeat(2,minmax(0,1fr))">${cc.iv.map((_,j)=>{const x=chord(S.key,S.mode,Object.assign({},c,{inv:j}));return `<button class="tg" data-a="inv" data-v="${j}" aria-pressed="${j===cc.inv}"><b>${INVN[j]}</b>${esc(x.name)} · basse ${FR[x.midi[0]%12]}</button>`}).join('')}</div>
@@ -521,23 +539,28 @@ function renderJam(){
       const on=sug&&sug.t==='mod'&&sug.v===j;return `<button data-a="smod" data-v="${j}" aria-pressed="${!!on}">${on?'🔊 ':''}${t.l}<br><b>${NOTES[t.k]} ${MODES[t.m].n}</b> · ${esc(v.name)} → ${esc(n.name)}${t.pv?'<br><small>pivot commun : '+esc(t.pv)+'</small>':''}</button>`}).join('')}</div>`+(sug&&sug.t==='mod'?`<div class="row"><button class="tg" data-a="sugok" aria-pressed="true" style="flex:2">＋ Ajouter ces 2 accords</button><button data-a="smod" data-v="${sug.v}" style="flex:1">🔊 Réécouter</button><button data-a="sugno" style="flex:0 0 52px" aria-label="Ne pas ajouter">✕</button></div>`:''):'');
   }
   h+=`<div class="row"><button data-a="reset" style="flex:1">↺ Réinitialiser les accords</button></div>`+lockBtn('prog')+`</section>
+  <section data-t="${JT.bpm}" class="cell${S.lock.bpm?' on':''}">${hd('bpm','Tempo',S.bpm+' BPM'+(S.half?' · ½ tempo':''))}
+   <div class="row tempo"><button data-a="bpm" data-v="-5">−5</button><button data-a="bpm" data-v="-1">−1</button><div class="val">${S.bpm}</div><button data-a="bpm" data-v="1">+1</button><button data-a="bpm" data-v="5">+5</button></div>
+   <div class="row"><button class="tg" data-a="half" aria-pressed="${S.half}" style="flex:1">${S.half?'☑':'☐'} ½ tempo${S.half?' · jeu à '+Math.round(S.bpm/2):''}</button></div>${lockBtn('bpm')}</section>
   <section data-t="${JT.loop}" class="cell">${hd('loop','Boucle',play?'▶ en cours':TIMBRES[S.timbre]+(S.drums?' · rythme':'')+(S.metro?' · métronome':''))}
    <button class="primary" data-a="live" style="margin-top:8px">🎸 Jam · plein écran</button>
    <button class="primary${play?' stop':''}" data-a="play" style="margin-top:8px">${play?'■ Stop':'▶ Jouer la boucle'}</button>
    <div id="st" aria-live="polite">${esc(stTxt)}</div>
-   <select id="sTb" aria-label="Timbre">${Object.keys(TIMBRES).map(k=>`<option value="${k}"${k===S.timbre?' selected':''}>Timbre : ${TIMBRES[k]}${k===g.tb?' (défaut '+esc(g.n)+')':''}</option>`).join('')}</select>
+   <select id="sTb" aria-label="Son de la boucle">${Object.keys(TIMBRES).map(k=>`<option value="${k}"${k===S.timbre?' selected':''}>${TIMBRES[k]}${k===g.tb?' · défaut '+esc(g.n):''}</option>`).join('')}</select>
    <div class="row"><button class="tg" data-a="count" aria-pressed="${S.count}" style="flex:1">${S.count?'☑':'☐'} Décompte d'une mesure</button></div>
    <div class="row"><button class="tg" data-a="metro" aria-pressed="${S.metro}" style="flex:1">${S.metro?'☑':'☐'} Métronome</button><button class="tg" data-a="drums" aria-pressed="${S.drums}" style="flex:1">${S.drums?'☑':'☐'} Rythme ${PAT[g.p].n}</button></div>
    <div class="row tempo"><span class="lab" style="padding:0;flex:1">🎹 Volume des accords</span><button data-a="cvol" data-v="-1" aria-label="Baisser les accords">−</button><div class="val" style="font-size:20px;flex:0 0 64px">${Math.round((S.cvol??1)*100)} %</div><button data-a="cvol" data-v="1" aria-label="Monter les accords">+</button></div>
-   <div class="row tempo"><span class="lab" style="padding:0;flex:1">♩ Volume du métronome et du décompte</span><button data-a="mvol" data-v="-1" aria-label="Baisser le métronome">−</button><div class="val" style="font-size:20px;flex:0 0 64px">${Math.round((S.mvol??.3)*100)} %</div><button data-a="mvol" data-v="1" aria-label="Monter le métronome">+</button></div>
+   <div class="row tempo"><span class="lab" style="padding:0;flex:1">♩ 🥁 Volume du métronome, du décompte et du rythme</span><button data-a="mvol" data-v="-1" aria-label="Baisser le métronome">−</button><div class="val" style="font-size:20px;flex:0 0 64px">${Math.round((S.mvol??.3)*100)} %</div><button data-a="mvol" data-v="1" aria-label="Monter le métronome">+</button></div>
    <div class="small" id="wk" style="margin-top:6px">${esc(wakeTxt)}</div></section>
   <section data-t="grille" class="cell">${hd('jsur','Je joue sur',Object.keys(INSTN).filter(k=>S.inst[k]).map(k=>INSTN[k]).join(', ')||'aucun instrument')}
    <div id="instp"></div></section>
+  ${secHtml()}
   ${drHtml()}
   ${recHtml()}
   <section data-t="${JT.cons}" class="cell">${hd('cons','★ Défi',curCons()?esc(curCons().t):'aucun')}${consHtml()}</section>`;
   $('jam').innerHTML=h;
-  document.querySelectorAll('#jam .hd[data-s]').forEach(e=>{if(S.shut&&S.shut[e.dataset.s]){const c=e.closest('.cell');if(c)c.classList.add('shut')}});
+  $('gen').innerHTML=`<section class="cell${S.lock.genre?' on':''}">${hd('genre','Genre',esc(g.gi+' '+g.gn+' · '+g.ic+' '+g.sn))}${genreHtml()}${lockBtn('genre')}</section>`;
+  document.querySelectorAll('#jam .hd[data-s],#gen .hd[data-s]').forEach(e=>{if(S.shut&&S.shut[e.dataset.s]){const c=e.closest('.cell');if(c)c.classList.add('shut')}});
   renderInst();
   if(playIdx>=0)mark(playIdx);
   if(liveOn)liveRender();
@@ -658,7 +681,7 @@ function drHtml(){
   const D=S.dr=Object.assign({len:4,v:'n',sq:''},S.dr||{}),p=G().p,k=DRG[p]||'four',am=k==='amen';
   if(D.v==='re'&&!am)D.v='n';if(k==='puls')D.v='n';
   const P=drPat(D.len,D.v),lab={R:am?'Ride':'Charley',S:'Snare',K:'Kick',C:'Crash'},sc=OPSQC[p];
-  let h=`<section data-t="grille" class="cell">${hd('batt','🥁 Batterie et séquenceurs',esc(am?'amen':DRB[k].n)+' · '+D.len+' mes.')}
+  let h=`<section data-t="batt" class="cell"><h2 class="hl" style="margin:0">🥁 Batterie et séquenceurs</h2>
    <div class="lab">Repère du genre · ${esc(G().n)} · ${esc(am?'amen':DRB[k].n)}</div>
    <div class="chk">${[1,2,4].map(n=>`<button class="tg" data-a="dr" data-k="len" data-v="${n}" aria-pressed="${D.len===n}">${n} mesure${n>1?'s':''}</button>`).join('')}</div>
    ${k==='puls'?'':`<div class="fpick">${DRV.filter(x=>x[0]!=='re'||am).map(([id,n])=>`<button class="tg" data-a="dr" data-k="v" data-v="${id}" aria-pressed="${D.v===id}">${esc(n)}</button>`).join('')}</div>`}
@@ -684,7 +707,7 @@ function opFiche(){
   if(!o)return h;
   h+=`${roleSynHtml()}
   <div class="ed"><b>Effets</b><div class="pills">${OPFX.map(([n,d])=>`<span class="pill">${esc(n)} · ${esc(d)}</span>`).join('')}</div>
-   <div class="legend" style="margin-top:8px">Batterie et séquenceurs : bloc 🥁 dans Réglages.</div></div>
+   <div class="legend" style="margin-top:8px">Batterie et séquenceurs : onglet 🥁 Batterie.</div></div>
   <p class="legend">Sources : manuel de l'OP-1 original, teenage.engineering/guides/op-1/original (confiance haute) · listes par genre : proposition, confiance moyenne.</p>`;
   return h;
 }
@@ -763,10 +786,14 @@ function audio(){try{
   ac.resume();return true}catch(e){note('Son indisponible sur cet appareil.');return false}}
 function bus(){if(!out){out=ac.createGain();out.connect(comp)}return out}
 function cut(){if(out){const o=out;o.gain.setTargetAtTime(0,ac.currentTime,.02);setTimeout(()=>o.disconnect(),300);out=null}}
-const P={pad:{w:['sawtooth','sawtooth'],det:[-8,8],lp:900,a:.25,pk:.03},ep:{w:['sine','sine'],mul:[1,2],gm:[1,.25],lp:3000,a:.005,pk:.08,dec:1.4},
- orgue:{w:['sine','square'],mul:[1,2],gm:[1,.12],lp:1600,a:.01,pk:.045},pluck:{w:['triangle'],lp:2600,a:.004,pk:.09,dec:.35}};
+/* V3.29.0 · sons d'accompagnement : piano électrique et pincé gardés ; orgue et pad remplacés */
+const P={ep:{w:['sine','sine'],mul:[1,2],gm:[1,.25],lp:3000,a:.005,pk:.08,dec:1.4},pluck:{w:['triangle'],lp:2600,a:.004,pk:.09,dec:.35},
+ piano:{w:['triangle','sine','sine'],mul:[1,2,3],gm:[1,.35,.12],lp:2400,a:.003,pk:.08,dec:2.4},
+ nappe:{w:['triangle','sawtooth','triangle'],mul:[1,1,2],det:[-7,7,3],gm:[1,.22,.25],lp:750,a:.7,pk:.04},
+ stab:{w:['square','sawtooth'],det:[-6,6],gm:[.45,.55],lp:1500,a:.003,pk:.06,dec:.24},
+ cloche:{w:['sine','sine','sine'],mul:[1,3.5,6.2],gm:[1,.22,.07],lp:6000,a:.002,pk:.07,dec:1.9}};
 function voice(m,t,dur,tb){
-  let p=P[tb]||P.pad;const f=440*2**((m-69)/12),g=ac.createGain(),lp=ac.createBiquadFilter(),end=t+dur+.5;
+  let p=P[tb]||P.ep;const f=440*2**((m-69)/12),g=ac.createGain(),lp=ac.createBiquadFilter(),end=t+dur+.5;
   lp.type='lowpass';lp.frequency.value=p.lp;lp.connect(g).connect(bus());
   p.w.forEach((w,i)=>{const o=ac.createOscillator(),og=ac.createGain();o.type=w;o.frequency.value=f*((p.mul||[])[i]||1);o.detune.value=(p.det||[])[i]||0;og.gain.value=(p.gm||[])[i]??1;o.connect(og).connect(lp);o.start(t);o.stop(end)});
   g.gain.setValueAtTime(0,t);
@@ -776,13 +803,14 @@ function voice(m,t,dur,tb){
 }
 function playChord(ch,t,dur,tb){if(typeof Mascotte!=='undefined')Mascotte.son(Math.max(0,(t-ac.currentTime)*1000),dur*1000,ch.midi.length);ch.midi.forEach((m,i)=>voice(m,t+i*.012,dur,tb));voice(ch.midi[0]-12,t,dur,tb)}
 function hit(t,type){
+  const dv=Math.min(2.5,(S.mvol??.3)/.3);
   if((type==='k'||type==='s')&&typeof Mascotte!=='undefined')Mascotte.son(Math.max(0,(t-ac.currentTime)*1000),300,1);
   const g=ac.createGain();g.connect(bus());
-  if(type==='k'){const o=ac.createOscillator();o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(45,t+.12);g.gain.setValueAtTime(.5,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g);o.start(t);o.stop(t+.32);return}
+  if(type==='k'){const o=ac.createOscillator();o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(45,t+.12);g.gain.setValueAtTime(Math.max(.0011,.5*dv),t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g);o.start(t);o.stop(t+.32);return}
   if(type==='c'||type==='C'){const o=ac.createOscillator();o.type='square';o.frequency.value=type==='C'?1600:1100;g.gain.setValueAtTime(Math.max(.0011,.08*(S.mvol??.3)),t);g.gain.exponentialRampToValueAtTime(.001,t+.03);o.connect(g);o.start(t);o.stop(t+.05);return}
   const n=ac.createBufferSource(),f=ac.createBiquadFilter();n.buffer=noise;
-  if(type==='s'){f.type='bandpass';f.frequency.value=1800;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.15)}
-  else{f.type='highpass';f.frequency.value=7000;g.gain.setValueAtTime(.07,t);g.gain.exponentialRampToValueAtTime(.001,t+.04)}
+  if(type==='s'){f.type='bandpass';f.frequency.value=1800;g.gain.setValueAtTime(Math.max(.0011,.25*dv),t);g.gain.exponentialRampToValueAtTime(.001,t+.15)}
+  else{f.type='highpass';f.frequency.value=7000;g.gain.setValueAtTime(Math.max(.0011,.07*dv),t);g.gain.exponentialRampToValueAtTime(.001,t+.04)}
   n.connect(f).connect(g);n.start(t);n.stop(t+.2);
 }
 
@@ -803,6 +831,13 @@ function start(){
   if(!audio())return;play=true;nextT=ac.currentTime+.12;countIn=S.count?16:0;step=0;ci=0;secSteps=0;left=0;tours=0;loop0=nextT+countIn*sd();
   timer=setInterval(tick,25);renderJam();wake(true);
 }
+/* V3.29.0 · changement de section ou d'accord pendant la lecture : tout repart au temps 1 */
+function realign(){if(!play||!ac)return;cut();nextT=ac.currentTime+.06;step=0;secSteps=0;ci=0;left=0;countIn=0}
+let tap0={k:'',t:0};
+function dbl(k){const n=performance.now(),d=tap0.k===k&&n-tap0.t<380;tap0=d?{k:'',t:0}:{k,t:n};return d}
+function secLoop(j){if(!Array.isArray(S.secs)||!S.secs[j])return;
+  if(S.secMode==='stay'&&S.sec===j){S.secMode='chain';toast('⇉ Les sections s\'enchaînent à nouveau');return}
+  if(j!==S.sec){secGo(j);realign()}S.secMode='stay';toast('⟲ Boucle sur « '+S.secs[j].n+' » · touche 2 fois pour enchaîner')}
 function stop(){const r=rec&&rec.sync;if(tkSrc){try{tkSrc.stop()}catch(e){}tkSrc=null}play=false;clearInterval(timer);cut();mark(-1);status('');wake(false);renderJam();if(r)recStop()}
 function tick(){while(nextT<ac.currentTime+.12){sched(nextT);nextT+=sd()}}
 function sched(t){
@@ -831,7 +866,7 @@ function scale(){if(play||!audio())return;const b=57+((S.key-9+12)%12),st=MODES[
 function listenAll(){if(play||!audio())return;let t=ac.currentTime+.05;S.seq.forEach(c=>{playChord(chord(S.key,S.mode,c),t,1,S.timbre);t+=1.05})}
 function listen(i){if(play||!audio())return;playChord(chord(S.key,S.mode,S.seq[i]),ac.currentTime+.02,1.3,S.timbre)}
 
-$('jam').addEventListener('click',e=>{
+const jamClick=e=>{
   const b=e.target.closest('button');if(!b)return;
   const a=b.dataset.a,sq=S.seq;
   if(!['sug','smod','sugok','fsel','scale','fold'].includes(a))sug=null;
@@ -863,8 +898,9 @@ $('jam').addEventListener('click',e=>{
   else if(a==='fsel'){fsel=+b.dataset.i;listen(fsel)}
   else if(a==='add'){sug=null;if(sq.length<8){sq.push({d:+b.dataset.d,s7:sq[sq.length-1].s7,len:1});sel=sq.length-1;listen(sel)}}
   else if(a==='play'){play?stop():start();save();return}
-  else if(a==='key'){S.key=+b.dataset.v;tonic()}
-  else if(a==='mode'){S.mode=b.dataset.v;tonic()}
+  else if(a==='key'){keySet(+b.dataset.v,S.mode);tonic()}
+  else if(a==='mode'){keySet(S.key,b.dataset.v);tonic()}
+  else if(a==='kkeep')S.keyKeep=b.dataset.v==='1';
   else if(a==='count')S.count=!S.count;
   else if(a==='plisten'){const e=UBANK[+b.dataset.i];if(!e||play||!audio())return;let t=ac.currentTime+.05;ubSeq(e).forEach(c=>{playChord(chord(S.key,e.m,c),t,1,S.timbre);t+=1.05});return}
   else if(a==='pload'){const e=UBANK[+b.dataset.i];if(!e)return;if(!b.dataset.c){b.dataset.c=1;b.textContent='✓ Confirmer : remplace ta grille';return}
@@ -876,14 +912,13 @@ $('jam').addEventListener('click',e=>{
   else if(a==='fold'){S.open=S.open||{};S.open[b.dataset.s]=!S.open[b.dataset.s]}
   else if(a==='opT')S.opT=+b.dataset.i;
   else if(a==='secon'){secOn()}
-  else if(a==='syr'||a==='syl')synAct(a,b.dataset.t);
-  else if(a==='sec'){secGo(+b.dataset.i)}
+  else if(a==='sec'){const j=+b.dataset.i;if(dbl('s'+j))secLoop(j);else{secGo(j);realign()}}
   else if(a==='secmode'){S.secMode=b.dataset.v}
   else if(a==='secbars'){const c=S.secs[S.sec];c.bars=clamp(c.bars+ +b.dataset.v*(c.bars>=8||+b.dataset.v>0&&c.bars>=4?4:1),1,128)}
   else if(a==='secren'){const c=S.secs[S.sec],n=prompt('Nom de la section',c.n);if(n&&n.trim())c.n=n.trim().slice(0,24)}
   else if(a==='seccopy'){if(S.sec>0){secSync();S.seq=S.secs[S.sec-1].seq.map(cl);S.lp=[];sel=-1}}
   else if(a==='seczero'){S.seq=ZERO();S.lp=[];sel=-1;toast('○ Suite vide · touche une tuile pour choisir l\'accord')}
-  else if(a==='secadd'){secSync();const c=S.secs[S.sec],x={n:'Section '+(S.secs.length+1),bars:8,seq:b.dataset.v==='zero'?ZERO():c.seq.map(cl)};S.secs.splice(S.sec+1,0,x);secGo(S.sec+1)}
+  else if(a==='secadd'){secSync();const c=S.secs[S.sec],x={n:'Section '+(S.secs.length+1),bars:8,seq:b.dataset.v==='zero'?ZERO():c.seq.map(cl),k:S.key,m:S.mode};S.secs.splice(S.sec+1,0,x);secGo(S.sec+1)}
   else if(a==='secdel'){if(S.secs.length<=1){S.secs=null}else{if(!b.dataset.c){b.dataset.c=1;b.textContent='Sûr ? Sa suite sera perdue';return}const j=S.sec;S.secs.splice(j,1);S.sec=Math.min(j,S.secs.length-1);S.seq=S.secs[S.sec].seq.map(cl);S.lp=[];sel=-1}}
   else if(a==='secoff'){if(!b.dataset.c){b.dataset.c=1;b.textContent='Sûr ? Seule « '+S.secs[S.sec].n+' » reste';return}S.secs=null}
   else if(a==='gview')S.gview=b.dataset.v;
@@ -920,7 +955,8 @@ $('jam').addEventListener('click',e=>{
   else if(a==='rdrop'){if(!b.dataset.c){b.dataset.c=1;b.textContent='Sûr ? La prise sera perdue';return}setPend(null);recTarget='';recMsg('')}
   else return;
   save();renderJam();
-});
+};
+$('jam').addEventListener('click',jamClick);$('gen').addEventListener('click',jamClick);
 $('hinst').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;S.inst[k]=!S.inst[k];if(S.cons&&!curCons())newCons();save();renderJam();if(liveOn)liveRender()});
 $('jam').addEventListener('change',e=>{
   const t=e.target;
@@ -974,7 +1010,7 @@ function list(){
   v.sort((a,b)=>by==='old'?a.created-b.created:by==='genre'?String(a.genre||'~').localeCompare(String(b.genre||'~'),'fr')||b.created-a.created:by==='key'?String(a.key||'~').localeCompare(String(b.key||'~'),'fr')||b.created-a.created:by==='status'?SO[stOf(a)]-SO[stOf(b)]||b.created-a.created:b.created-a.created);
   const sp=spot&&ideas.find(x=>x.id===spot);if(sp)v=[sp].concat(v.filter(x=>x!==sp));
   const todo=ideas.filter(x=>x.status!=='done').length;
-  $('cnt').textContent=todo?'· '+todo:'';
+  $('cnt').textContent=todo?String(todo):'';$('nC').setAttribute('aria-label','Carnet'+(todo?', '+todo+' idée'+(todo>1?'s':'')+' à reprendre':''));
   const act=[CF.q&&'« '+CF.q+' »',CF.g,CF.k,CF.t&&'#'+CF.t].filter(Boolean);
   $('fInfo').textContent=act.length?v.length+' idée'+(v.length>1?'s':'')+' · filtres : '+act.join(' · '):'';
   const gk=x=>by==='genre'?(x.genre||'Sans genre'):by==='key'?(x.key||'Sans tonalité'):by==='status'?ST[stOf(x)]:null;let last=null;
@@ -1047,7 +1083,7 @@ function bankObj(x){const o={format:'poche-idee',v:1,name:String(x.name||''),cre
   seq:Array.isArray(x.seq)?x.seq.map(cl):[],timbre:String(x.timbre||''),inst:String(x.inst||''),cons:String(x.cons||''),where:String(x.where||''),note:String(x.note||''),tags:tagsOf(x),
   takes:takesOf(x).map((t,i)=>({inst:t.inst,instrument:INSTN[t.inst],dur:t.dur,bpm:t.bpm,synced:t.off!=null,shiftMs:Math.round(+t.shift||0),created:t.created,file:wavName(x,t,i)+'.wav'}))};
   if(o.seq.length&&o.mode!=null&&o.keyIdx!=null)o.chordsDetail=o.seq.map(c=>{const ch=chord(o.keyIdx,o.mode,c);return {name:ch.name,rn:ch.rn,notes:ch.pcs.map(p=>NOTES[p]),midi:ch.midi,len:c.len}});
-  if(Array.isArray(x.secs)&&x.secs.length&&o.mode!=null&&o.keyIdx!=null)o.sections=x.secs.map(c=>({name:String(c.n||''),bars:+c.bars||8,seq:(c.seq||[]).map(cl),chords:(c.seq||[]).map(q=>chord(o.keyIdx,o.mode,cl(q)).name).join(' – ')}));
+  if(Array.isArray(x.secs)&&x.secs.length&&o.mode!=null&&o.keyIdx!=null)o.sections=x.secs.map(c=>{const sk=Number.isInteger(c.k)?c.k:o.keyIdx,sm=MODES[c.m]?c.m:o.mode;return {name:String(c.n||''),bars:+c.bars||8,keyIdx:sk,mode:sm,key:NOTES[sk]+' '+MODES[sm].n,seq:(c.seq||[]).map(cl),chords:(c.seq||[]).map(q=>chord(sk,sm,cl(q)).name).join(' – ')}});
   return o}
 window.PocheBank=bankObj;
 async function saveMidi(x,b){
@@ -1064,7 +1100,7 @@ function makeIdea(){
     chords:chs.map((c,i)=>c.name+(S.seq[i].len!==1?' ('+(S.seq[i].len===.5?'½':S.seq[i].len)+')':'')).join(' – '),
     cons:cs?cs.t:'',inst:Object.keys(INSTN).filter(i=>S.inst[i]).map(i=>INSTN[i]).join(', '),
     where:wh,tags:[],name:g.n+' '+NOTES[S.key]+' '+S.bpm,note:'',created:Date.now(),status:'raw'};
-  secSync();if(Array.isArray(S.secs)&&S.secs.length)x.secs=S.secs.map(c=>({n:c.n,bars:c.bars,seq:c.seq.map(cl),...(c.r?{r:{...c.r}}:{}),...(c.ri?{ri:{...c.ri}}:{}),...(c.sy?{sy:syClean(c.sy)}:{})}));if(S.roleI)x.roleI={...S.roleI};if(S.sy)x.sy=syClean(S.sy);
+  secSync();if(Array.isArray(S.secs)&&S.secs.length)x.secs=S.secs.map(c=>({n:c.n,bars:c.bars,seq:c.seq.map(cl),...(Number.isInteger(c.k)&&MODES[c.m]?{k:c.k,m:c.m}:{}),...(c.tk?{tk:tkClean(c.tk)}:{}),...(c.r?{r:{...c.r}}:{}),...(c.ri?{ri:{...c.ri}}:{}),...(c.sy?{sy:syClean(c.sy)}:{})}));if(S.roleI)x.roleI={...S.roleI};if(S.sy)x.sy=syClean(S.sy);
   x.id='i'+x.created.toString(36)+Math.random().toString(36).slice(2,6);
   return x;
 }
@@ -1075,7 +1111,7 @@ function replay(x){
   if(+x.bpm)S.bpm=clamp(Math.round(+x.bpm),40,220);
   const sq=x.seq.filter(c=>c&&Number.isInteger(c.d)).slice(0,8).map(cl);
   if(sq.length>=2)S.seq=sq;
-  if(Array.isArray(x.secs)&&x.secs.length){S.secs=x.secs.map(c=>({n:String(c.n||'Section').slice(0,24),bars:clamp(+c.bars||8,1,128),seq:(Array.isArray(c.seq)?c.seq:[]).slice(0,8).map(cl),...roleClean(c)}));S.sec=0;if(x.roleI&&typeof x.roleI==='object')S.roleI=roleClean({ri:x.roleI}).ri||{};S.seq=S.secs[0].seq.length?S.secs[0].seq.map(cl):S.seq}else S.secs=null;
+  if(Array.isArray(x.secs)&&x.secs.length){S.secs=x.secs.map(c=>({n:String(c.n||'Section').slice(0,24),bars:clamp(+c.bars||8,1,128),seq:(Array.isArray(c.seq)?c.seq:[]).slice(0,8).map(cl),...(Number.isInteger(c.k)&&MODES[c.m]?{k:clamp(c.k,0,11),m:c.m}:{}),...roleClean(c)}));S.sec=0;if(Number.isInteger(S.secs[0].k)){S.key=S.secs[0].k;S.mode=S.secs[0].m}if(x.roleI&&typeof x.roleI==='object')S.roleI=roleClean({ri:x.roleI}).ri||{};S.seq=S.secs[0].seq.length?S.secs[0].seq.map(cl):S.seq}else S.secs=null;
   S.sy=x.sy?syClean(x.sy):S.sy;
   S.lp=[];sel=-1;save();renderJam();tab('t');jtab('grille');
 }
@@ -1095,7 +1131,7 @@ $('list').addEventListener('click',e=>{
   const id=b.closest('.idea').dataset.id,x=ideas.find(y=>y.id===id);if(!x)return;
   const a=b.dataset.a;
   if(a==='re')replay(x);
-  if(a==='rp'){S.half=!!x.half;if(TIMBRES[x.timbre])S.timbre=x.timbre;if(x.inst){const n=String(x.inst).split(', ');Object.keys(INSTN).forEach(i=>S.inst[i]=n.includes(INSTN[i]))}replay(x)}
+  if(a==='rp'){S.half=!!x.half;const xt=TBOLD[x.timbre]||x.timbre;if(TIMBRES[xt])S.timbre=xt;if(x.inst){const n=String(x.inst).split(', ');Object.keys(INSTN).forEach(i=>S.inst[i]=n.includes(INSTN[i]))}replay(x)}
   if(a==='st')put(Object.assign({},x,{status:NX[stOf(x)]}));
   if(a==='mid')saveMidi(x,b);
   if(a==='ed')openIdea(Object.assign({},x));
@@ -1352,7 +1388,7 @@ function lvPos(ch,c){const k=lvInst&&S.inst[lvInst]?lvInst:lvInstList()[0];lvIns
   return '<p class="legend">Choisis un instrument en haut, à côté de « Poche ».</p>'}
 /* Rôles par section : repères du genre (à valider), instrument partout ou ici seulement */
 const ROLES=[['rhy','🥁','Rythmique'],['bas','🔊','Basse'],['acc','🎼','Accords'],['mel','🎵','Mélodie'],['tex','🌫','Texture']];
-const RINS=[['','— à choisir'],['app','🥁 Rythme Poche'],['uku','🪕 Ukulélé'],['op1:1','🎹 T1'],['op1:2','🎹 T2'],['op1:3','🎹 T3'],['op1:4','🎹 T4'],['vln','🎻 Violon']];
+const RINS=[[''],['app'],['uku'],['op1:1'],['op1:2'],['op1:3'],['op1:4'],['vln']];/* ancien format, gardé pour relire les idées */
 function roleRep(n){n=String(n).toLowerCase();
   if(/intro|outro/.test(n))return ['acc','tex'];
   if(/break|interlude|pont|bridge/.test(n))return ['acc','mel','tex'];
@@ -1361,57 +1397,77 @@ function roleRep(n){n=String(n).toLowerCase();
 function roleClean(c){const o={},K=ROLES.map(r=>r[0]),V=RINS.map(r=>r[0]);
   if(c.r&&typeof c.r==='object'){o.r={};K.forEach(k=>{if(k in c.r)o.r[k]=!!c.r[k]})}
   if(c.ri&&typeof c.ri==='object'){o.ri={};K.forEach(k=>{if(V.includes(c.ri[k]))o.ri[k]=c.ri[k]})}
-  if(c.sy&&typeof c.sy==='object')o.sy=syClean(c.sy);return o}
+  if(c.sy&&typeof c.sy==='object')o.sy=syClean(c.sy);if(c.tk&&typeof c.tk==='object')o.tk=tkClean(c.tk);return o}
+function syClean(y){const o={};if(y&&typeof y==='object')[1,2,3,4].forEach(t=>{const e=y[t];if(e&&SY[e.s])o[t]={s:e.s,l:!!e.l}});return o}
 function roleOn(c,k){return c.r&&k in c.r?!!c.r[k]:roleRep(c.n).includes(k)}
 function roleIns(c,k){return c.ri&&k in c.ri?c.ri[k]:(S.roleI||{})[k]||''}
-/* Tirage d'un synthé par piste T1 à T4, par section (ou pour tout le morceau sans sections) */
-/* V3.28.0 · Synthés rangés par rôle (union des listes de tous les genres) ; ★ = liste du genre choisi */
-const ROLESY=k=>{const o=[];Object.values(SYL).forEach(L=>(L[k]||[]).forEach(s=>{if(!o.includes(s))o.push(s)}));return o};
+/* V3.29.0 · 4 pistes de l'OP-1 (T1–T4) par section : un rôle et un preset par piste, différents selon la section.
+   Presets = recettes de départ proposées par Claude (◌ confiance moyenne), construites avec les réglages du guide de l'OP-1 original
+   (chap. 5 : T1 moteur, T2 enveloppe, T3 effet, T4 LFO ; chap. 18.1 : moteurs). Encodeurs nommés par leur couleur. */
+const USE={rhy:['🥁','Rythme'],bas:['🔊','Basse'],nap:['🌫','Nappes, pads'],acc:['🎼','Accords, stabs'],mel:['🎵','Mélodie, lead'],tex:['✨','Textures']};
+const ROLEUSE={rhy:['rhy'],bas:['bas'],acc:['acc','nap'],mel:['mel'],tex:['tex','nap']};
+const SYP=[
+ ['dsamp','rhy','Break découpé','Mode Drum · ton break (12 s max) : une tranche par touche · début : vert · fin : blanc · rappuyer la touche'],
+ ['dbox','rhy','Kit synthé','Mode Drum · hauteur : bleu · forme d\'onde : vert · enveloppe : blanc · sauver : garder la touche 5 s'],
+ ['dna','rhy','Charley de bruit','T1 : orange haut, bleu haut · T2 : bleu à zéro, vert très court, blanc à zéro'],
+ ['fm','bas','Basse FM','T1 : bleu au milieu, vert bas, orange à zéro · T2 : bleu à zéro, vert court, blanc au milieu · SHIFT dans T2 : mono'],
+ ['pulse','bas','Basse carrée','T1 : bleu bas, blanc bas · T2 : bleu à zéro · SHIFT dans T2 : mono'],
+ ['dsynth','bas','Sub basse','T1 : l\'onde la plus douce, filtre fermé · T2 : bleu à zéro, blanc haut · SHIFT dans T2 : mono'],
+ ['voltage','bas','Basse rugueuse','T1 : bleu au milieu, vert haut · T2 : bleu à zéro · SHIFT dans T2 : mono'],
+ ['string','nap','Cordes lentes','T1 : bleu au milieu, vert bas, blanc haut, orange un peu · T2 : bleu haut (attaque lente), blanc haut, orange haut · T3 : Spring'],
+ ['fm','nap','Pad FM doux','T1 : bleu bas, vert au milieu, orange un peu · T2 : bleu au milieu, blanc haut, orange haut · T3 : Grid'],
+ ['cluster','nap','Nappe épaisse','T1 : bleu haut, blanc au milieu, orange bas · T2 : bleu haut, orange haut · T3 : Spring'],
+ ['ssamp','nap','Échantillon tenu','T1 : régler les boucles (loop in, loop out) pour un son continu · T2 : bleu haut, orange haut'],
+ ['phase','acc','Keys chaudes','T1 : vert bas, blanc au milieu · T2 : vert au milieu, blanc bas'],
+ ['cluster','acc','Accords larges','T1 : blanc bas, vert au milieu · T2 : bleu à zéro, blanc au milieu'],
+ ['fm','acc','Cloche, stab FM','T1 : bleu haut, vert haut · T2 : bleu à zéro, vert court, blanc à zéro · T3 : Delay'],
+ ['digital','acc','Stab numérique','T1 : vert au milieu, blanc à zéro · T2 : bleu à zéro, vert court, blanc à zéro'],
+ ['dsynth','acc','Stab 2-step','T1 : vert au milieu (mélange des 2 oscillateurs) · T2 : bleu à zéro, vert court, blanc à zéro · T3 : Spring'],
+ ['string','mel','Corde pincée','T1 : vert haut, blanc au milieu · T2 : bleu à zéro, blanc bas · T3 : Delay'],
+ ['pulse','mel','Lead 8 bits','T1 : bleu haut, orange au milieu · T3 : Delay · SHIFT dans T2 : un peu de portamento'],
+ ['digital','mel','Lead brut','T1 : orange un peu · SHIFT dans T2 : mono, un peu de portamento'],
+ ['drwave','mel','Lead vagues','T1 : bleu pour choisir l\'onde, orange un peu · T3 : Delay'],
+ ['phase','tex','Texture qui bouge','T1 : bleu au milieu · T4 : Value sur le blanc de T1, lent · T3 : Delay'],
+ ['dna','tex','Souffle','T1 : orange haut, bleu bas · T2 : bleu haut, orange haut · T3 : Spring'],
+ ['voltage','tex','Drone électrique','T1 : orange haut · T2 : bleu haut, blanc haut, orange haut · T3 : Grid'],
+ ['drwave','tex','Vagues filtrées','T1 : vert bas · T4 : Value sur le vert de T1, lent']
+].map(([s,u,n,r])=>({id:s+'.'+n.normalize('NFD').replace(/[^A-Za-z0-9]/g,'').toLowerCase().slice(0,12),s,u,n,r}));
+const SYPI=id=>SYP.find(x=>x.id===id);
 const ROLESG=k=>((SYL[G().p]||SYL.jungle)[k]||[]);
+const starP=(x,k)=>ROLESG(k).includes(x.s);
+function presetsFor(k){const L=ROLESG(k);return SYP.filter(x=>ROLEUSE[k].includes(x.u)).sort((a,b)=>{const ia=L.indexOf(a.s),ib=L.indexOf(b.s);return (ia<0?99:ia)-(ib<0?99:ib)})}
+function tkDef(c,t){const rep=roleRep(c?c.n:''),r=t===1?'rhy':t===2?'bas':t===3?'acc':rep.includes('mel')?'mel':'tex',L=presetsFor(r),o3=t===4?tkGet(c,3).p:'',ps=L.find(x=>SYPI(o3)?x.s!==SYPI(o3).s:true)||L[0];return {on:rep.includes(r),r,p:ps.id}}
+function tkGet(c,t){const d=tkDef(c,t),e=c&&c.tk&&c.tk[t]||{},r=ROLEUSE[e.r]?e.r:d.r,ep=SYPI(e.p),p=ep&&ROLEUSE[r].includes(ep.u)?e.p:r===d.r?d.p:presetsFor(r)[0].id;return {on:'on' in e?!!e.on:d.on,r,p}}
+function tkClean(tk){const o={};if(tk&&typeof tk==='object')[1,2,3,4].forEach(t=>{const e=tk[t];if(e&&typeof e==='object'){const x={};if('on' in e)x.on=!!e.on;if(ROLEUSE[e.r])x.r=e.r;if(SYPI(e.p))x.p=e.p;o[t]=x}});return o}
+function tkSet(c,t,k,v){c.tk=c.tk||{};const cur=tkGet(c,t);c.tk[t]=Object.assign({},c.tk[t]||{},{[k]:v});if(k==='r'){const cp=SYPI(cur.p);if(!cp||!ROLEUSE[v].includes(cp.u))c.tk[t].p=presetsFor(v)[0].id}}
+/* Fiche « Plus » : presets rangés par usage ; ★ = synthé conseillé pour le genre */
 function roleSynHtml(){const g=G();
-  return `<div class="ed"><b>Synthés par rôle</b><div class="legend">★ = va avec ${esc(g.gn+' · '+g.sn)} · un synthé peut tenir plusieurs rôles</div>`+ROLES.map(([k,e,n])=>{const st=ROLESG(k),L=ROLESY(k).sort((a,b)=>st.includes(b)-st.includes(a));
-    return `<div class="rsy"><div class="rsyh">${e} ${esc(n)}</div>${L.map(s=>`<div class="rsyi${st.includes(s)?' st':''}"><img src="img/op1/${s}.svg" alt="" loading="lazy"><span><b>${st.includes(s)?'★ ':''}${esc(SY[s][0])}</b><small>${esc(SY[s][1])}</small></span></div>`).join('')}</div>`}).join('')+`<div class="legend">◌ classement proposé (confiance moyenne), à ajuster à l'oreille</div></div>`}
-function synRoles(c,t){const v='op1:'+t;return ROLES.map(r=>r[0]).filter(k=>c?roleOn(c,k)&&roleIns(c,k)===v:(S.roleI||{})[k]===v)}
-function synPool(c,t){const L=SYL[G().p]||SYL.jungle,ks=synRoles(c,t),all=[...new Set(Object.values(L).flat())];
-  if(!ks.length)return all;const ls=ks.map(k=>L[k]),cut=ls[0].filter(x=>ls.every(l=>l.includes(x)));
-  return cut.length?cut:[...new Set(ls.flat())]}
-function synDraw(c,t,force){const h=c||S;h.sy=h.sy||{};const e=h.sy[t],pool=synPool(c,t);
-  if(!force&&e&&SY[e.s]&&(e.l||pool.includes(e.s)))return e;
-  const used=[1,2,3,4].filter(u=>u!==t&&h.sy[u]).map(u=>h.sy[u].s),fr=pool.filter(x=>!used.includes(x)&&!(e&&x===e.s)),ch=fr.length?fr:pool.length>1&&e?pool.filter(x=>x!==e.s):pool;
-  return h.sy[t]={s:ch[Math.floor(Math.random()*ch.length)],l:!!(e&&e.l)}}
-function syClean(y){const o={};if(y&&typeof y==='object')[1,2,3,4].forEach(t=>{const e=y[t];if(e&&SY[e.s])o[t]={s:e.s,l:!!e.l}});return o}
-function synCards(m){const c=Array.isArray(S.secs)&&S.secs[S.sec]||null;let ch=false;
-  const h=[1,2,3,4].map(t=>{const was=JSON.stringify((c||S).sy&&(c||S).sy[t]),e=synDraw(c,t);if(JSON.stringify(e)!==was)ch=true;
-   const ks=synRoles(c,t),[n,d]=SY[e.s];
-   return `<div class="syc"><img src="img/op1/${e.s}.svg" alt="Écran ${esc(n)}" loading="lazy"><div class="syn"><b>T${t} · ${esc(n)}</b><small>${ks.length?ks.map(k=>ROLES.find(r=>r[0]===k)[1]).join(' '):'sans rôle'}<span class="syd"> · ${esc(d)}</span></small></div>
-    <div class="syb"><button data-${m}="syr" data-t="${t}" aria-label="Retirer au sort T${t}"${e.l?' disabled':''}>↻</button><button data-${m}="syl" data-t="${t}" aria-pressed="${e.l}" aria-label="Garder ${esc(n)} sur T${t}">${e.l?'🔒':'🔓'}</button></div></div>`}).join('');
-  if(ch)try{localStorage.setItem(SK,JSON.stringify(S))}catch(x){}
-  return `<div class="sycs">${h}</div>`}
-function synAct(a,t){const c=Array.isArray(S.secs)&&S.secs[S.sec]||null,h=c||S;t=+t;if(!(t>=1&&t<=4))return;
-  if(a==='syr'){if(!(h.sy&&h.sy[t]&&h.sy[t].l))synDraw(c,t,true)}else{const e=synDraw(c,t);e.l=!e.l}}
-function lvChange(ev){const t=ev.target;if(t.dataset.l==='rsyn'&&Array.isArray(S.secs)){const c=S.secs[S.sec],tn=+t.dataset.t;if(SY[t.value]&&tn>=1&&tn<=4){c.sy=c.sy||{};c.sy[tn]={s:t.value,l:true}}save();liveRender();return}
-  if(t.dataset.l!=='rins'||!Array.isArray(S.secs))return;const c=S.secs[S.sec],k=t.dataset.k;
-  c.ri=c.ri||{};c.ri[k]=t.value;save();liveRender()}
-/* V3.25.0 · Frise façon écran de bande de l'OP-1 : sections en colonnes (largeur = mesures), une ligne par rôle */
-let lvFr=false;
-const RSH={app:'🥁',uku:'🪕',vln:'🎻','op1:1':'T1','op1:2':'T2','op1:3':'T3','op1:4':'T4'};
+  return `<div class="ed"><b>Presets de départ par usage</b><div class="legend">★ = va avec ${esc(g.gn+' · '+g.sn)} · ◌ recettes proposées, pas des presets d'usine · presets de l'OP-1 : SHIFT + touche son 1–8, puis bleu (moteur) et vert (preset)</div>`+Object.keys(USE).map(u=>{const ks=Object.keys(ROLEUSE).filter(k=>ROLEUSE[k].includes(u)),st=x=>ks.some(k=>starP(x,k)),L=SYP.filter(x=>x.u===u).sort((a,b)=>st(b)-st(a));
+    return `<div class="rsy"><div class="rsyh">${USE[u][0]} ${esc(USE[u][1])}</div>${L.map(x=>`<div class="rsyi${st(x)?' st':''}"><img src="img/op1/${x.s}.svg" alt="" loading="lazy"><span><b>${st(x)?'★ ':''}${esc(SY[x.s][0])} · ${esc(x.n)}</b><small>${esc(x.r)}</small></span></div>`).join('')}</div>`}).join('')+`</div>`}
+function lvChange(ev){const t=ev.target;if(!Array.isArray(S.secs)||!S.secs[S.sec])return;const c=S.secs[S.sec],tn=+t.dataset.t;if(!(tn>=1&&tn<=4))return;
+  if(t.dataset.l==='tkr'&&ROLEUSE[t.value])tkSet(c,tn,'r',t.value);
+  else if(t.dataset.l==='tkp'&&SYPI(t.value))tkSet(c,tn,'p',t.value);else return;
+  save();liveRender()}
+/* V3.29.0 · Frise façon écran de bande de l'OP-1 : sections en colonnes (largeur = mesures), une ligne par piste T1–T4 */
+let lvFr=false,lvFr0=false;
+const SYS=s=>SY[s][0].replace(/[^A-Za-z0-9]/g,'').slice(0,4);
 function lvFrise(){const X=S.secs,col=X.map(x=>`minmax(38px,${Math.max(1,x.bars)}fr)`).join(' ');
-  let h=`<div class="lvfr" style="grid-template-columns:86px ${col}"><div class="lvfl"></div>`;
-  h+=X.map((x,j)=>`<button class="lvfs" data-l="frs" data-i="${j}" aria-pressed="${j===S.sec}" aria-expanded="${j===S.sec&&lvFr}" aria-label="${esc(x.n)}, ${x.bars} mesures : régler">${j===S.sec?(play?'▶ ':'● '):''}${esc(x.n)}<small>${x.bars}</small></button>`).join('');
-  ROLES.forEach(([k,e,n])=>{h+=`<div class="lvfl">${e} ${esc(n.slice(0,5))}</div>`+X.map((x,j)=>{const on=roleOn(x,k),ins=roleIns(x,k);
-    return on?`<div class="lvfc on${j===S.sec?' cur':''}" aria-label="${esc(n)}, ${esc(x.n)} : joue">${RSH[ins]||'■'}</div>`:`<div class="lvfc${j===S.sec?' cur':''}" aria-label="${esc(n)}, ${esc(x.n)} : ne joue pas">·</div>`}).join('')});
-  return h+`</div><div class="lvfn">■ ou instrument = joue · · = ne joue pas · largeur = mesures · ⚙ touche une section pour la régler</div>`}
+  let h=`<div class="lvfr" style="grid-template-columns:40px ${col}"><div class="lvfl"></div>`;
+  h+=X.map((x,j)=>`<button class="lvfs" data-l="frs" data-i="${j}" aria-pressed="${j===S.sec}" aria-expanded="${j===S.sec&&lvFr}" aria-label="${esc(x.n)}, ${x.bars} mesures : régler">${j===S.sec?(S.secMode==='stay'?'⟲ ':play?'▶ ':'● '):''}${esc(x.n)}<small>${x.bars}${x.k!=null&&MODES[x.m]?' · '+NOTES[x.k]+(fam(x.m)==='min'?'m':''):''}</small></button>`).join('');
+  [1,2,3,4].forEach(t=>{h+=`<div class="lvfl">T${t}</div>`+X.map((x,j)=>{const e=tkGet(x,t),pr=SYPI(e.p),rl=ROLES.find(r=>r[0]===e.r);
+    return e.on?`<div class="lvfc on${j===S.sec?' cur':''}" aria-label="T${t}, ${esc(x.n)} : ${esc(rl[2])}, ${esc(SY[pr.s][0])}">${rl[1]}<small>${esc(SYS(pr.s))}</small></div>`:`<div class="lvfc${j===S.sec?' cur':''}" aria-label="T${t}, ${esc(x.n)} : vide">·</div>`}).join('')});
+  return h+`</div><div class="lvfn">rôle + synthé = la piste joue · · = vide · largeur = mesures · touche une section pour la régler, 2 fois pour la boucler ⟲</div>`}
 function lvRoles(){
   if(!Array.isArray(S.secs)||!S.secs.length)return `<div class="lvsr"><div class="lvsrh">Qui joue dans chaque section ?</div><button data-l="secon">🧩 Découper en sections (${esc((OPSTR[G().p]||{t:'A, B'}).t)})</button></div>`;
-  if(!lvFr)return '';
-  const c=S.secs[S.sec],op=ROLES.some(([k])=>roleOn(c,k)&&/^op1/.test(roleIns(c,k)));
-  return `<div class="lvsr"><div class="lvsrh">⚙ ${esc(c.n)} · ${c.bars} mes.<button data-l="frx" style="margin-left:auto;min-height:36px">✕ Fermer</button></div>
-   ${ROLES.map(([k,e,n])=>{const v=c.r&&k in c.r,on=roleOn(c,k),ins=roleIns(c,k);
-    return `<div class="lvrl${on?'':' off'}"><button class="lvrb${v?'':' rep'}" data-l="role" data-k="${k}" aria-pressed="${on}">${on?'✓':'✕'} ${e} ${n}${v?'':' <small>rep.</small>'}</button>
-     <select data-l="rins" data-k="${k}" aria-label="Instrument pour ${n} dans ${esc(c.n)}">${RINS.map(([v2,t])=>`<option value="${v2}"${v2===ins?' selected':''}>${t}</option>`).join('')}</select>${/^op1:/.test(ins)?(()=>{const tn=+ins.slice(4),cu=synDraw(c,tn).s,st=ROLESG(k),L=ROLESY(k).sort((a,b)=>st.includes(b)-st.includes(a));if(!L.includes(cu))L.push(cu);
-      return `<select data-l="rsyn" data-t="${tn}" aria-label="Synthé de T${tn} pour ${n}">${L.map(s=>`<option value="${s}"${s===cu?' selected':''}>${st.includes(s)?'★ ':''}${SY[s][0]}</option>`).join('')}</select>`})():'<span></span>'}</div>`}).join('')}
-   <div class="lvrn">rep. = repère tiré du genre · touche le rôle pour trancher</div>
-   ${op?`<div class="lvsrh" style="font-size:15px">🎹 Synthés de T1–T4 · ${esc(c.n)}</div>${synCards('l')}`:''}</div>`}
+  const c=S.secs[S.sec],T=[1,2,3,4].map(t=>[t,tkGet(c,t)]);
+  if(!lvFr)return `<div class="lvsr"><button class="lvmini" data-l="frs" data-i="${S.sec}" aria-expanded="false">⚙ ${esc(c.n)} · ${T.filter(([,e])=>e.on).map(([t,e])=>'T'+t+' '+ROLES.find(r=>r[0]===e.r)[1]).join(' · ')||'pistes vides'} <b>▸ Régler</b></button></div>`;
+  return `<div class="lvsr"><div class="lvsrh">⚙ ${esc(c.n)} · ${c.bars} mes.<button data-l="frx" style="margin-left:auto;min-height:36px" aria-label="Réduire le réglage">▾ Réduire</button></div>
+   ${T.map(([t,e])=>{const pr=SYPI(e.p),L=presetsFor(e.r);
+    return `<div class="lvrl${e.on?'':' off'}"><button class="lvrb" data-l="tkon" data-t="${t}" aria-pressed="${e.on}">${e.on?'✓':'✕'} T${t}</button>
+     <select data-l="tkr" data-t="${t}" aria-label="Rôle de T${t} dans ${esc(c.n)}">${ROLES.map(([k,em,n])=>`<option value="${k}"${k===e.r?' selected':''}>${em} ${n}</option>`).join('')}</select>
+     <select data-l="tkp" data-t="${t}" aria-label="Synthé et preset de T${t}">${ROLEUSE[e.r].map(u=>`<optgroup label="${USE[u][0]} ${USE[u][1]}">${L.filter(x=>x.u===u).map(x=>`<option value="${x.id}"${x.id===e.p?' selected':''}>${starP(x,e.r)?'★ ':''}${SY[x.s][0]} · ${x.n}</option>`).join('')}</optgroup>`).join('')}</select></div>
+     ${e.on?`<div class="lvrc"><img src="img/op1/${pr.s}.svg" alt="" loading="lazy"><span><b>T${t} · ${esc(SY[pr.s][0])} · ${esc(pr.n)}</b> ${esc(pr.r)}</span></div>`:''}`}).join('')}
+   <div class="lvrn">★ = synthé conseillé pour ${esc(G().gn)} · ◌ recettes proposées, à régler à l'oreille</div></div>`}
 function lvStruct(){
   if(Array.isArray(S.secs)&&S.secs.length){const c=S.secs[S.sec],rest=Math.max(0,c.bars-Math.floor(secSteps/16));
     return `${lvFrise()}
@@ -1425,23 +1481,25 @@ function liveRender(){const e=$('live');if(!e||!liveOn)return;
   const sq=S.seq,i=play&&playIdx>=0?playIdx:Math.min(lvSel,sq.length-1),c=sq[i],ch=chord(S.key,S.mode,c),od=ord(),n=od[(od.indexOf(i)+1)%od.length]??(i+1)%sq.length,nc=chord(S.key,S.mode,sq[n]);lvIx=i;
   const L=lvInstList();
   e.innerHTML=`<div class="lvl">
-    <div class="lvtop"><div class="lvch">${esc(ch.name)}</div><div class="lvnext" id="lvNext">→ ${esc(nc.name)}</div></div>
+    <div class="lvtop"><div class="lvch">${esc(ch.name)}</div><div class="lvnext" id="lvNext">→ ${esc(nc.name)}</div><div class="lvmasc" id="lvMasc"></div></div>
     <div class="lvbeat"><span id="lvDots">${'○ '.repeat(4)}</span><span id="lvBar">${lenTxt2(c.len)}</span><span id="lvTour">${play?'':'■ à l\'arrêt'}</span></div>
     <div class="lvmid">${lvPos(ch,c)}<div class="lvtiles">${sq.map((x,j)=>{const inL=od.includes(j),part=od.length<sq.length;return `<button class="tg${part&&!inL?' lvout':''}" data-l="${lvLoop?'lp':'sel'}" data-i="${j}" aria-pressed="${lvLoop?inL:j===i}">${lvLoop?(inL?'⟲ ':'○ '):j===i?(play?'▶ ':'● '):part&&inL?'⟲ ':''}${esc(chord(S.key,S.mode,x).name)}<small>${lenTxt2(x.len)}${(x.hits||1)>1?' · '+x.hits+'×':''}</small></button>`}).join('')}
-      <button class="lvlp${lvLoop?' on':''}" data-l="lpmode" aria-pressed="${lvLoop}">${lvLoop?'✓ Valider la partie':'🔁 Boucler une partie'}</button>${od.length<sq.length?'<button data-l="lpall">↺ Toute la suite</button>':''}
+      ${od.length<sq.length&&!lvLoop?'<button class="lvlp on" data-l="lpall">✕ Déboucler</button>':''}<button class="lvlp${lvLoop?' on':''}" data-l="lpmode" aria-pressed="${lvLoop}">${lvLoop?'✓ Valider la partie':od.length<sq.length?'🔁 Changer la partie':'🔁 Boucler une partie'}</button>
       ${L.length>1?`<button data-l="inst">${L.map(k=>k===lvInst?'['+IEMO[k]+']':IEMO[k]).join(' ')}</button>`:''}</div></div>
     <div id="lvSt">${lvStruct()}</div><div id="lvSr">${lvRoles()}</div></div>
    <div class="lvr">
     <button class="primary${play?' stop':''}" data-l="play">${play?'■ Stop':'▶ Jouer'}</button>
-    <div class="lvrow"><button data-l="bpm" data-v="-1" aria-label="Tempo moins 1">−</button><div class="val">♩ ${S.bpm}</div><button data-l="bpm" data-v="1" aria-label="Tempo plus 1">＋</button></div>
+    <div class="lvrow bp"><button data-l="bpm" data-v="-1" aria-label="Tempo moins 1">−</button><div class="val">♩ ${S.half?Math.round(S.bpm/2):S.bpm}</div><button data-l="bpm" data-v="1" aria-label="Tempo plus 1">＋</button><button class="tg" data-l="half" aria-pressed="${S.half}" aria-label="Demi-tempo">${S.half?'☑':'☐'}½</button></div>
     <div class="lvrow"><button class="tg" data-l="metro" aria-pressed="${S.metro}">${S.metro?'☑':'☐'} Métro</button><button class="tg" data-l="drums" aria-pressed="${S.drums}">${S.drums?'☑':'☐'} Rythme</button></div>
     <div class="lab" style="padding:0">Mesures de ${esc(ch.name)}</div>
     <div class="lvrow"><button data-l="len" data-v="-1" ${c.len<=.5?'disabled':''} aria-label="Retirer une mesure">−</button><div class="val">${c.len===.5?'½':c.len}</div><button data-l="len" data-v="1" ${c.len>=4?'disabled':''} aria-label="Ajouter une mesure">＋</button></div>
     <div class="lab" style="padding:0">Frappes par mesure</div>
     <div class="lvrow"><button data-l="hits" data-v="-1" ${(c.hits||1)<=1?'disabled':''} aria-label="Moins de frappes">−</button><div class="val">${(c.hits||1)===1?'1 · tenu':c.hits+'×'}</div><button data-l="hits" data-v="1" ${(c.hits||1)>=8?'disabled':''} aria-label="Plus de frappes">＋</button></div>
     ${lvRecHtml()}
-    </div><button class="lvx" data-l="out" aria-label="Sortir du Jam">✕ Sortir</button>${lvPanel&&lvTakes.length?lvTakesHtml():''}`}
-let lvTakes=[],lvPanel=false,lvLoop=false;
+    </div><button class="lvx" data-l="out" aria-label="Sortir du Jam">✕ Sortir</button>${lvPanel&&lvTakes.length?lvTakesHtml():''}`;
+  const sl=$('lvMasc'),dk=lvDock();if(sl&&dk){dk.style.animationDelay='-'+((performance.now()/1000)%32).toFixed(2)+'s';sl.appendChild(dk)}}
+let lvTakes=[],lvPanel=false,lvLoop=false,lvDk=null;
+const lvDock=()=>lvDk||(lvDk=document.querySelector('.masc-dock'));
 function lvRecHtml(){const k=RINST[lvInst]?lvInst:'vln';
   return rec&&rec.live?`<button class="primary rec on" data-l="rstop">■ Stop prise · <span id="recT">${fmt((performance.now()-rec.t0)/1000)}</span></button>`
    :`<button class="primary rec" data-l="rgo" ${rec?'disabled':''}>● Rec ${IEMO[k]}</button>${lvTakes.length?`<button data-l="panel">🎙 ${lvTakes.length} prise${lvTakes.length>1?'s':''} à garder</button>`:''}`}
@@ -1472,7 +1530,7 @@ async function liveOpen(){liveOn=true;lvSel=sel>=0?sel:0;let e=$('live');
   e.classList.remove('hide');document.body.classList.add('lv');liveRender();wake(true);
   if(!(history.state&&history.state.live))try{history.pushState({live:1},'')}catch(x){}
   try{await document.documentElement.requestFullscreen({navigationUI:'hide'});await screen.orientation.lock('landscape')}catch(x){}}
-function liveClose(fromBack){if(!fromBack&&history.state&&history.state.live)try{history.back()}catch(x){}liveOn=false;const e=$('live');if(e)e.classList.add('hide');document.body.classList.remove('lv');if(!play)wake(false);
+function liveClose(fromBack){if(!fromBack&&history.state&&history.state.live)try{history.back()}catch(x){}liveOn=false;const e=$('live');if(e)e.classList.add('hide');{const dk=lvDock();if(dk&&dk.parentElement!==document.body)document.body.insertBefore(dk,document.querySelector('nav'))}document.body.classList.remove('lv');if(!play)wake(false);
   try{screen.orientation.unlock()}catch(x){}if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});renderJam()}
 /* geste retour Android : ferme l'écran Live au lieu de quitter l'appli */
 window.addEventListener('popstate',()=>{if(liveOn)liveClose(true)});
@@ -1482,25 +1540,22 @@ function liveClick(ev){const b=ev.target.closest('button');if(!b)return;const a=
   else if(a==='bpm')S.bpm=clamp(S.bpm+ +b.dataset.v,40,220);
   else if(a==='metro')S.metro=!S.metro;
   else if(a==='drums')S.drums=!S.drums;
+  else if(a==='half')S.half=!S.half;
   else if(a==='len'){const k=LENS.indexOf(sq[i].len),j=clamp((k<0?1:k)+ +b.dataset.v,0,LENS.length-1);sq[i].len=LENS[j]}
   else if(a==='hits'){const k=HITS.indexOf(sq[i].hits||1);sq[i].hits=HITS[clamp((k<0?0:k)+ +b.dataset.v,0,HITS.length-1)]}
-  else if(a==='sel'){lvSel=+b.dataset.i;if(!play)listen(lvSel)}
+  else if(a==='sel'){lvSel=+b.dataset.i;if(!play)listen(lvSel);else{realign();const k=ord().indexOf(lvSel);ci=k>=0?k:0}}
   else if(a==='inst'){const L=lvInstList();lvInst=L[(L.indexOf(lvInst)+1)%L.length]}
   else if(a==='opT')S.opT=+b.dataset.i;
   else if(a==='rgo'){S.recSync=true;lvPanel=false;recStart(true);return}
   else if(a==='rstop'){recStop();return}
   else if(a==='panel')lvPanel=!lvPanel;
   else if(a==='lpmode')lvLoop=!lvLoop;
-  else if(a==='sec'){secGo(+b.dataset.i);secSteps=0;if(play){ci=0;left=0}renderJam()}
+  else if(a==='sec'){secGo(+b.dataset.i);secSteps=0;realign();renderJam()}
   else if(a==='lpall'){S.lp=[];lvLoop=false}
   else if(a==='secon'){secOn();S.lp=[];sel=-1;renderJam()}
-  else if(a==='syr'||a==='syl')synAct(a,b.dataset.t);
-  else if(a==='frs'){const j=+b.dataset.i;if(j===S.sec)lvFr=!lvFr;else{secGo(j);secSteps=0;if(play){ci=0;left=0}lvFr=true}}
+  else if(a==='frs'){const j=+b.dataset.i;if(dbl('f'+j)){secLoop(j);lvFr=lvFr0}else{lvFr0=lvFr;if(j===S.sec)lvFr=!lvFr;else{secGo(j);secSteps=0;realign();lvFr=true}}renderJam()}
   else if(a==='frx')lvFr=false;
-  else if(a==='role'||a==='rpin'||a==='rok'){const c=S.secs&&S.secs[S.sec];if(!c)return;const k=b.dataset.k;
-    if(a==='role'){c.r=c.r||{};c.r[k]=!roleOn(c,k)}
-    else if(a==='rok'){c.r=c.r||{};ROLES.forEach(([q])=>{if(!(q in c.r))c.r[q]=roleOn(c,q)})}
-    else{c.ri=c.ri||{};if(k in c.ri)delete c.ri[k];else c.ri[k]=roleIns(c,k)}}
+  else if(a==='tkon'){const c=S.secs&&S.secs[S.sec],t=+b.dataset.t;if(!c||!(t>=1&&t<=4))return;tkSet(c,t,'on',!tkGet(c,t).on)}
   else if(a==='lp'){const j=+b.dataset.i,cur=ord(),all=cur.length===sq.length;let l=all?[]:cur.slice();l=l.includes(j)?l.filter(x=>x!==j):l.concat(j);S.lp=l.length===sq.length?[]:l}
   else if(a==='tkdel'){if(!b.dataset.c){b.dataset.c=1;b.textContent='Sûr ?';return}const p=lvTakes.splice(+b.dataset.i,1)[0];if(p)URL.revokeObjectURL(p.url);if(!lvTakes.length)lvPanel=false}
   else if(a==='tkkeep'){lvKeep(b);return}
