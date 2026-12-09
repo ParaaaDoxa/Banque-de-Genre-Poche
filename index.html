@@ -107,6 +107,9 @@ main{max-width:560px;margin:auto;padding:14px 18px}
 .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-top:6px}
 .scroll svg{display:block}
 .legend{font-size:13px;color:var(--dim);margin-top:4px}
+.rsy{margin-top:10px}.rsyh{font-weight:700;font-size:15px;margin-bottom:4px}
+.rsyi{display:flex;gap:10px;align-items:center;padding:4px 6px;border-radius:10px;border:1px dashed var(--line);margin-top:4px}.rsyi.st{border:1.5px solid var(--accent)}
+.rsyi img{width:64px;height:auto;flex:none;border-radius:6px;background:#000}.rsyi span{display:flex;flex-direction:column}.rsyi small{font-size:12px;color:var(--dim)}
 .gchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.gchips .tg{flex:1 0 auto;min-height:44px;font-weight:600}
 .sgbs{display:flex;flex-direction:column;gap:6px;margin-top:4px}
 .sgb{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;text-align:left;min-height:52px;padding:6px 12px;border-radius:12px;background:var(--deep);border:1.5px solid var(--line);color:var(--ink)}
@@ -171,7 +174,7 @@ ol.plan{margin:4px 0 0;padding-left:22px}ol.plan li{margin:2px 0}
 .syb{display:flex;gap:6px}.syb button{flex:1;min-height:44px;background:#000;color:#f0f0f0;border:1.5px solid #6E6E6E;border-radius:8px;font:600 18px var(--mono)}
 #live .sycs{grid-template-columns:repeat(4,minmax(0,1fr))}#live .syd{display:none}#live .syc .syn{font-size:13px}#live .syb button{min-height:40px;padding:0}
 .syb button[aria-pressed="true"]{border-color:#f0f0f0;border-width:2px}.syb button:disabled{opacity:.4}
-#live .lvrl{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 116px;gap:6px;align-items:center}
+#live .lvrl{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr);gap:6px;align-items:center}
 #live .lvsr button,#live .lvsr select{min-height:44px;background:#000;color:#f0f0f0;border:1.5px solid #6E6E6E;border-radius:8px;font:600 15px var(--mono);padding:0 8px}
 #live .lvrb{text-align:left}#live .lvrb[aria-pressed="true"]{background:#f0f0f0;color:#000;border-color:#f0f0f0}
 #live .lvrb.rep{border-style:dashed}#live .lvrb.rep[aria-pressed="true"]{background:#5a5a5a;color:#f0f0f0;border-color:#cfcfcf}#live .lvrb small{font-size:12px;font-style:italic}
@@ -679,7 +682,7 @@ function opFiche(){
   const o=!!S.open.fop,c=Array.isArray(S.secs)&&S.secs[S.sec];
   let h=`<button class="sub" data-a="fold" data-s="fop" aria-expanded="${o}">${o?'－ Moins':'＋ Plus'} · synthés, effets</button>`;
   if(!o)return h;
-  h+=`<div class="ed"><b>Synthés tirés au sort${c?' · '+esc(c.n):''}</b><div class="legend">parmi ceux qui vont au genre et aux rôles de la piste · ↻ autre tirage · 🔒 garder</div>${synCards('a')}</div>
+  h+=`${roleSynHtml()}
   <div class="ed"><b>Effets</b><div class="pills">${OPFX.map(([n,d])=>`<span class="pill">${esc(n)} · ${esc(d)}</span>`).join('')}</div>
    <div class="legend" style="margin-top:8px">Batterie et séquenceurs : bloc 🥁 dans Réglages.</div></div>
   <p class="legend">Sources : manuel de l'OP-1 original, teenage.engineering/guides/op-1/original (confiance haute) · listes par genre : proposition, confiance moyenne.</p>`;
@@ -1362,6 +1365,12 @@ function roleClean(c){const o={},K=ROLES.map(r=>r[0]),V=RINS.map(r=>r[0]);
 function roleOn(c,k){return c.r&&k in c.r?!!c.r[k]:roleRep(c.n).includes(k)}
 function roleIns(c,k){return c.ri&&k in c.ri?c.ri[k]:(S.roleI||{})[k]||''}
 /* Tirage d'un synthé par piste T1 à T4, par section (ou pour tout le morceau sans sections) */
+/* V3.28.0 · Synthés rangés par rôle (union des listes de tous les genres) ; ★ = liste du genre choisi */
+const ROLESY=k=>{const o=[];Object.values(SYL).forEach(L=>(L[k]||[]).forEach(s=>{if(!o.includes(s))o.push(s)}));return o};
+const ROLESG=k=>((SYL[G().p]||SYL.jungle)[k]||[]);
+function roleSynHtml(){const g=G();
+  return `<div class="ed"><b>Synthés par rôle</b><div class="legend">★ = va avec ${esc(g.gn+' · '+g.sn)} · un synthé peut tenir plusieurs rôles</div>`+ROLES.map(([k,e,n])=>{const st=ROLESG(k),L=ROLESY(k).sort((a,b)=>st.includes(b)-st.includes(a));
+    return `<div class="rsy"><div class="rsyh">${e} ${esc(n)}</div>${L.map(s=>`<div class="rsyi${st.includes(s)?' st':''}"><img src="img/op1/${s}.svg" alt="" loading="lazy"><span><b>${st.includes(s)?'★ ':''}${esc(SY[s][0])}</b><small>${esc(SY[s][1])}</small></span></div>`).join('')}</div>`}).join('')+`<div class="legend">◌ classement proposé (confiance moyenne), à ajuster à l'oreille</div></div>`}
 function synRoles(c,t){const v='op1:'+t;return ROLES.map(r=>r[0]).filter(k=>c?roleOn(c,k)&&roleIns(c,k)===v:(S.roleI||{})[k]===v)}
 function synPool(c,t){const L=SYL[G().p]||SYL.jungle,ks=synRoles(c,t),all=[...new Set(Object.values(L).flat())];
   if(!ks.length)return all;const ls=ks.map(k=>L[k]),cut=ls[0].filter(x=>ls.every(l=>l.includes(x)));
@@ -1380,7 +1389,8 @@ function synCards(m){const c=Array.isArray(S.secs)&&S.secs[S.sec]||null;let ch=f
   return `<div class="sycs">${h}</div>`}
 function synAct(a,t){const c=Array.isArray(S.secs)&&S.secs[S.sec]||null,h=c||S;t=+t;if(!(t>=1&&t<=4))return;
   if(a==='syr'){if(!(h.sy&&h.sy[t]&&h.sy[t].l))synDraw(c,t,true)}else{const e=synDraw(c,t);e.l=!e.l}}
-function lvChange(ev){const t=ev.target;if(t.dataset.l!=='rins'||!Array.isArray(S.secs))return;const c=S.secs[S.sec],k=t.dataset.k;
+function lvChange(ev){const t=ev.target;if(t.dataset.l==='rsyn'&&Array.isArray(S.secs)){const c=S.secs[S.sec],tn=+t.dataset.t;if(SY[t.value]&&tn>=1&&tn<=4){c.sy=c.sy||{};c.sy[tn]={s:t.value,l:true}}save();liveRender();return}
+  if(t.dataset.l!=='rins'||!Array.isArray(S.secs))return;const c=S.secs[S.sec],k=t.dataset.k;
   c.ri=c.ri||{};c.ri[k]=t.value;save();liveRender()}
 /* V3.25.0 · Frise façon écran de bande de l'OP-1 : sections en colonnes (largeur = mesures), une ligne par rôle */
 let lvFr=false;
@@ -1398,7 +1408,8 @@ function lvRoles(){
   return `<div class="lvsr"><div class="lvsrh">⚙ ${esc(c.n)} · ${c.bars} mes.<button data-l="frx" style="margin-left:auto;min-height:36px">✕ Fermer</button></div>
    ${ROLES.map(([k,e,n])=>{const v=c.r&&k in c.r,on=roleOn(c,k),ins=roleIns(c,k);
     return `<div class="lvrl${on?'':' off'}"><button class="lvrb${v?'':' rep'}" data-l="role" data-k="${k}" aria-pressed="${on}">${on?'✓':'✕'} ${e} ${n}${v?'':' <small>rep.</small>'}</button>
-     <select data-l="rins" data-k="${k}" aria-label="Instrument pour ${n} dans ${esc(c.n)}">${RINS.map(([v2,t])=>`<option value="${v2}"${v2===ins?' selected':''}>${t}</option>`).join('')}</select></div>`}).join('')}
+     <select data-l="rins" data-k="${k}" aria-label="Instrument pour ${n} dans ${esc(c.n)}">${RINS.map(([v2,t])=>`<option value="${v2}"${v2===ins?' selected':''}>${t}</option>`).join('')}</select>${/^op1:/.test(ins)?(()=>{const tn=+ins.slice(4),cu=synDraw(c,tn).s,st=ROLESG(k),L=ROLESY(k).sort((a,b)=>st.includes(b)-st.includes(a));if(!L.includes(cu))L.push(cu);
+      return `<select data-l="rsyn" data-t="${tn}" aria-label="Synthé de T${tn} pour ${n}">${L.map(s=>`<option value="${s}"${s===cu?' selected':''}>${st.includes(s)?'★ ':''}${SY[s][0]}</option>`).join('')}</select>`})():'<span></span>'}</div>`}).join('')}
    <div class="lvrn">rep. = repère tiré du genre · touche le rôle pour trancher</div>
    ${op?`<div class="lvsrh" style="font-size:15px">🎹 Synthés de T1–T4 · ${esc(c.n)}</div>${synCards('l')}`:''}</div>`}
 function lvStruct(){
