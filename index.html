@@ -264,7 +264,7 @@ body.lv .masc-dock{z-index:63!important;top:6px;bottom:auto!important;right:250p
 <div class="masc-dock"><p id="mascbulle" class="masc-bulle" aria-live="polite"></p><div id="masc" class="masc" role="img" tabindex="0"></div></div>
 <nav>
   <button id="nT" class="sel">🎛 Réglages</button>
-  <button id="nP" class="np" aria-label="Lancer ou arrêter la boucle">▶ Boucle</button>
+  <button id="nP" class="np" aria-label="Garder l'idée dans le Carnet">💾 Garder</button>
   <button id="nL" aria-label="Jam, plein écran">🎸 Jam</button>
   <button id="nC">📓 Carnet <span id="cnt"></span></button>
 </nav>
@@ -523,13 +523,9 @@ function renderJam(){
    <div id="instp"></div></section>
   ${drHtml()}
   ${recHtml()}
-  <section data-t="${JT.cons}" class="cell">${hd('cons','★ Défi',curCons()?esc(curCons().t):'aucun')}${consHtml()}</section>
-  <div data-t="grille" class="lab" style="padding-right:0">🎲 Tirage des réglages non verrouillés</div>
-  <div data-t="grille" class="chk" style="margin-bottom:8px">${['◌ sûr','≈ entre-deux','✦ surprenant'].map((l,v)=>`<button class="tg" data-a="surp" data-v="${v}" aria-pressed="${S.surp===v}">${l}</button>`).join('')}</div>
-  <div data-t="grille" class="actions"><button class="ghost" data-a="roll">🎲 Tirer le reste</button><button class="ghost" data-a="keep">💾 Garder</button></div>`;
+  <section data-t="${JT.cons}" class="cell">${hd('cons','★ Défi',curCons()?esc(curCons().t):'aucun')}${consHtml()}</section>`;
   $('jam').innerHTML=h;
   document.querySelectorAll('#jam .hd[data-s]').forEach(e=>{if(S.shut&&S.shut[e.dataset.s]){const c=e.closest('.cell');if(c)c.classList.add('shut')}});
-  const np=$('nP');np.textContent=play?'■ Stop':'▶ Boucle';np.classList.toggle('stop',play);
   renderInst();
   if(playIdx>=0)mark(playIdx);
   if(liveOn)liveRender();
@@ -1292,7 +1288,7 @@ function tab(t){
   $('v-jam').classList.toggle('hide',t!=='t');$('v-carnet').classList.toggle('hide',t!=='c');
   $('nT').classList.toggle('sel',t==='t');$('nC').classList.toggle('sel',t==='c');
 }
-$('nP').onclick=()=>{play?stop():start();save()};
+$('nP').onclick=()=>{keep()};
 $('nT').onclick=()=>tab('t');$('nC').onclick=()=>tab('c');
 
 if(resumed)$('sub').textContent='↺ Reprise de ta dernière session.';
