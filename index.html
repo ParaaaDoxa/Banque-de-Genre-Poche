@@ -172,6 +172,14 @@ ol.plan{margin:4px 0 0;padding-left:22px}ol.plan li{margin:2px 0}
 #live .lvrb.rep{border-style:dashed}#live .lvrb.rep[aria-pressed="true"]{background:#5a5a5a;color:#f0f0f0;border-color:#cfcfcf}#live .lvrb small{font-size:12px;font-style:italic}
 #live .lvrl.off select{opacity:.5}#live .lvpin[aria-pressed="true"]{border-color:#f0f0f0;border-width:2px}
 #live .lvrn{font-size:12px;color:#A8A8A8}
+#live .lvfr{display:grid;gap:3px;background:#000;color:#f0f0f0;border-radius:12px;padding:8px;margin-top:4px;font:600 13px var(--mono)}
+#live .lvfl{display:flex;align-items:center;font-size:12px;white-space:nowrap;overflow:hidden}
+#live .lvfs{min-height:40px;min-width:0;padding:2px 3px;background:#000;color:#f0f0f0;border:1.5px solid #6E6E6E;border-radius:6px;font:600 12px var(--mono);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#live .lvfs small{font-size:10px;color:#A8A8A8}#live .lvfs[aria-pressed="true"]{background:#f0f0f0;color:#000;border-color:#f0f0f0}#live .lvfs[aria-pressed="true"] small{color:#333}
+#live .lvfc{height:30px;min-width:0;display:flex;align-items:center;justify-content:center;border-bottom:1.5px dashed #555;color:#777;font-size:13px}
+#live .lvfc.on{background:#d8d8d8;color:#000;border:1.5px solid #f0f0f0;border-radius:4px;font-weight:700}
+#live .lvfc.cur{box-shadow:inset 0 0 0 2px #f0f0f0}#live .lvfc.on.cur{box-shadow:inset 0 0 0 2px #000}
+#live .lvfn{font-size:11px;color:var(--dim);margin-top:2px}
 #live .lvr{display:flex;flex-direction:column;gap:8px}#live .lvr .primary{min-height:64px}
 #live .lvrow{display:grid;grid-template-columns:52px 1fr 52px;gap:6px;align-items:center}#live .lvrow .val{text-align:center;font:700 22px var(--mono)}#live .lvrow .tg{grid-column:span 1}
 #live .lvrow:has(.tg){grid-template-columns:1fr 1fr}
@@ -1361,22 +1369,30 @@ function synCards(m){const c=Array.isArray(S.secs)&&S.secs[S.sec]||null;let ch=f
   return `<div class="sycs">${h}</div>`}
 function synAct(a,t){const c=Array.isArray(S.secs)&&S.secs[S.sec]||null,h=c||S;t=+t;if(!(t>=1&&t<=4))return;
   if(a==='syr'){if(!(h.sy&&h.sy[t]&&h.sy[t].l))synDraw(c,t,true)}else{const e=synDraw(c,t);e.l=!e.l}}
+function lvChange(ev){const t=ev.target;if(t.dataset.l!=='rins'||!Array.isArray(S.secs))return;const c=S.secs[S.sec],k=t.dataset.k;
+  c.ri=c.ri||{};c.ri[k]=t.value;save();liveRender()}
+/* V3.25.0 · Frise façon écran de bande de l'OP-1 : sections en colonnes (largeur = mesures), une ligne par rôle */
+let lvFr=false;
+const RSH={app:'🥁',uku:'🪕',vln:'🎻','op1:1':'T1','op1:2':'T2','op1:3':'T3','op1:4':'T4'};
+function lvFrise(){const X=S.secs,col=X.map(x=>`minmax(38px,${Math.max(1,x.bars)}fr)`).join(' ');
+  let h=`<div class="lvfr" style="grid-template-columns:86px ${col}"><div class="lvfl"></div>`;
+  h+=X.map((x,j)=>`<button class="lvfs" data-l="frs" data-i="${j}" aria-pressed="${j===S.sec}" aria-expanded="${j===S.sec&&lvFr}" aria-label="${esc(x.n)}, ${x.bars} mesures : régler">${j===S.sec?(play?'▶ ':'● '):''}${esc(x.n)}<small>${x.bars}</small></button>`).join('');
+  ROLES.forEach(([k,e,n])=>{h+=`<div class="lvfl">${e} ${esc(n.slice(0,5))}</div>`+X.map((x,j)=>{const on=roleOn(x,k),ins=roleIns(x,k);
+    return on?`<div class="lvfc on${j===S.sec?' cur':''}" aria-label="${esc(n)}, ${esc(x.n)} : joue">${RSH[ins]||'■'}</div>`:`<div class="lvfc${j===S.sec?' cur':''}" aria-label="${esc(n)}, ${esc(x.n)} : ne joue pas">·</div>`}).join('')});
+  return h+`</div><div class="lvfn">■ ou instrument = joue · · = ne joue pas · largeur = mesures · ⚙ touche une section pour la régler</div>`}
 function lvRoles(){
   if(!Array.isArray(S.secs)||!S.secs.length)return `<div class="lvsr"><div class="lvsrh">Qui joue dans chaque section ?</div><button data-l="secon">🧩 Découper en sections (${esc((OPSTR[G().p]||{t:'A, B'}).t)})</button></div>`;
-  const c=S.secs[S.sec],un=ROLES.some(([k])=>!(c.r&&k in c.r));
-  const bs=4*60/(S.half?S.bpm/2:S.bpm),bars=S.seq.reduce((a,x)=>a+x.len,0),fit=Math.floor(360/(bars*bs));
-  return `<div class="lvsr"><div class="lvsrh">${play?'▶':'●'} ${esc(c.n)} · ${c.bars} mes.<span>≈ ${fit} tours de bande · 6 min</span></div>
-   ${ROLES.map(([k,e,n])=>{const v=c.r&&k in c.r,on=roleOn(c,k),pin=!!(c.ri&&k in c.ri),ins=roleIns(c,k);
+  if(!lvFr)return '';
+  const c=S.secs[S.sec],op=ROLES.some(([k])=>roleOn(c,k)&&/^op1/.test(roleIns(c,k)));
+  return `<div class="lvsr"><div class="lvsrh">⚙ ${esc(c.n)} · ${c.bars} mes.<button data-l="frx" style="margin-left:auto;min-height:36px">✕ Fermer</button></div>
+   ${ROLES.map(([k,e,n])=>{const v=c.r&&k in c.r,on=roleOn(c,k),ins=roleIns(c,k);
     return `<div class="lvrl${on?'':' off'}"><button class="lvrb${v?'':' rep'}" data-l="role" data-k="${k}" aria-pressed="${on}">${on?'✓':'✕'} ${e} ${n}${v?'':' <small>rep.</small>'}</button>
-     <select data-l="rins" data-k="${k}" aria-label="Instrument pour ${n}${pin?' dans cette section':' partout'}">${RINS.map(([v2,t])=>`<option value="${v2}"${v2===ins?' selected':''}>${t}</option>`).join('')}</select>
-     <button class="lvpin" data-l="rpin" data-k="${k}" aria-pressed="${pin}">${pin?'📌 ici':'⇉ partout'}</button></div>`}).join('')}
-   ${un?'<button class="lvrv" data-l="rok">✓ Valider les repères</button><div class="lvrn">rep. = repère tiré du genre, à toi de trancher</div>':''}
-   <div class="lvsrh" style="font-size:15px">🎹 Synthés tirés au sort · ${esc(c.n)}</div>${synCards('l')}</div>`}
-function lvChange(ev){const t=ev.target;if(t.dataset.l!=='rins'||!Array.isArray(S.secs))return;const c=S.secs[S.sec],k=t.dataset.k;
-  if(c.ri&&k in c.ri)c.ri[k]=t.value;else{S.roleI=S.roleI||{};S.roleI[k]=t.value}save();liveRender()}
+     <select data-l="rins" data-k="${k}" aria-label="Instrument pour ${n} dans ${esc(c.n)}">${RINS.map(([v2,t])=>`<option value="${v2}"${v2===ins?' selected':''}>${t}</option>`).join('')}</select></div>`}).join('')}
+   <div class="lvrn">rep. = repère tiré du genre · touche le rôle pour trancher</div>
+   ${op?`<div class="lvsrh" style="font-size:15px">🎹 Synthés de T1–T4 · ${esc(c.n)}</div>${synCards('l')}`:''}</div>`}
 function lvStruct(){
   if(Array.isArray(S.secs)&&S.secs.length){const c=S.secs[S.sec],rest=Math.max(0,c.bars-Math.floor(secSteps/16));
-    return `<div class="lvst">${S.secs.map((x,j)=>`<button class="pill${j===S.sec?' full':''}" data-l="sec" data-i="${j}">${j===S.sec?'▶ ':''}${esc(x.n)} ${x.bars}</button>`).join('')}</div>
+    return `${lvFrise()}
      <div class="lvnx">${S.secMode==='stay'?'⟲ Reste sur <b>'+esc(c.n)+'</b>':!play?'⇉ Enchaîne les sections':S.secs.length>1?`dans ${rest} mes. : <b>${esc(S.secs[(S.sec+1)%S.secs.length].n)}</b>`:''}</div>`}
   const st=OPSTR[G().p];if(!st)return '';const bars=Math.floor(step/16);let acc=0,cur=-1;
   st.s.forEach(([n,b],j)=>{if(cur<0&&bars<acc+b)cur=j;if(cur<0)acc+=b});
@@ -1392,7 +1408,7 @@ function liveRender(){const e=$('live');if(!e||!liveOn)return;
     <div class="lvmid">${lvPos(ch,c)}<div class="lvtiles">${sq.map((x,j)=>{const inL=od.includes(j),part=od.length<sq.length;return `<button class="tg${part&&!inL?' lvout':''}" data-l="${lvLoop?'lp':'sel'}" data-i="${j}" aria-pressed="${lvLoop?inL:j===i}">${lvLoop?(inL?'⟲ ':'○ '):j===i?(play?'▶ ':'● '):part&&inL?'⟲ ':''}${esc(chord(S.key,S.mode,x).name)}<small>${lenTxt2(x.len)}${(x.hits||1)>1?' · '+x.hits+'×':''}</small></button>`}).join('')}
       <button class="lvlp${lvLoop?' on':''}" data-l="lpmode" aria-pressed="${lvLoop}">${lvLoop?'✓ Valider la partie':'🔁 Boucler une partie'}</button>${od.length<sq.length?'<button data-l="lpall">↺ Toute la suite</button>':''}
       ${L.length>1?`<button data-l="inst">${L.map(k=>k===lvInst?'['+IEMO[k]+']':IEMO[k]).join(' ')}</button>`:''}</div></div>
-    <div id="lvSt">${lvStruct()}</div>${lvInst==='op1'?`<div id="lvSr">${lvRoles()}</div>`:''}</div>
+    <div id="lvSt">${lvStruct()}</div><div id="lvSr">${lvRoles()}</div></div>
    <div class="lvr">
     <button class="primary${play?' stop':''}" data-l="play">${play?'■ Stop':'▶ Jouer'}</button>
     <div class="lvrow"><button data-l="bpm" data-v="-1" aria-label="Tempo moins 1">−</button><div class="val">♩ ${S.bpm}</div><button data-l="bpm" data-v="1" aria-label="Tempo plus 1">＋</button></div>
@@ -1457,6 +1473,8 @@ function liveClick(ev){const b=ev.target.closest('button');if(!b)return;const a=
   else if(a==='lpall'){S.lp=[];lvLoop=false}
   else if(a==='secon'){secOn();S.lp=[];sel=-1;renderJam()}
   else if(a==='syr'||a==='syl')synAct(a,b.dataset.t);
+  else if(a==='frs'){const j=+b.dataset.i;if(j===S.sec)lvFr=!lvFr;else{secGo(j);secSteps=0;if(play){ci=0;left=0}lvFr=true}}
+  else if(a==='frx')lvFr=false;
   else if(a==='role'||a==='rpin'||a==='rok'){const c=S.secs&&S.secs[S.sec];if(!c)return;const k=b.dataset.k;
     if(a==='role'){c.r=c.r||{};c.r[k]=!roleOn(c,k)}
     else if(a==='rok'){c.r=c.r||{};ROLES.forEach(([q])=>{if(!(q in c.r))c.r[q]=roleOn(c,q)})}
