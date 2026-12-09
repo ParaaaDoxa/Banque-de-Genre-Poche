@@ -151,6 +151,13 @@ ol.plan{margin:4px 0 0;padding-left:22px}ol.plan li{margin:2px 0}
 #live .lvst{display:flex;flex-wrap:wrap;gap:4px}#live .lvst .pill{font-size:13px;padding:2px 8px}#live .lvst .pill.full{font-size:14px}#live .lvnx{font-size:14px;color:var(--dim);margin-top:2px}#live .lvnx b{color:var(--ink)}
 #live .lvsr{background:#000;color:#f0f0f0;border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;gap:6px;font:600 15px var(--mono);margin-top:4px}
 #live .lvsrh{font-size:18px;font-weight:700;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline}#live .lvsrh span{font-size:13px;font-weight:600;color:#A8A8A8}
+#live .sycs,.sycs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:6px}
+.syc{background:#0f0e12;color:#f0f0f0;border:1.5px solid #6E6E6E;border-radius:10px;padding:6px;display:flex;flex-direction:column;gap:4px;font-family:var(--mono)}
+.syc img{width:100%;aspect-ratio:2/1;object-fit:contain;background:#0f0e12;border-radius:6px}
+.syc .syn{display:flex;flex-direction:column;gap:2px;font-size:15px}.syc small{font-size:12px;color:#C8C8C8;font-weight:600}
+.syb{display:flex;gap:6px}.syb button{flex:1;min-height:44px;background:#000;color:#f0f0f0;border:1.5px solid #6E6E6E;border-radius:8px;font:600 18px var(--mono)}
+#live .sycs{grid-template-columns:repeat(4,minmax(0,1fr))}#live .syd{display:none}#live .syc .syn{font-size:13px}#live .syb button{min-height:40px;padding:0}
+.syb button[aria-pressed="true"]{border-color:#f0f0f0;border-width:2px}.syb button:disabled{opacity:.4}
 #live .lvrl{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 116px;gap:6px;align-items:center}
 #live .lvsr button,#live .lvsr select{min-height:44px;background:#000;color:#f0f0f0;border:1.5px solid #6E6E6E;border-radius:8px;font:600 15px var(--mono);padding:0 8px}
 #live .lvrb{text-align:left}#live .lvrb[aria-pressed="true"]{background:#f0f0f0;color:#000;border-color:#f0f0f0}
@@ -338,7 +345,14 @@ const CONS=[
  {i:'vln',t:'Pizzicato',h:'Pince les cordes avec le doigt, une note par temps, en suivant le métronome.'},
  {i:'vln',t:'Seulement la tierce',h:'Ne joue que la 2e note de l\'accord affiché : la mélodie suit la couleur de chaque accord.'},
  {i:'vln',t:'Glisser entre deux notes',h:'Pars d\'une note ● et glisse vers la note ● de l\'accord suivant sans lever le doigt.'}];
-const SYN={jungle:'Sampler (break) · Cluster (nappe) · FM (basse)',lofi:'String (accords) · Phase (nappe) · Pulse (basse)',ukg:'Pulse (basse) · FM (stabs) · Digital',tekno:'Digital · Voltage (basse) · DSynth',amb:'Cluster · String · Dr Wave'};
+/* Moteurs de l'OP-1 : nom, rôle en clair. Écrans : guide teenage.engineering, chapitre 18.1 (img/op1/<id>.svg) */
+const SY={cluster:['Cluster','oscillateurs empilés en couches'],digital:['Digital','synthèse numérique « brute »'],string:['String','modèle de corde'],pulse:['Pulse','double train d\'impulsions'],fm:['FM','FM à 4 opérateurs'],phase:['Phase','distorsion de phase'],drwave:['Dr. Wave','synthèse dans le domaine fréquentiel'],dbox:['D-box','synthé de batterie'],dsynth:['D-synth','2 oscillateurs, plusieurs enveloppes'],voltage:['Voltage','synthèse « électrique »'],dna:['DNA','bruit tiré du processeur'],dsamp:['Drum sampler','tes échantillons, un son par touche'],ssamp:['Synth sampler','échantillon joué au clavier']};
+/* Listes réduites par genre et par rôle (proposées par Claude, confiance moyenne) */
+const SYL={jungle:{rhy:['dsamp','dbox','dna'],bas:['fm','dsynth','pulse'],acc:['cluster','phase','string'],mel:['string','fm','phase'],tex:['cluster','dna','phase']},
+ lofi:{rhy:['dsamp','dbox','dna'],bas:['pulse','dsynth','fm'],acc:['string','phase','fm'],mel:['string','phase','pulse'],tex:['phase','cluster','dna']},
+ ukg:{rhy:['dsamp','dbox','fm'],bas:['pulse','fm','dsynth'],acc:['fm','digital','dsynth'],mel:['digital','fm','string'],tex:['cluster','phase']},
+ tekno:{rhy:['dsamp','dbox','dna','digital'],bas:['voltage','dsynth','digital'],acc:['dsynth','digital','voltage'],mel:['drwave','digital','voltage'],tex:['dna','voltage','cluster']},
+ amb:{rhy:['dsamp','dna','string'],bas:['dsynth','phase'],acc:['cluster','string','phase'],mel:['string','phase','drwave'],tex:['cluster','dna','phase']}};
 const PLAN={jungle:['Rythme : le break','Basse','Accords de la grille','Ta prise uku, violon ou mélodie'],lofi:['Rythme lent','Accords de la grille','Basse','Ta prise uku, violon ou mélodie'],ukg:['Rythme 2-step','Basse','Stabs d\'accords','Ta prise ou voix'],tekno:['Kick droit','Basse','Accords ou nappe','Ta prise, textures'],amb:['Nappe d\'accords','Deuxième nappe, une octave plus haut','Textures','Ta prise uku ou violon']};
 const HUM={'☀':'☀ lumineux','☾':'☾ sombre','≈':'≈ mélancolique, chaud','✦':'✦ surprenant, ciné','⚠':'⚠ tendu'};
 const UBANK=[
@@ -361,7 +375,6 @@ const UBANK=[
  {n:'I–♭VI–IV',h:'✦',m:'maj',c:[[0],[5,'min'],[3]],g:['amb','jungle'],src:'Wikipedia, accords d\'emprunt'},
  {n:'Médiante chromatique I–♭III',h:'✦',m:'maj',c:[[0],[2,'min'],[0],[2,'min']],g:['amb','jungle'],src:'FaChords'}];
 const ubSeq=e=>e.c.map(([d,m,s7])=>{const o={d,s7:!!s7,len:1};if(m&&m!==e.m){o.k=S.key;o.m=m}return o});
-const OPSYN=[['Cluster','oscillateurs empilés en couches','nombre d\'ondes · enveloppe d\'onde · spread · unitor'],['Digital','synthèse numérique « brute »','wave shaper · octave · detune et ring mod · digitalness'],['String','modèle de corde (waveguide)','tension · decay d\'impulsion · detune · type d\'impulsion'],['Pulse','double train d\'impulsions','filtre · amplitude · 2e pulse · mod'],['FM','FM à 4 opérateurs','quantité FM · fréquence · topologie · detune'],['Phase','distorsion de phase','phase shift · distorsion · phase filter · tilt'],['Dr. Wave','synthèse dans le domaine fréquentiel','type et longueur d\'onde · filtre · phase · chorus'],['D-synth','2 oscillateurs, plusieurs enveloppes','voir le manuel (paramètres mal séparés)'],['Voltage','synthèse « électrique » multi-oscillateurs','ampere mod · induction · phase filter · detune'],['DNA','bruit tiré de l\'identifiant du processeur','filtre · numéro d\'onde · modif d\'onde · bruit'],['Synth sampler','lecteur d\'échantillon joué au clavier','début · boucle · fin · envers · gain']];
 const OPDR=[['Drum sampler','kit d\'échantillons, un son par touche'],['D-box','synthé de batterie : pitch · forme d\'onde · enveloppe · cross mod']];
 const OPFX=[['Delay','délai'],['Grid','plaque de feedback en 3 dimensions'],['Nitro','double filtre résonant'],['Phone','téléphone détourné'],['Punch','passe-bas qui frappe fort'],['Spring','réverbe'],['CWO','délai qui décale la hauteur']];
 const OPSEQ='16 pas · 2 séquenceurs de performance 32 pas (endless, tombola, sketch) · 128 pas · séquenceur tournant · forme libre · arpège';
@@ -590,18 +603,14 @@ function ukuFiche(){
   return h+`<p class="legend">Sources : ton doc « Ukulélé – repères », Wikipedia (cadence andalouse, backdoor progression, accords d'emprunt), LibreTexts, Piano With Jonny, FaChords.</p>`;
 }
 function opFiche(){
-  const o=!!S.open.fop;
-  let h=`<button class="sub" data-a="fold" data-s="fop" aria-expanded="${o}">${o?'－ Moins':'＋ Plus'} · structure, synthés, effets</button>`;
+  const o=!!S.open.fop,c=Array.isArray(S.secs)&&S.secs[S.sec];
+  let h=`<button class="sub" data-a="fold" data-s="fop" aria-expanded="${o}">${o?'－ Moins':'＋ Plus'} · synthés, effets</button>`;
   if(!o)return h;
-  const bpm=S.half?S.bpm/2:S.bpm,bs=4*60/bpm,bars=S.seq.reduce((a,x)=>a+x.len,0),st=OPSTR[G().p],tot=st.s.reduce((a,x)=>a+x[1],0)*bs,mm=t=>Math.floor(t/60)+' min '+String(Math.round(t%60)).padStart(2,'0');
-  h+=`<div class="ed"><b>Structure type · ${esc(st.t)}</b> <span class="legend">à ${Math.round(bpm)} BPM</span>
-   <div class="pills">${st.s.map(([n,b])=>`<span class="pill">${esc(n)} · ${b} mes. · ${Math.round(b*bs)} s</span>`).join('')}</div>
-   <div class="legend">Total ≈ ${mm(tot)} · ${tot>360?'◌ dépasse les 6 min de la bande : découpe ou garde les parties clés':'✓ tient sur la bande'}${st.w?'<br>◌ '+esc(st.w):''}</div></div>
-  <div class="ed"><b>Aide-mémoire · synthés</b>${OPSYN.map(([n,d,p])=>`<div style="margin-top:6px"><b>${esc(n)}</b> · ${esc(d)}<div class="legend">${esc(p)}</div></div>`).join('')}
+  h+=`<div class="ed"><b>Synthés tirés au sort${c?' · '+esc(c.n):''}</b><div class="legend">parmi ceux qui vont au genre et aux rôles de la piste · ↻ autre tirage · 🔒 garder</div>${synCards('a')}</div>
+  <div class="ed"><b>Effets</b><div class="pills">${OPFX.map(([n,d])=>`<span class="pill">${esc(n)} · ${esc(d)}</span>`).join('')}</div>
    <div style="margin-top:10px"><b>Batterie</b></div>${OPDR.map(([n,d])=>`<div class="legend"><b>${esc(n)}</b> · ${esc(d)}</div>`).join('')}
-   <div style="margin-top:10px"><b>Effets</b></div><div class="pills">${OPFX.map(([n,d])=>`<span class="pill">${esc(n)} · ${esc(d)}</span>`).join('')}</div>
    <div style="margin-top:10px"><b>Séquenceurs</b></div><div class="legend">${OPSEQ}</div></div>
-  <p class="legend">Sources : manuel de l'OP-1 original, teenage.engineering/guides/op-1/original (confiance haute) · structures : ton doc « Structures de morceaux ».</p>`;
+  <p class="legend">Sources : manuel de l'OP-1 original, teenage.engineering/guides/op-1/original (confiance haute) · listes par genre : proposition, confiance moyenne.</p>`;
   return h;
 }
 
@@ -792,6 +801,7 @@ $('jam').addEventListener('click',e=>{
   else if(a==='fold'){S.open=S.open||{};S.open[b.dataset.s]=!S.open[b.dataset.s]}
   else if(a==='opT')S.opT=+b.dataset.i;
   else if(a==='secon'){secOn()}
+  else if(a==='syr'||a==='syl')synAct(a,b.dataset.t);
   else if(a==='sec'){secGo(+b.dataset.i)}
   else if(a==='secmode'){S.secMode=b.dataset.v}
   else if(a==='secbars'){const c=S.secs[S.sec];c.bars=clamp(c.bars+ +b.dataset.v*(c.bars>=8||+b.dataset.v>0&&c.bars>=4?4:1),1,128)}
@@ -976,7 +986,7 @@ function makeIdea(){
     chords:chs.map((c,i)=>c.name+(S.seq[i].len!==1?' ('+(S.seq[i].len===.5?'½':S.seq[i].len)+')':'')).join(' – '),
     cons:cs?cs.t:'',inst:Object.keys(INSTN).filter(i=>S.inst[i]).map(i=>INSTN[i]).join(', '),
     where:wh,tags:[],name:g.n+' '+NOTES[S.key]+' '+S.bpm,note:'',created:Date.now(),status:'raw'};
-  secSync();if(Array.isArray(S.secs)&&S.secs.length)x.secs=S.secs.map(c=>({n:c.n,bars:c.bars,seq:c.seq.map(cl),...(c.r?{r:{...c.r}}:{}),...(c.ri?{ri:{...c.ri}}:{})}));if(S.roleI)x.roleI={...S.roleI};
+  secSync();if(Array.isArray(S.secs)&&S.secs.length)x.secs=S.secs.map(c=>({n:c.n,bars:c.bars,seq:c.seq.map(cl),...(c.r?{r:{...c.r}}:{}),...(c.ri?{ri:{...c.ri}}:{}),...(c.sy?{sy:syClean(c.sy)}:{})}));if(S.roleI)x.roleI={...S.roleI};if(S.sy)x.sy=syClean(S.sy);
   x.id='i'+x.created.toString(36)+Math.random().toString(36).slice(2,6);
   return x;
 }
@@ -988,6 +998,7 @@ function replay(x){
   const sq=x.seq.filter(c=>c&&Number.isInteger(c.d)).slice(0,8).map(cl);
   if(sq.length>=2)S.seq=sq;
   if(Array.isArray(x.secs)&&x.secs.length){S.secs=x.secs.map(c=>({n:String(c.n||'Section').slice(0,24),bars:clamp(+c.bars||8,1,128),seq:(Array.isArray(c.seq)?c.seq:[]).slice(0,8).map(cl),...roleClean(c)}));S.sec=0;if(x.roleI&&typeof x.roleI==='object')S.roleI=roleClean({ri:x.roleI}).ri||{};S.seq=S.secs[0].seq.length?S.secs[0].seq.map(cl):S.seq}else S.secs=null;
+  S.sy=x.sy?syClean(x.sy):S.sy;
   S.lp=[];sel=-1;save();renderJam();tab('t');jtab('grille');
 }
 $('qS').addEventListener('input',e=>{CF.q=e.target.value.trim();list()});
@@ -1271,9 +1282,29 @@ function roleRep(n){n=String(n).toLowerCase();
   return ['rhy','bas','acc','mel','tex']}
 function roleClean(c){const o={},K=ROLES.map(r=>r[0]),V=RINS.map(r=>r[0]);
   if(c.r&&typeof c.r==='object'){o.r={};K.forEach(k=>{if(k in c.r)o.r[k]=!!c.r[k]})}
-  if(c.ri&&typeof c.ri==='object'){o.ri={};K.forEach(k=>{if(V.includes(c.ri[k]))o.ri[k]=c.ri[k]})}return o}
+  if(c.ri&&typeof c.ri==='object'){o.ri={};K.forEach(k=>{if(V.includes(c.ri[k]))o.ri[k]=c.ri[k]})}
+  if(c.sy&&typeof c.sy==='object')o.sy=syClean(c.sy);return o}
 function roleOn(c,k){return c.r&&k in c.r?!!c.r[k]:roleRep(c.n).includes(k)}
 function roleIns(c,k){return c.ri&&k in c.ri?c.ri[k]:(S.roleI||{})[k]||''}
+/* Tirage d'un synthé par piste T1 à T4, par section (ou pour tout le morceau sans sections) */
+function synRoles(c,t){const v='op1:'+t;return ROLES.map(r=>r[0]).filter(k=>c?roleOn(c,k)&&roleIns(c,k)===v:(S.roleI||{})[k]===v)}
+function synPool(c,t){const L=SYL[G().p]||SYL.jungle,ks=synRoles(c,t),all=[...new Set(Object.values(L).flat())];
+  if(!ks.length)return all;const ls=ks.map(k=>L[k]),cut=ls[0].filter(x=>ls.every(l=>l.includes(x)));
+  return cut.length?cut:[...new Set(ls.flat())]}
+function synDraw(c,t,force){const h=c||S;h.sy=h.sy||{};const e=h.sy[t],pool=synPool(c,t);
+  if(!force&&e&&SY[e.s]&&(e.l||pool.includes(e.s)))return e;
+  const used=[1,2,3,4].filter(u=>u!==t&&h.sy[u]).map(u=>h.sy[u].s),fr=pool.filter(x=>!used.includes(x)&&!(e&&x===e.s)),ch=fr.length?fr:pool.length>1&&e?pool.filter(x=>x!==e.s):pool;
+  return h.sy[t]={s:ch[Math.floor(Math.random()*ch.length)],l:!!(e&&e.l)}}
+function syClean(y){const o={};if(y&&typeof y==='object')[1,2,3,4].forEach(t=>{const e=y[t];if(e&&SY[e.s])o[t]={s:e.s,l:!!e.l}});return o}
+function synCards(m){const c=Array.isArray(S.secs)&&S.secs[S.sec]||null;let ch=false;
+  const h=[1,2,3,4].map(t=>{const was=JSON.stringify((c||S).sy&&(c||S).sy[t]),e=synDraw(c,t);if(JSON.stringify(e)!==was)ch=true;
+   const ks=synRoles(c,t),[n,d]=SY[e.s];
+   return `<div class="syc"><img src="img/op1/${e.s}.svg" alt="Écran ${esc(n)}" loading="lazy"><div class="syn"><b>T${t} · ${esc(n)}</b><small>${ks.length?ks.map(k=>ROLES.find(r=>r[0]===k)[1]).join(' '):'sans rôle'}<span class="syd"> · ${esc(d)}</span></small></div>
+    <div class="syb"><button data-${m}="syr" data-t="${t}" aria-label="Retirer au sort T${t}"${e.l?' disabled':''}>↻</button><button data-${m}="syl" data-t="${t}" aria-pressed="${e.l}" aria-label="Garder ${esc(n)} sur T${t}">${e.l?'🔒':'🔓'}</button></div></div>`}).join('');
+  if(ch)try{localStorage.setItem(SK,JSON.stringify(S))}catch(x){}
+  return `<div class="sycs">${h}</div>`}
+function synAct(a,t){const c=Array.isArray(S.secs)&&S.secs[S.sec]||null,h=c||S;t=+t;if(!(t>=1&&t<=4))return;
+  if(a==='syr'){if(!(h.sy&&h.sy[t]&&h.sy[t].l))synDraw(c,t,true)}else{const e=synDraw(c,t);e.l=!e.l}}
 function lvRoles(){
   if(!Array.isArray(S.secs)||!S.secs.length)return `<div class="lvsr"><div class="lvsrh">Qui joue dans chaque section ?</div><button data-l="secon">🧩 Découper en sections (${esc((OPSTR[G().p]||{t:'A, B'}).t)})</button></div>`;
   const c=S.secs[S.sec],un=ROLES.some(([k])=>!(c.r&&k in c.r));
@@ -1283,7 +1314,8 @@ function lvRoles(){
     return `<div class="lvrl${on?'':' off'}"><button class="lvrb${v?'':' rep'}" data-l="role" data-k="${k}" aria-pressed="${on}">${on?'✓':'✕'} ${e} ${n}${v?'':' <small>rep.</small>'}</button>
      <select data-l="rins" data-k="${k}" aria-label="Instrument pour ${n}${pin?' dans cette section':' partout'}">${RINS.map(([v2,t])=>`<option value="${v2}"${v2===ins?' selected':''}>${t}</option>`).join('')}</select>
      <button class="lvpin" data-l="rpin" data-k="${k}" aria-pressed="${pin}">${pin?'📌 ici':'⇉ partout'}</button></div>`}).join('')}
-   ${un?'<button class="lvrv" data-l="rok">✓ Valider les repères</button><div class="lvrn">rep. = repère tiré du genre, à toi de trancher</div>':''}</div>`}
+   ${un?'<button class="lvrv" data-l="rok">✓ Valider les repères</button><div class="lvrn">rep. = repère tiré du genre, à toi de trancher</div>':''}
+   <div class="lvsrh" style="font-size:15px">🎹 Synthés tirés au sort · ${esc(c.n)}</div>${synCards('l')}</div>`}
 function lvChange(ev){const t=ev.target;if(t.dataset.l!=='rins'||!Array.isArray(S.secs))return;const c=S.secs[S.sec],k=t.dataset.k;
   if(c.ri&&k in c.ri)c.ri[k]=t.value;else{S.roleI=S.roleI||{};S.roleI[k]=t.value}save();liveRender()}
 function lvStruct(){
@@ -1368,6 +1400,7 @@ function liveClick(ev){const b=ev.target.closest('button');if(!b)return;const a=
   else if(a==='sec'){secGo(+b.dataset.i);secSteps=0;if(play){ci=0;left=0}renderJam()}
   else if(a==='lpall'){S.lp=[];lvLoop=false}
   else if(a==='secon'){secOn();S.lp=[];sel=-1;renderJam()}
+  else if(a==='syr'||a==='syl')synAct(a,b.dataset.t);
   else if(a==='role'||a==='rpin'||a==='rok'){const c=S.secs&&S.secs[S.sec];if(!c)return;const k=b.dataset.k;
     if(a==='role'){c.r=c.r||{};c.r[k]=!roleOn(c,k)}
     else if(a==='rok'){c.r=c.r||{};ROLES.forEach(([q])=>{if(!(q in c.r))c.r[q]=roleOn(c,q)})}
