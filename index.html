@@ -472,7 +472,6 @@ function renderJam(){
      ${Number.isInteger(c.k)?`<div class="row"><button data-a="home" style="flex:1">↩ Revenir en ${NOTES[S.key]} ${MODES[S.mode].n}</button></div>`:''}
      <div class="lab">Renversement · basse = 1re note jouée</div><div class="degs" style="grid-template-columns:repeat(2,minmax(0,1fr))">${cc.iv.map((_,j)=>{const x=chord(S.key,S.mode,Object.assign({},c,{inv:j}));return `<button class="tg" data-a="inv" data-v="${j}" aria-pressed="${j===cc.inv}"><b>${INVN[j]}</b>${esc(x.name)} · basse ${FR[x.midi[0]%12]}</button>`}).join('')}</div>
      <div class="lab">Durée</div><div class="row" style="margin-top:4px">${[.5,1,2].map(v=>`<button class="tg" data-a="len" data-v="${v}" aria-pressed="${c.len===v}" style="flex:1">${v===.5?'½':v} mesure${v===2?'s':''}</button>`).join('')}</div>
-     <div class="lab">Frappes par mesure</div><div class="row" style="margin-top:4px">${HITS.map(v=>`<button class="tg" data-a="hits" data-v="${v}" aria-pressed="${(c.hits||1)===v}" style="flex:1">${v===1?'1 · tenu':v+'×'}</button>`).join('')}</div>
      <div class="row"><button data-a="mv" data-v="-1" ${sel===0?'disabled':''} aria-label="Déplacer à gauche">◀</button><button data-a="mv" data-v="1" ${sel===S.seq.length-1?'disabled':''} aria-label="Déplacer à droite">▶</button><button data-a="rm" ${S.seq.length<=2?'disabled':''} style="flex:1">✕ Retirer</button><button data-a="close" style="flex:1">✓ Fini</button></div></div>`;
   }
   if(S.seq.length<8){
@@ -574,17 +573,8 @@ function op1Svg(ms){
       up+=`<rect x="${x2+2}" y="2" width="36" height="40" rx="7" fill="#cfd3da"/>`+(h2?`<circle cx="${x2+20}" cy="22" r="15" fill="#1E1E1E"/><text x="${x2+20}" y="27" text-anchor="middle" fill="#F0F0F0" font-size="13" font-weight="700">${NOTES[q]}</text>`:'')}});
   return `<svg class="opk" viewBox="0 0 560 88" role="img" aria-label="Clavier OP-1 de Fa à Mi, notes ${ms.map(m=>FR[m%12]).join(', ')}">${up}${dn}</svg>`;
 }
-/* Écran noir (Accords) ; en Jam : clavier seul */
-function op1Body(ch,L){
-  const bs=4*60/(S.half?S.bpm/2:S.bpm),bars=S.seq.reduce((a,x)=>a+x.len,0),fit=Math.floor(360/(bars*bs)),t=S.opT|0,
-    left=L&&play?Math.max(0,fit-tours):fit,at=L?'data-l':'data-a';
-  if(L)return `<div class="op1">${op1Svg(ch.midi)}</div>`;
-  return `<div class="op1"><div class="op1top"><div class="op1scr"><div class="op1ch">${esc(ch.name)}</div>
-    <div class="op1tr">${[0,1,2,3].map(i=>`<button ${at}="opT" data-i="${i}" class="${i===t?'on':''}" aria-pressed="${i===t}">${i===t?'▶':''}T${i+1}</button>`).join('')}</div>
-    <div class="op1lf">${L&&play?'reste ≈ ':'≈ '}${left} tours · 6 min</div></div>
-    </div>
-   ${op1Svg(ch.midi)}</div>`;
-}
+/* Clavier OP-1 seul (Accords et Jam) */
+function op1Body(ch){return `<div class="op1">${op1Svg(ch.midi)}</div>`}
 
 function ukuFiche(){
   const o=!!S.open.fuku,gp=G().p;
@@ -648,7 +638,7 @@ function renderInst(){
   if(S.inst.uku)h+=`<div class="blk"><h3>Ukulélé · GCEA droitier</h3><div class="uku">${ukuSvg(ukuShape(ch,c))}<p class="legend">Une position simple pour ${esc(ch.name)}. Chiffre = case de départ si plus haut que la 1re.</p></div>
     <div class="scroll">${neckSvg(cp,sp,ch.key)}</div><div class="legend">● accord · ○ autre note de la gamme · ■ tonique ${esc(FR[ch.key])} · rangée du haut = corde La · glisse pour voir les cases 7 à 12</div>${ukuFiche()}</div>`;
   if(S.inst.op1){const bs=4*60/(S.half?S.bpm/2:S.bpm),bars=S.seq.reduce((a,x)=>a+x.len,0);
-    h+=`<div class="blk"><h3>OP-1 · ${esc(ch.name)}</h3>${op1Body(ch,false)}<div class="legend">● ${ch.midi.map(m=>FR[m%12]).join(' · ')} · 1re touche à gauche = Fa, comme sur l'OP-1</div>
+    h+=`<div class="blk"><h3>OP-1 · ${esc(ch.name)}</h3>${op1Body(ch,true)}<div class="legend">● ${ch.midi.map(m=>FR[m%12]).join(' · ')} · 1re touche à gauche = Fa, comme sur l'OP-1</div>
     <div class="opsum">1 tour = ${bars} mes. ≈ ${(bars*bs).toFixed(1).replace(".",",")} s · bande ≈ ${Math.floor(360/(bars*bs))} tours</div>${opFiche()}</div>`}
   if(S.inst.vln){const other=sp.filter(p=>!cp.includes(p)),open=[7,2,9,4].filter(p=>cp.includes(p));
     h+=`<div class="blk"><h3>Violon · notes jouables</h3><div class="legend">● Notes de l'accord</div><div class="pills">${[...new Set(cp)].map(p=>`<span class="pill full">● ${NOTES[p]} · ${FR[p]}</span>`).join('')}</div>
@@ -1314,7 +1304,7 @@ function liveRender(){const e=$('live');if(!e||!liveOn)return;
     <div class="lvmid">${lvPos(ch,c)}<div class="lvtiles">${sq.map((x,j)=>{const inL=od.includes(j),part=od.length<sq.length;return `<button class="tg${part&&!inL?' lvout':''}" data-l="${lvLoop?'lp':'sel'}" data-i="${j}" aria-pressed="${lvLoop?inL:j===i}">${lvLoop?(inL?'⟲ ':'○ '):j===i?(play?'▶ ':'● '):part&&inL?'⟲ ':''}${esc(chord(S.key,S.mode,x).name)}<small>${lenTxt2(x.len)}${(x.hits||1)>1?' · '+x.hits+'×':''}</small></button>`}).join('')}
       <button class="lvlp${lvLoop?' on':''}" data-l="lpmode" aria-pressed="${lvLoop}">${lvLoop?'✓ Valider la partie':'🔁 Boucler une partie'}</button>${od.length<sq.length?'<button data-l="lpall">↺ Toute la suite</button>':''}
       ${L.length>1?`<button data-l="inst">${L.map(k=>k===lvInst?'['+IEMO[k]+']':IEMO[k]).join(' ')}</button>`:''}</div></div>
-    <div id="lvSt">${lvStruct()}</div><div id="lvSr">${lvRoles()}</div></div>
+    <div id="lvSt">${lvStruct()}</div>${lvInst==='op1'?`<div id="lvSr">${lvRoles()}</div>`:''}</div>
    <div class="lvr">
     <button class="primary${play?' stop':''}" data-l="play">${play?'■ Stop':'▶ Jouer'}</button>
     <div class="lvrow"><button data-l="bpm" data-v="-1" aria-label="Tempo moins 1">−</button><div class="val">♩ ${S.bpm}</div><button data-l="bpm" data-v="1" aria-label="Tempo plus 1">＋</button></div>
