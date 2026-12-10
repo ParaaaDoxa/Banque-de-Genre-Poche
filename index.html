@@ -50,7 +50,7 @@ header p{margin:4px 0 0;color:var(--dim);font-size:14px}
 #note{margin:10px 18px 0;max-width:524px;padding:10px 14px;border-radius:12px;background:#3a2a17;color:#ffd6a8;font-size:14px}
 @media(min-width:560px){#note{margin-inline:auto}}
 </style>
-<header class="appbar"><h1>Poche</h1><span class="ver" id="ver">app</span><span id="hMasc" class="hmasc"><div class="masc-dock"><p id="mascbulle" class="masc-bulle" aria-live="polite"></p><div id="masc" class="masc" role="img" tabindex="0"></div></div></span><div id="hinst" class="hinst" role="group" aria-label="Instruments joués"></div><p id="sub" class="hide">Règle ta grille, lance la boucle, joue. Garde l'idée pour l'ordi.</p></header>
+<header class="appbar"><div class="htit"><h1>Poche</h1><small class="hsub">App · Claude Code</small></div><span class="ver" id="ver">app</span><span id="hMasc" class="hmasc"><div class="masc-dock"><p id="mascbulle" class="masc-bulle" aria-live="polite"></p><div id="masc" class="masc" role="img" tabindex="0"></div></div></span><div id="hinst" class="hinst" role="group" aria-label="Instruments joués"></div><p id="sub" class="hide">Règle ta grille, lance la boucle, joue. Garde l'idée pour l'ordi.</p></header>
 <div id="note" class="hide"></div>
 
 <style>
@@ -320,6 +320,7 @@ header .ver{white-space:nowrap;flex:none;display:inline-flex;align-items:center;
 .hmasc{margin-right:8px}
 @media (max-width:340px){#hMasc{display:none}}
 header.appbar h1{flex:none}header.appbar .ver{margin-left:4px}
+header.appbar .htit{flex:none;display:flex;flex-direction:column;align-items:flex-start;line-height:1}header .hsub{font:600 10px var(--mono);color:var(--dim);white-space:nowrap;margin-top:2px;letter-spacing:.02em}@media (max-width:390px){header .hsub{font-size:9px}}
 .appbar{position:relative;margin-top:6px!important;padding-top:4px;padding-bottom:4px}.hmasc{display:flex;align-items:center;margin-left:auto}.hmasc+.hinst{margin-left:8px}
 .appbar .masc-dock{position:static!important;pointer-events:auto}.appbar .masc-dock .masc{width:44px!important;height:42px!important;filter:none}
 .appbar .masc-bulle{position:absolute;top:calc(100% + 4px);right:12px;z-index:40}
