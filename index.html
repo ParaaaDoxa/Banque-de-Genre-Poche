@@ -1486,7 +1486,7 @@ function tab(t){
   $('v-jam').classList.toggle('hide',t!=='t');$('v-carnet').classList.toggle('hide',t!=='c');
   $('nT').classList.toggle('sel',t==='t');$('nC').classList.toggle('sel',t==='c');
 }
-$('nP').onclick=()=>{keep()};
+$('nP').onclick=()=>{/* V3.51.2 · Garder ouvre le formulaire du Carnet (nom, où, tags, note) */const x=makeIdea();delete x.created;delete x.id;openIdea(x)};
 /* V3.51.0 · ＋ dans le bandeau : fiche vierge (tout par défaut), en proposant d'abord de garder l'actuelle dans le Carnet */
 function blankReset(){if(play)stop();const keepP={mvol:S.mvol,onlyMine:S.onlyMine,open:S.open};S=Object.assign(JSON.parse(JSON.stringify(S0)),keepP);
   sel=-1;fsel=-1;sug=null;stOff=0;recTarget='';lvTakes=[];save();renderHinst();renderJam();tab('t');jtab('grille');toast('✓ Fiche vierge')}
