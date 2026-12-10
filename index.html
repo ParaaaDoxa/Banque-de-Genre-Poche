@@ -303,6 +303,7 @@ body{padding-bottom:calc(82px + env(safe-area-inset-bottom))}
 #v-jam .cell.qkey.shut .hd{flex-direction:column;align-items:flex-start;gap:2px}#v-jam .cell.qkey.shut .hs{display:block;text-align:left;white-space:normal}
 #v-jam .qrow .qch,#v-jam .qrow .qk .secs{flex-wrap:nowrap;overflow-x:auto;margin-top:0;padding-bottom:2px;scrollbar-width:thin}
 #v-jam .qrow .qch button{flex:0 0 auto;min-width:64px}#v-jam .qrow .qk .secs .tg{flex:0 0 auto}
+#lvFs{position:fixed;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);z-index:70;width:auto;padding:0 22px;box-shadow:0 4px 18px rgba(0,0,0,.6)}
 </style>
 <div class="masc-dock"><p id="mascbulle" class="masc-bulle" aria-live="polite"></p><div id="masc" class="masc" role="img" tabindex="0"></div></div>
 <nav>
@@ -1565,8 +1566,15 @@ async function liveOpen(){liveOn=true;lvSel=sel>=0?sel:0;let e=$('live');
   if(!e){e=document.createElement('div');e.id='live';e.setAttribute('role','dialog');e.setAttribute('aria-label','Jam en cours');document.body.appendChild(e);e.addEventListener('click',liveClick);e.addEventListener('change',lvChange)}
   e.classList.remove('hide');document.body.classList.add('lv');liveRender();wake(true);
   if(!(history.state&&history.state.live))try{history.pushState({live:1},'')}catch(x){}
-  try{await document.documentElement.requestFullscreen({navigationUI:'hide'});await screen.orientation.lock('landscape')}catch(x){}}
-function liveClose(fromBack){if(!fromBack&&history.state&&history.state.live)try{history.back()}catch(x){}liveOn=false;const e=$('live');if(e)e.classList.add('hide');{const dk=lvDock();if(dk&&dk.parentElement!==document.body)document.body.insertBefore(dk,document.querySelector('nav'))}document.body.classList.remove('lv');if(!play)wake(false);
+  lvFull()}
+/* V3.35.0 · retour dans l'appli pendant le Jam : Android a quitté le plein écran et le paysage ; on propose d'y revenir (il faut un toucher) */
+async function lvFull(){lvFsBtn(false);try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen({navigationUI:'hide'});await screen.orientation.lock('landscape')}catch(x){}const e=$('live');if(e)e.scrollTop=0}
+function lvFsBtn(on){let b=$('lvFs');if(!on){if(b)b.remove();return}if(b||!liveOn)return;
+  b=document.createElement('button');b.id='lvFs';b.className='primary';b.textContent='⤢ Revenir au Jam plein écran';b.onclick=lvFull;document.body.appendChild(b)}
+function lvLost(){if(liveOn&&!document.fullscreenElement){const e=$('live');if(e)e.scrollTop=0;window.scrollTo(0,0);lvFsBtn(true)}}
+document.addEventListener('fullscreenchange',()=>setTimeout(lvLost,300));
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(lvLost,300)});
+function liveClose(fromBack){if(!fromBack&&history.state&&history.state.live)try{history.back()}catch(x){}liveOn=false;lvFsBtn(false);const e=$('live');if(e)e.classList.add('hide');{const dk=lvDock();if(dk&&dk.parentElement!==document.body)document.body.insertBefore(dk,document.querySelector('nav'))}document.body.classList.remove('lv');if(!play)wake(false);
   try{screen.orientation.unlock()}catch(x){}if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});renderJam()}
 /* geste retour Android : ferme l'écran Live au lieu de quitter l'appli */
 window.addEventListener('popstate',()=>{if(liveOn)liveClose(true)});
