@@ -304,6 +304,15 @@ body{padding-bottom:calc(82px + env(safe-area-inset-bottom))}
 #v-jam .qrow .qch,#v-jam .qrow .qk .secs{flex-wrap:nowrap;overflow-x:auto;margin-top:0;padding-bottom:2px;scrollbar-width:thin}
 #v-jam .qrow .qch button{flex:0 0 auto;min-width:64px}#v-jam .qrow .qk .secs .tg{flex:0 0 auto}
 #lvFs{position:fixed;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);z-index:70;width:auto;padding:0 22px;box-shadow:0 4px 18px rgba(0,0,0,.6)}
+
+/* V3.36.0 · Jam smartphone : 1er écran sans défiler, frise en dessous */
+#live{grid-template-rows:auto auto;align-content:start}
+#live .lvbot{grid-column:1/-1;min-width:0}
+#live .lvsecs{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}#live .lvsecs:empty{display:none}
+#live .lvsecs .tg{flex:0 0 auto;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px 12px;font:700 16px var(--mono)}#live .lvsecs small{font:400 11px var(--mono);color:var(--dim)}#live .lvsecs .tg[aria-pressed="true"] small{color:inherit}
+#live .lvr{gap:6px}#live .lvr .primary{min-height:56px}#live .lvr .rec{min-height:52px}#live .lvaf{min-height:44px;width:100%;text-align:left}
+@media (orientation:landscape){#live .lvl,#live .lvr{max-height:calc(100vh - 20px)}#live .lvch{font-size:clamp(48px,15vh,110px)}#live .lvpos svg{max-height:38vh}#live .lvtop{padding-left:96px}}
+@media (orientation:portrait){#live .lvtop{padding-left:96px;min-height:56px}#live .lvch{font-size:clamp(48px,9vh,96px)}#live .lvnext{font-size:clamp(22px,4vh,36px)}#live .lvpos svg{max-height:26vh}#live .lvr{display:grid;grid-template-columns:1fr 1fr}#live .lvr>*{grid-column:1/-1}}
 </style>
 <div class="masc-dock"><p id="mascbulle" class="masc-bulle" aria-live="polite"></p><div id="masc" class="masc" role="img" tabindex="0"></div></div>
 <nav>
@@ -1523,19 +1532,23 @@ function liveRender(){const e=$('live');if(!e||!liveOn)return;
     <div class="lvmid">${lvPos(ch,c)}<div class="lvtiles">${sq.map((x,j)=>{const inL=od.includes(j),part=od.length<sq.length;return `<button class="tg${part&&!inL?' lvout':''}" data-l="${lvLoop?'lp':'sel'}" data-i="${j}" aria-pressed="${lvLoop?inL:j===i}">${lvLoop?(inL?'⟲ ':'○ '):j===i?(play?'▶ ':'● '):part&&inL?'⟲ ':''}${esc(chord(S.key,S.mode,x).name)}<small>${lenTxt2(x.len)}${(x.hits||1)>1?' · '+x.hits+'×':''}</small></button>`}).join('')}
       ${od.length<sq.length&&!lvLoop?'<button class="lvlp on" data-l="lpall">✕ Déboucler</button>':''}<button class="lvlp${lvLoop?' on':''}" data-l="lpmode" aria-pressed="${lvLoop}">${lvLoop?'✓ Valider la partie':od.length<sq.length?'🔁 Changer la partie':'🔁 Boucler une partie'}</button>
       ${L.length>1?`<button data-l="inst">${L.map(k=>k===lvInst?'['+IEMO[k]+']':IEMO[k]).join(' ')}</button>`:''}</div></div>
-    <div id="lvSt">${lvStruct()}</div><div id="lvSr">${lvRoles()}</div></div>
+    <div class="lvsecs" id="lvSecs">${lvSecsHtml()}</div></div>
    <div class="lvr">
     <button class="primary${play?' stop':''}" data-l="play">${play?'■ Stop':'▶ Jouer'}</button>
     <div class="lvrow bp"><button data-l="bpm" data-v="-1" aria-label="Tempo moins 1">−</button><div class="val">♩ ${S.half?Math.round(S.bpm/2):S.bpm}</div><button data-l="bpm" data-v="1" aria-label="Tempo plus 1">＋</button><button class="tg" data-l="half" aria-pressed="${S.half}" aria-label="Demi-tempo">${S.half?'☑':'☐'}½</button></div>
     <div class="lvrow"><button class="tg" data-l="metro" aria-pressed="${S.metro}">${S.metro?'☑':'☐'} Métro</button><button class="tg" data-l="drums" aria-pressed="${S.drums}">${S.drums?'☑':'☐'} Rythme</button></div>
-    <div class="lab" style="padding:0">Mesures de ${esc(ch.name)}</div>
+    ${lvRecHtml()}
+    <button class="sub lvaf" data-l="afold" aria-expanded="${lvAf}">${lvAf?'▾':'▸'} ⚙ Réglages de ${esc(ch.name)}</button>
+    ${lvAf?`<div class="lab" style="padding:0">Mesures de ${esc(ch.name)}</div>
     <div class="lvrow"><button data-l="len" data-v="-1" ${c.len<=.5?'disabled':''} aria-label="Retirer une mesure">−</button><div class="val">${c.len===.5?'½':c.len}</div><button data-l="len" data-v="1" ${c.len>=4?'disabled':''} aria-label="Ajouter une mesure">＋</button></div>
     <div class="lab" style="padding:0">Frappes par mesure</div>
-    <div class="lvrow"><button data-l="hits" data-v="-1" ${(c.hits||1)<=1?'disabled':''} aria-label="Moins de frappes">−</button><div class="val">${(c.hits||1)===1?'1 · tenu':c.hits+'×'}</div><button data-l="hits" data-v="1" ${(c.hits||1)>=8?'disabled':''} aria-label="Plus de frappes">＋</button></div>
-    ${lvRecHtml()}
-    </div><button class="lvx" data-l="out" aria-label="Sortir du Jam">✕ Sortir</button>${lvPanel&&lvTakes.length?lvTakesHtml():''}`;
+    <div class="lvrow"><button data-l="hits" data-v="-1" ${(c.hits||1)<=1?'disabled':''} aria-label="Moins de frappes">−</button><div class="val">${(c.hits||1)===1?'1 · tenu':c.hits+'×'}</div><button data-l="hits" data-v="1" ${(c.hits||1)>=8?'disabled':''} aria-label="Plus de frappes">＋</button></div>`:''}
+    </div><div class="lvbot"><div id="lvSt">${lvStruct()}</div><div id="lvSr">${lvRoles()}</div></div><button class="lvx" data-l="out" aria-label="Sortir du Jam">✕ Sortir</button>${lvPanel&&lvTakes.length?lvTakesHtml():''}`;
   const sl=$('lvMasc'),dk=lvDock();if(sl&&dk){dk.style.animationDelay='-'+((performance.now()/1000)%32).toFixed(2)+'s';sl.appendChild(dk)}}
-let lvTakes=[],lvPanel=false,lvLoop=false,lvDk=null;
+let lvTakes=[],lvPanel=false,lvLoop=false,lvDk=null,lvAf=false;
+/* V3.36.0 · sections au 1er écran du Jam : touche = y aller, 2 fois = la boucler ⟲ */
+function lvSecsHtml(){if(!Array.isArray(S.secs)||!S.secs.length)return '';
+  return S.secs.map((x,j)=>`<button class="tg" data-l="sec" data-i="${j}" aria-pressed="${j===S.sec}">${j===S.sec?(S.secMode==='stay'?'⟲ ':play?'▶ ':'● '):''}${esc(x.n)}<small>${x.bars} mes.</small></button>`).join('')}
 const lvDock=()=>lvDk||(lvDk=document.querySelector('.masc-dock'));
 function lvRecHtml(){const k=RINST[lvInst]?lvInst:'vln';
   return rec&&rec.live?`<button class="primary rec on" data-l="rstop">■ Stop prise · <span id="recT">${fmt((performance.now()-rec.t0)/1000)}</span></button>`
@@ -1561,7 +1574,7 @@ function liveTick(ix,pos,tot){if(!liveOn)return;if(ix!==lvIx){liveRender()}
   const b=$('lvBar');if(b)b.textContent='mes. '+bar+'/'+nb;
   const t=$('lvTour');if(t){const s=Math.max(0,Math.round(step*sd()));t.textContent='Tour '+tours+' · '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
   const nx=$('lvNext');if(nx){nx.classList.toggle('warn',last);nx.textContent=(last?'↻ ':'→ ')+chord(S.key,S.mode,S.seq[(()=>{const od=ord();return od[(od.indexOf(ix)+1)%od.length]??(ix+1)%S.seq.length})()]).name}
-  if(pos%16===0){const st=$('lvSt');if(st)st.innerHTML=lvStruct()}}
+  if(pos%16===0){const st=$('lvSt');if(st)st.innerHTML=lvStruct();const ss=$('lvSecs');if(ss)ss.innerHTML=lvSecsHtml()}}
 async function liveOpen(){liveOn=true;lvSel=sel>=0?sel:0;let e=$('live');
   if(!e){e=document.createElement('div');e.id='live';e.setAttribute('role','dialog');e.setAttribute('aria-label','Jam en cours');document.body.appendChild(e);e.addEventListener('click',liveClick);e.addEventListener('change',lvChange)}
   e.classList.remove('hide');document.body.classList.add('lv');liveRender();wake(true);
@@ -1594,7 +1607,8 @@ function liveClick(ev){const b=ev.target.closest('button');if(!b)return;const a=
   else if(a==='rstop'){recStop();return}
   else if(a==='panel')lvPanel=!lvPanel;
   else if(a==='lpmode')lvLoop=!lvLoop;
-  else if(a==='sec'){secGo(+b.dataset.i);secSteps=0;realign();renderJam()}
+  else if(a==='sec'){const j=+b.dataset.i;if(dbl('l'+j))secLoop(j);else{secGo(j);secSteps=0;realign()}renderJam()}
+  else if(a==='afold'){lvAf=!lvAf}
   else if(a==='lpall'){S.lp=[];lvLoop=false}
   else if(a==='secon'){secOn();S.lp=[];sel=-1;renderJam()}
   else if(a==='frs'){const j=+b.dataset.i;if(dbl('f'+j)){secLoop(j);lvFr=lvFr0}else{lvFr0=lvFr;if(j===S.sec)lvFr=!lvFr;else{secGo(j);secSteps=0;realign();lvFr=true}}renderJam()}
