@@ -57,7 +57,7 @@ header p{margin:4px 0 0;color:var(--dim);font-size:14px}
 main{max-width:560px;margin:auto;padding:14px 18px}
 .cell{position:relative;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px 14px;margin-bottom:10px}
 .cell.on{border:2px solid var(--cy)}
-.lab{font-size:13px;color:var(--dim);padding-right:86px}
+.lab{font-size:13px;color:var(--dim)}
 .val{font-family:"IBM Plex Sans",sans-serif;font-size:30px;font-weight:700;line-height:1.1;text-align:center;flex:1}
 .lock{position:absolute;top:6px;right:6px;min-height:36px;padding:0 10px;font-size:13px;border-radius:10px;background:transparent}
 .cell.on .lock{background:var(--cy);color:var(--on-ac);border-color:var(--cy);font-weight:600}
@@ -94,7 +94,7 @@ main{max-width:560px;margin:auto;padding:14px 18px}
 .degs .best{border:2.5px dotted var(--ink)}.degs .best i{display:block;font-style:normal;font-size:12px;font-weight:700}
 .sug{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .sug button{font-size:14px;padding:4px 10px;line-height:1.25;text-align:left}
-.hd{display:flex;flex-direction:column;align-items:flex-start;width:100%;min-height:48px;margin:-4px 0 0;padding:2px 86px 2px 0;border:0;background:transparent;text-align:left;border-radius:10px}
+.hd{display:flex;flex-direction:column;align-items:flex-start;width:100%;min-height:48px;margin:-4px 0 0;padding:2px 0;border:0;background:transparent;text-align:left;border-radius:10px}
 .hl{font:700 17px "IBM Plex Sans",sans-serif}.hs{font-size:14px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
 .secs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.secs .tg{display:flex;flex-direction:column;align-items:center;min-height:48px;padding:4px 10px;font-weight:700}.secs .tg small{font-weight:400;font-size:12px}
 .cell.shut{padding-bottom:8px}.cell.shut>:not(.hd):not(.lock){display:none!important}
@@ -464,6 +464,7 @@ try{const o=JSON.parse(localStorage.getItem(SK)||'null');if(o&&Array.isArray(o.s
 if(TBOLD[S.timbre])S.timbre=TBOLD[S.timbre];if(!TIMBRES[S.timbre])S.timbre='ep';
 if(typeof S.cons==='number')S.cons=S.cons>=0?'b'+S.cons:'';
 S.open=S.open||{};if(S.open.rec===undefined)S.open.rec=true;
+S.lock={};S.shut=Object.assign({},S.shut,{genre:true});
 if(S.gv!==2){const i=GENRES.findIndex(x=>x.n===GOLD[S.g]);S.g=i>=0?i:1;S.gv=2}
 function secSync(){if(Array.isArray(S.secs)&&S.secs[S.sec]){const c=S.secs[S.sec];c.seq=S.seq.map(cl);c.k=S.key;c.m=S.mode}}
 function save(){secSync();try{localStorage.setItem(SK,JSON.stringify(S))}catch(e){}}
@@ -477,7 +478,6 @@ function secHtml(){
   return `<section data-t="grille" class="cell">${hd('secs','🧩 Structure',S.secs.length+' sections · '+(S.secMode==='stay'?'⟲ reste sur '+esc(c.n):'⇉ enchaîne'))}
    <div class="lab">Touche une section = afficher et modifier sa suite · touche 2 fois = la boucler ⟲</div>
    <div class="secs">${S.secs.map((x,j)=>`<button class="tg" data-a="sec" data-i="${j}" aria-pressed="${j===S.sec}">${j===S.sec?(S.secMode==='stay'?'⟲ ':'● '):''}${esc(x.n)}<small>${x.bars} mes.</small></button>`).join('')}</div>
-   <div class="row" style="margin-top:8px"><button class="tg" data-a="secmode" data-v="chain" aria-pressed="${S.secMode!=='stay'}" style="flex:1">${S.secMode!=='stay'?'☑':'☐'} ⇉ Enchaîner</button><button class="tg" data-a="secmode" data-v="stay" aria-pressed="${S.secMode==='stay'}" style="flex:1">${S.secMode==='stay'?'☑':'☐'} ⟲ Rester sur la section</button></div>
    <div class="lab">« ${esc(c.n)} »</div>
    <div class="row tempo"><span class="lab" style="padding:0;flex:1">Longueur</span><button data-a="secbars" data-v="-1" aria-label="Moins de mesures">−</button><div class="val" style="font-size:18px;flex:0 0 96px;white-space:nowrap">${c.bars} mes.</div><button data-a="secbars" data-v="1" aria-label="Plus de mesures">+</button></div>
    <div class="row"><button data-a="secren" style="flex:1">✎ Renommer</button>${S.sec>0?'<button data-a="seccopy" style="flex:1">⧉ Reprendre la suite précédente</button>':''}<button data-a="seczero" style="flex:1">○ Repartir de zéro</button></div>
@@ -495,7 +495,7 @@ function linkBest(K,M,s7){if(!Array.isArray(S.secs)||S.sec<1)return null;const p
 let sel=-1,fsel=-1,sug=null,stTxt='',wakeTxt='';
 let liveOn=false,lvSel=0,lvInst=null,lvIx=-1,tours=0;
 
-function lockBtn(k){return `<button class="lock" data-a="lock" data-k="${k}" aria-pressed="${!!S.lock[k]}">${S.lock[k]?'🔒 gardé':'🔓'}</button>`}
+function lockBtn(k){return ''}
 const sh=k=>'',JT={genre:'grille',bpm:'loop',key:'grille',prog:'grille',jsur:'grille',loop:'loop',rec:'rec',cons:'cons'};
 function hd(k,l,sum){const o=!(S.shut&&S.shut[k]);return `<button type="button" class="hd" data-a="cfold" data-s="${k}" aria-expanded="${o}"><span class="hl">${o?'▾':'▸'} ${l}</span><span class="hs">${sum}</span></button>`}
 /* onglets mini-applis : on démarre sur Grille ; les instruments sont dans l'en-tête */
@@ -1389,11 +1389,13 @@ function lvPos(ch,c){const k=lvInst&&S.inst[lvInst]?lvInst:lvInstList()[0];lvIns
 /* Rôles par section : repères du genre (à valider), instrument partout ou ici seulement */
 const ROLES=[['rhy','🥁','Rythmique'],['bas','🔊','Basse'],['acc','🎼','Accords'],['mel','🎵','Mélodie'],['tex','🌫','Texture']];
 const RINS=[[''],['app'],['uku'],['op1:1'],['op1:2'],['op1:3'],['op1:4'],['vln']];/* ancien format, gardé pour relire les idées */
-function roleRep(n){n=String(n).toLowerCase();
-  if(/intro|outro/.test(n))return ['acc','tex'];
-  if(/break|interlude|pont|bridge/.test(n))return ['acc','mel','tex'];
-  if(/build/.test(n))return ['rhy','acc','tex'];
-  return ['rhy','bas','acc','mel','tex']}
+/* V3.30.0 · Repères repris de la Banque de genres V16.1 (phrase() : couches par type de section).
+   Banque → Poche : batterie = rhy · sub = bas · mélodie, thème, nappe = acc + mel · texture = tex (la voix n'a pas de piste ici) */
+const SECREP={intro:['rhy','acc','tex'],drop:['rhy','bas','acc','mel'],drop2:['rhy','bas','acc','mel'],faux:['rhy','bas','tex'],
+ break:['acc','mel','tex'],trans:['rhy','tex'],retour:['rhy','bas','acc','mel'],outro:['rhy','bas','tex']};
+function secType(n){n=String(n).toLowerCase();
+  return /intro/.test(n)?'intro':/outro/.test(n)?'outro':/build|mont/.test(n)?'trans':/faux/.test(n)?'faux':/break|interlude|pont|bridge|variation/.test(n)?'break':/retour/.test(n)?'retour':/(drop|couplet) ?2|′|'/.test(n)?'drop2':'drop'}
+function roleRep(n){const r=SECREP[secType(n)];return G().p==='amb'?r.filter(k=>k!=='rhy'):r}
 function roleClean(c){const o={},K=ROLES.map(r=>r[0]),V=RINS.map(r=>r[0]);
   if(c.r&&typeof c.r==='object'){o.r={};K.forEach(k=>{if(k in c.r)o.r[k]=!!c.r[k]})}
   if(c.ri&&typeof c.ri==='object'){o.ri={};K.forEach(k=>{if(V.includes(c.ri[k]))o.ri[k]=c.ri[k]})}
