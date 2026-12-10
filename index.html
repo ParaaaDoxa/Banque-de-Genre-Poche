@@ -319,6 +319,7 @@ body{padding-bottom:calc(82px + env(safe-area-inset-bottom))}
 /* portrait (ex. retour dans l'appli après le plein écran) : le nom tient dans l'écran, flèche + fennec dessous, tuiles en pleine largeur */
 @media (orientation:portrait){#live .lvl>.lvtop{flex-wrap:wrap;row-gap:4px}#live .lvtop .lvch{flex:0 0 100%;white-space:nowrap;overflow:hidden;font-size:min(clamp(40px,9vh,96px),calc((100vw - 140px) / (var(--lvn,6) * .62)))}#live .lvtop .lvnext{min-width:calc((var(--lvn,6) + 2) * 1ch)}#live .lvtop .lvmasc{flex:1}#live .lvmid{flex-direction:column}#live .lvmid>*{width:100%}#live .lvl>.lvmid>.lvpos{height:calc(26vh + 12px);display:flex;align-items:center;justify-content:center;box-sizing:border-box}#live .lvl>.lvmid>.lvpos svg{max-height:26vh}}
 body.lvlost #live{padding-top:56px}body #lvFs{background:#000;color:#f0f0f0;border:1.5px solid #6E6E6E;min-height:40px;font:600 14px var(--mono);box-shadow:none;opacity:.85}#lvFs .lfs{display:none}@media (max-width:400px){#lvFs .lfl{display:none}#lvFs .lfs{display:inline}}body #lvFs{white-space:nowrap;max-width:calc(100vw - 130px);left:auto;right:max(10px,env(safe-area-inset-right));transform:none;padding:0 14px;overflow:hidden;text-overflow:ellipsis}
+#v-jam .lptop .mutew{grid-column:1/-1;margin:0;font-size:14px;display:flex;flex-wrap:wrap;align-items:center;gap:6px}#v-jam .lptop .mutew .sub{min-height:36px;padding:2px 10px}
 /* V3.48.3 · aucun texte ne déborde de son cadre */
 nav{gap:6px;padding-left:10px;padding-right:10px}nav button{min-width:0;padding:0 4px;overflow:hidden}
 #jtabs button{min-width:0;padding-left:2px;padding-right:2px;overflow:hidden}
@@ -656,7 +657,7 @@ function renderJam(){
       const on=sug&&sug.t==='mod'&&sug.v===j;return `<button data-a="smod" data-v="${j}" aria-pressed="${!!on}">${on?'🔊 ':''}${t.l}<br><b>${NOTES[t.k]} ${MODES[t.m].n}</b> · ${esc(v.name)} → ${esc(n.name)}${t.pv?'<br><small>pivot commun : '+esc(t.pv)+'</small>':''}</button>`}).join('')}</div>`+(sug&&sug.t==='mod'?`<div class="row"><button class="tg" data-a="sugok" aria-pressed="true" style="flex:2">＋ Ajouter ces 2 accords</button><button data-a="smod" data-v="${sug.v}" style="flex:1">🔊 Réécouter</button><button data-a="sugno" style="flex:0 0 52px" aria-label="Ne pas ajouter">✕</button></div>`:''):'');
   }
   h+=`<div class="row"><button data-a="reset" style="flex:1">↺ Réinitialiser les accords</button></div>`+lockBtn('prog')+`</section>
-  <div data-t="loop" class="lptop"><button class="primary${play?' stop':''}" data-a="play">${play?'■ Stop':'▶ Jouer'}</button><button class="primary" data-a="live" aria-label="Jam plein écran">🎸 Jam</button>
+  <div data-t="loop" class="lptop"><button class="primary${play?' stop':''}" data-a="play">${play?'■ Stop':'▶ Jouer'}</button><button class="primary" data-a="live" aria-label="Jam plein écran">🎸 Jam</button>${muTxt()?`<p class="mutew">🔇 Coupé : ${esc(muTxt())} <button class="sub" data-a="unmute">✕ Tout rétablir</button></p>`:''}
    <div id="st" aria-live="polite">${esc(stTxt)}</div></div>
   <section data-t="loop" class="cell"><div class="lab">♩ Tempo</div>
    <div class="row tempo"><button data-a="bpm" data-v="-5">−5</button><button data-a="bpm" data-v="-1">−1</button><div class="val">${S.bpm}</div><button data-a="bpm" data-v="1">+1</button><button data-a="bpm" data-v="5">+5</button></div>
@@ -1055,6 +1056,7 @@ const jamClick=e=>{
   else if(a==='secdel'){if(S.secs.length<=1){S.secs=null}else{if(!b.dataset.c){b.dataset.c=1;b.textContent='Sûr ? Sa suite sera perdue';return}const j=S.sec;S.secs.splice(j,1);S.sec=Math.min(j,S.secs.length-1);S.seq=S.secs[S.sec].seq.map(cl);S.lp=[];sel=-1}}
   else if(a==='secoff'){if(!b.dataset.c){b.dataset.c=1;b.textContent='Sûr ? Seule « '+S.secs[S.sec].n+' » reste';return}S.secs=null}
   else if(a==='gview')S.gview=b.dataset.v;
+  else if(a==='unmute'){S.mute={}}
   else if(a==='sgen'){S.g=+b.dataset.v;S.s7p=null;S.gview='';const g=G();S.timbre=g.tb;if(!S.lock.bpm)S.bpm=clamp(S.bpm,g.b[0],g.b[1])}
   else if(a==='dr'){S.dr=S.dr||{};const k=b.dataset.k,v=b.dataset.v;if(k==='len')S.dr.len=+v;else if(k==='v')S.dr.v=v;else if(k==='sq')S.dr.sq=S.dr.sq===v?'':v}
   else if(a==='cfold'){S.shut=S.shut||{};S.shut[b.dataset.s]=!S.shut[b.dataset.s]}
@@ -1234,6 +1236,7 @@ function makeIdea(){
     cons:cs?cs.t:'',inst:Object.keys(INSTN).filter(i=>S.inst[i]).map(i=>INSTN[i]).join(', '),
     where:wh,tags:[],name:g.n+' '+NOTES[S.key]+' '+S.bpm,note:'',created:Date.now(),status:'raw'};
   secSync();if(Array.isArray(S.secs)&&S.secs.length)x.secs=S.secs.map(c=>({n:c.n,bars:c.bars,seq:c.seq.map(cl),...(Number.isInteger(c.k)&&MODES[c.m]?{k:c.k,m:c.m}:{}),...(c.tk?{tk:tkClean(c.tk)}:{}),...(c.r?{r:{...c.r}}:{}),...(c.ri?{ri:{...c.ri}}:{}),...(c.sy?{sy:syClean(c.sy)}:{})}));if(S.roleI)x.roleI={...S.roleI};if(S.sy)x.sy=syClean(S.sy);
+  {const mu=muClean(S.mute);if(Object.keys(mu).length)x.mute=mu}
   x.id='i'+x.created.toString(36)+Math.random().toString(36).slice(2,6);
   return x;
 }
@@ -1245,7 +1248,7 @@ function replay(x){
   const sq=x.seq.filter(c=>c&&Number.isInteger(c.d)).slice(0,8).map(cl);
   if(sq.length>=2)S.seq=sq;
   if(Array.isArray(x.secs)&&x.secs.length){S.secs=x.secs.map(c=>({n:String(c.n||'Section').slice(0,24),bars:clamp(+c.bars||8,1,128),seq:(Array.isArray(c.seq)?c.seq:[]).slice(0,8).map(cl),...(Number.isInteger(c.k)&&MODES[c.m]?{k:clamp(c.k,0,11),m:c.m}:{}),...roleClean(c)}));S.sec=0;if(Number.isInteger(S.secs[0].k)){S.key=S.secs[0].k;S.mode=S.secs[0].m}if(x.roleI&&typeof x.roleI==='object')S.roleI=roleClean({ri:x.roleI}).ri||{};S.seq=S.secs[0].seq.length?S.secs[0].seq.map(cl):S.seq}else S.secs=null;
-  S.sy=x.sy?syClean(x.sy):S.sy;
+  S.sy=x.sy?syClean(x.sy):S.sy;S.mute=muClean(x.mute);
   S.lp=[];sel=-1;save();renderJam();tab('t');jtab('grille');
 }
 $('qS').addEventListener('input',e=>{CF.q=e.target.value.trim();list()});
@@ -1681,6 +1684,9 @@ function lvRecHtml(){const k=RINST[lvInst]?lvInst:'vln';
   return rec&&rec.live?`<button class="primary rec on" data-l="rstop">■ Stop prise · <span id="recT">${fmt((performance.now()-rec.t0)/1000)}</span></button>`
    :`<button class="primary rec" data-l="rgo" ${rec?'disabled':''}>● Rec ${IEMO[k]}</button>${lvTakes.length?`<button data-l="panel">🎙 ${lvTakes.length} prise${lvTakes.length>1?'s':''} à garder${lvSecN()?' · '+lvTakes.filter(p=>p.sec===lvSecN()).length+' en '+esc(lvSecN()):''}</button>`:''}`}
 /* V3.42.0 · par section : accords et rythme à couper ou remettre (mémorisé par nom de section) */
+/* V3.50.6 · coupures par section (accords / rythme) : rangées dans la fiche, visibles hors de la Jam */
+function muClean(m){const o={};if(m&&typeof m==='object')Object.keys(m).slice(0,40).forEach(k=>{const v=m[k]||{};if(v.a||v.r)o[String(k).slice(0,24)]={...(v.a?{a:true}:{}),...(v.r?{r:true}:{})}});return o}
+function muTxt(){const m=muClean(S.mute);return Object.keys(m).map(n=>(m[n].a&&m[n].r?'accords + rythme':m[n].a?'accords':'rythme')+' en '+n).join(' · ')}
 const secMu=()=>{const n=lvSecN();return n&&S.mute&&S.mute[n]||{}};
 function lvMuHtml(){const n=lvSecN();if(!n)return '';const m=secMu();
   return `<span class="lvmul">🧩 ${esc(n)} :</span><button class="tg" data-l="mu" data-k="a" aria-pressed="${!m.a}">${m.a?'☐':'☑'} 🎹 Accords</button>${S.drums?`<button class="tg" data-l="mu" data-k="r" aria-pressed="${!m.r}">${m.r?'☐':'☑'} 🥁 Rythme</button>`:''}${(()=>{const k=lvSecTk(n);return k.s.length+k.g.length?`<button class="tg" data-l="sectk" aria-label="Prises de ${esc(n)}">🎙 ${k.s.length+k.g.length}</button>`:''})()}`}
