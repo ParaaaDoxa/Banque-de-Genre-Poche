@@ -284,7 +284,26 @@ nav .np.stop{background:var(--bg);color:var(--ink)!important;border:2px solid va
 #live .lvmasc{flex:1;align-self:stretch;position:relative;min-width:104px;min-height:84px}
 #live .lvmasc .masc-dock{position:absolute!important;top:0!important;bottom:auto!important;right:auto!important;left:0;z-index:2;animation:balade 16s ease-in-out infinite alternate}
 #live .lvmasc .masc-dock .masc{width:88px!important;height:84px!important}#live .lvmasc .masc-bulle{display:none}
-@keyframes balade{0%,8%{left:0}45%,55%{left:calc(100% - 92px)}92%,100%{left:calc(50% - 46px)}}</style>
+@keyframes balade{0%,8%{left:0}45%,55%{left:calc(100% - 92px)}92%,100%{left:calc(50% - 46px)}}
+/* V3.34.0 · compact téléphone : une page = un écran */
+header{padding-top:6px}
+body{padding-bottom:calc(82px + env(safe-area-inset-bottom))}
+#v-jam{padding-top:8px}
+#v-jam .cell{padding:8px 12px 10px;margin-bottom:6px}
+#v-jam .hd{flex-direction:row;align-items:center;gap:10px;min-height:44px;margin:-2px 0 0}
+#v-jam .hl{flex:0 0 auto}#v-jam .hs{flex:1;min-width:0;text-align:right}
+#jtabs{margin-bottom:6px;padding:4px 6px}#jtabs button{min-height:44px;flex-direction:row;justify-content:center;gap:4px;font-size:18px}#jtabs button i{width:auto;height:auto}
+#v-jam .wheel.mini{width:min(184px,100%);margin:0 auto}#v-jam .wheel.mini .k{width:38px;height:38px;margin:-19px 0 0 -19px;font-size:14px}
+.qju>button{min-height:48px}.qju svg{height:80px;width:auto}
+#v-jam .wheel.mini .ctr b{font-size:20px}
+
+#jam[data-t="grille"] .cell.qrow.shut{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;align-items:center}
+#v-jam .cell.qrow.shut>.qk{margin-top:0}
+#v-jam .cell.qrow.shut .hs{display:none}
+#v-jam .cell.qkey.shut .hd{flex-direction:column;align-items:flex-start;gap:2px}#v-jam .cell.qkey.shut .hs{display:block;text-align:left;white-space:normal}
+#v-jam .qrow .qch,#v-jam .qrow .qk .secs{flex-wrap:nowrap;overflow-x:auto;margin-top:0;padding-bottom:2px;scrollbar-width:thin}
+#v-jam .qrow .qch button{flex:0 0 auto;min-width:64px}#v-jam .qrow .qk .secs .tg{flex:0 0 auto}
+</style>
 <div class="masc-dock"><p id="mascbulle" class="masc-bulle" aria-live="polite"></p><div id="masc" class="masc" role="img" tabindex="0"></div></div>
 <nav>
   <button id="nT" class="sel">🎛 Réglages</button>
@@ -482,9 +501,9 @@ const ZERO=()=>[{d:0,s7:false,len:1,inv:0,hits:1},{d:0,s7:false,len:1,inv:0,hits
 function secGo(j){if(!Array.isArray(S.secs)||!S.secs[j])return;secSync();S.sec=j;const c=S.secs[j];if(Number.isInteger(c.k)&&MODES[c.m]){S.key=clamp(c.k,0,11);S.mode=c.m}S.seq=c.seq.map(cl);if(S.seq.length<1)S.seq=ZERO();S.lp=[];sel=-1}
 function secOn(){const st=OPSTR[G().p]||{s:[['A',8],['B',8]]};S.secs=st.s.map(([n,b])=>({n,bars:b,seq:S.seq.map(cl),k:S.key,m:S.mode}));S.sec=0;S.secMode=S.secMode||'chain'}
 function secHtml(){
-  if(!Array.isArray(S.secs)||!S.secs.length)return `<section data-t="grille" class="cell">${hd('secs','🧩 Structure','une seule suite')}<div class="qk"><button data-a="secon" style="width:100%">🧩 Découper en sections</button></div><div class="lab">Découpe le morceau en sections (Intro, Couplet…), chacune avec sa suite.</div><button data-a="secon" style="width:100%;margin-top:6px">🧩 Découper en sections · modèle ${esc(G().n)}</button></section>`;
+  if(!Array.isArray(S.secs)||!S.secs.length)return `<section data-t="grille" class="cell qrow">${hd('secs','🧩 Structure','une seule suite')}<div class="qk"><button data-a="secon" style="width:100%">🧩 Découper en sections</button></div><div class="lab">Découpe le morceau en sections (Intro, Couplet…), chacune avec sa suite.</div><button data-a="secon" style="width:100%;margin-top:6px">🧩 Découper en sections · modèle ${esc(G().n)}</button></section>`;
   const c=S.secs[S.sec]||S.secs[0];
-  return `<section data-t="grille" class="cell">${hd('secs','🧩 Structure',S.secs.length+' sections · '+(S.secMode==='stay'?'⟲ reste sur '+esc(c.n):'⇉ enchaîne'))}<div class="qk"><div class="secs">${S.secs.map((x,j)=>`<button class="tg" data-a="sec" data-i="${j}" aria-pressed="${j===S.sec}">${j===S.sec?(S.secMode==='stay'?'⟲ ':'● '):''}${esc(x.n)}</button>`).join('')}</div></div>
+  return `<section data-t="grille" class="cell qrow">${hd('secs','🧩 Structure',S.secs.length+' sections · '+(S.secMode==='stay'?'⟲ reste sur '+esc(c.n):'⇉ enchaîne'))}<div class="qk"><div class="secs">${S.secs.map((x,j)=>`<button class="tg" data-a="sec" data-i="${j}" aria-pressed="${j===S.sec}">${j===S.sec?(S.secMode==='stay'?'⟲ ':'● '):''}${esc(x.n)}</button>`).join('')}</div></div>
    <div class="lab">Touche une section = afficher et modifier sa suite · touche 2 fois = la boucler ⟲</div>
    <div class="secs">${S.secs.map((x,j)=>`<button class="tg" data-a="sec" data-i="${j}" aria-pressed="${j===S.sec}">${j===S.sec?(S.secMode==='stay'?'⟲ ':'● '):''}${esc(x.n)}<small>${x.bars} mes.</small></button>`).join('')}</div>
    <div class="lab">« ${esc(c.n)} »</div>
@@ -518,7 +537,7 @@ function renderJam(){
   const g=G(),chs=S.seq.map(c=>chord(S.key,S.mode,c));
   const lenTxt=l=>l===.5?'½ mes.':l+' mes.';
   let h=`
-  <section data-t="${JT.key}" class="cell${S.lock.key?' on':''}">${hd('key','Tonalité',FR[S.key]+' '+MODES[S.mode].n+' · '+NOTES[S.key]+(Array.isArray(S.secs)&&S.secs[S.sec]?' · '+esc(S.secs[S.sec].n):''))}<div class="qk"><div class="wheel mini">${FIFTHS.map((k,i)=>{const a=i/12*2*Math.PI;return `<button class="k${k===S.key?' cur':''}" data-a="key" data-v="${k}" aria-pressed="${k===S.key}" aria-label="${FR[k]}" style="left:${(50+40*Math.sin(a)).toFixed(2)}%;top:${(50-40*Math.cos(a)).toFixed(2)}%">${NOTES[k]}</button>`}).join('')}<div class="ctr"><b>${FR[S.key]}</b><span>${MODES[S.mode].n}</span></div></div></div>${Array.isArray(S.secs)&&S.secs[S.sec]?`<div class="lab">🧩 Tonalité de « ${esc(S.secs[S.sec].n)} » seulement · les autres sections gardent la leur</div>`:''}
+  <section data-t="${JT.key}" class="cell qrow qkey${S.lock.key?' on':''}">${hd('key','Tonalité',FR[S.key]+' '+MODES[S.mode].n+' · '+NOTES[S.key]+(Array.isArray(S.secs)&&S.secs[S.sec]?' · '+esc(S.secs[S.sec].n):''))}<div class="qk"><div class="wheel mini">${FIFTHS.map((k,i)=>{const a=i/12*2*Math.PI;return `<button class="k${k===S.key?' cur':''}" data-a="key" data-v="${k}" aria-pressed="${k===S.key}" aria-label="${FR[k]}" style="left:${(50+40*Math.sin(a)).toFixed(2)}%;top:${(50-40*Math.cos(a)).toFixed(2)}%">${NOTES[k]}</button>`}).join('')}<div class="ctr"><b>${FR[S.key]}</b><span>${MODES[S.mode].n}</span></div></div></div>${Array.isArray(S.secs)&&S.secs[S.sec]?`<div class="lab">🧩 Tonalité de « ${esc(S.secs[S.sec].n)} » seulement · les autres sections gardent la leur</div>`:''}
    <div class="row"><button class="tg" data-a="kkeep" data-v="0" aria-pressed="${!S.keyKeep}" style="flex:1">${S.keyKeep?'☐':'☑'} Les accords suivent</button><button class="tg" data-a="kkeep" data-v="1" aria-pressed="${!!S.keyKeep}" style="flex:1">${S.keyKeep?'☑':'☐'} Garder les accords</button></div>
    <div class="legend">${S.keyKeep?'Les accords ne bougent pas : seule la liste des accords proposés change.':'Les accords gardent leur place dans la gamme (I, IV, V…) et sont transposés.'}</div><div class="lab">Cercle des quintes · voisines en pointillés = tonalités proches</div>
    <div class="wheel">${FIFTHS.map((k,i)=>{const a=i/12*2*Math.PI,ds=Math.min((i-FIFTHS.indexOf(S.key)+12)%12,(FIFTHS.indexOf(S.key)-i+12)%12);
@@ -528,7 +547,7 @@ function renderJam(){
    <div class="row"><button data-a="scale" style="flex:1">🔊 Écouter la gamme de ${FR[S.key]} ${MODES[S.mode].n}</button></div>
    <div class="lab">Mode · couleur</div>
    <div class="modes">${Object.keys(MODES).map(m=>`<button class="tg" data-a="mode" data-v="${m}" aria-pressed="${m===S.mode}"><b>${MODES[m].n}</b>${MODES[m].c}</button>`).join('')}</div>${lockBtn('key')}</section>
-  <section data-t="${JT.prog}" class="cell${S.lock.prog?' on':''}">${hd('prog','Accords · '+S.seq.length+'/8',esc(chs.map(x=>x.name).join(' – ')))}<div class="qk"><div class="lab">🔊 Touche = écouter</div><div class="qch">${chs.map((x,i)=>`<button data-a="qch" data-i="${i}">${esc(x.name)}</button>`).join('')}</div></div><div class="lab">Touche une tuile = écouter et modifier</div>
+  <section data-t="${JT.prog}" class="cell qrow${S.lock.prog?' on':''}">${hd('prog','Accords · '+S.seq.length+'/8',esc(chs.map(x=>x.name).join(' – ')))}<div class="qk"><div class="qch">${chs.map((x,i)=>`<button data-a="qch" data-i="${i}" aria-label="Écouter ${esc(x.name)}">🔊 ${esc(x.name)}</button>`).join('')}</div></div><div class="lab">Touche une tuile = écouter et modifier</div>
    <div class="chords">${chs.map((x,i)=>`<button class="ch${i===sel?' sel':''}" data-a="ch" data-i="${i}"><b>${esc(x.name)}</b><small>${esc(x.rn)}</small><small>${x.pcs.map(p=>NOTES[p]).join(' ')}</small><small>${lenTxt(S.seq[i].len)}</small></button>`).join('')}</div><div class="row"><button data-a="rprog" style="flex:1">🎲 Nouvelle suite · ${S.seq.length} accords</button></div>`;
   if(sel>=0&&S.seq[sel]){
     const c=S.seq[sel],cc=chord(S.key,S.mode,c),K=cc.key,M=cc.mode;
@@ -698,8 +717,7 @@ function drHtml(){
   DRROWS.forEach(([r,gl])=>{const on=P[r].some(x=>x.length);h+=`<div class="drl${on?'':' off'}">${lab[r]}</div>`;
     if(!on){h+=`<div class="droff" style="grid-column:2 / span ${D.len*16}">hors jeu</div>`;return}
     P[r].forEach((st,b)=>{const s=new Set(st);for(let i=1;i<=16;i++)h+=`<div class="drc${i%16===0?' b16':i%4===0?' b4':''}${s.has(i)?' on':''}">${s.has(i)?gl:''}</div>`})});
-  h+=`</div></div><div class="legend" style="text-align:center">■ coup · ▪ ${am?'ride':'charley'} · ✕ crash · trait fin = temps · trait épais = mesure</div>
-   <div class="lab" style="margin-top:10px">Mesures</div>
+  h+=`</div></div><div class="legend" style="text-align:center">■ coup · ▪ ${am?'ride':'charley'} · ✕ crash · ┃ = mesure</div>
    <div class="chk">${[1,2,4].map(n=>`<button class="tg" data-a="dr" data-k="len" data-v="${n}" aria-pressed="${D.len===n}">${n} mesure${n>1?'s':''}</button>`).join('')}</div>
    ${k==='puls'?'':`<div class="fpick">${DRV.filter(x=>x[0]!=='re'||am).map(([id,n])=>`<button class="tg" data-a="dr" data-k="v" data-v="${id}" aria-pressed="${D.v===id}">${esc(n)}</button>`).join('')}</div>`}`;
   h+=fold('dpas','📋 Pas à entrer dans Pattern');
@@ -713,7 +731,7 @@ function drHtml(){
     OPSQ.forEach(q=>{const id='sq_'+q.id;h+=`<button class="sub drf2" data-a="fold" data-s="${id}" aria-expanded="${!!O[id]}">${O[id]?'▾':'▸'} ${sc&&sc[0]===q.id?'★ ':''}${esc(q.n)} <small>· ${esc(q.t)}</small></button>`;
       if(O[id])h+=`<div class="ed"><div class="legend">Sert à : ${esc(q.d)}</div><ol class="drol">${q.g.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div>`});
     h+=`</div>`}
-  return h+`<p class="legend">Sources : guide de l'OP-1 original, teenage.engineering/guides/op-1/original, chap. 6 et 7 (confiance haute) · rythmes : Banque de genres, amen d'après Wikipedia et Ethan Hein (confiance haute), autres genres : repères (confiance moyenne) · ◌ = avis.</p></section>`;
+  return h+`${O.dpas||O.dmot||O.dseq?`<p class="legend">Sources : guide de l'OP-1 original, teenage.engineering/guides/op-1/original, chap. 6 et 7 (confiance haute) · rythmes : Banque de genres, amen d'après Wikipedia et Ethan Hein (confiance haute), autres genres : repères (confiance moyenne) · ◌ = avis.</p>`:''}</section>`;
 }
 function opFiche(){
   const o=!!S.open.fop,c=Array.isArray(S.secs)&&S.secs[S.sec];
