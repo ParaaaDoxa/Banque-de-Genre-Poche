@@ -1504,13 +1504,14 @@ function lvChange(ev){const t=ev.target;if(!Array.isArray(S.secs)||!S.secs[S.sec
 /* V3.29.0 · Frise façon écran de bande de l'OP-1 : sections en colonnes (largeur = mesures), une ligne par piste T1–T4 */
 let lvFr=false,lvFr0=false;
 const SYS=s=>SY[s][0].replace(/[^A-Za-z0-9]/g,'').slice(0,4);
-function lvFrise(){const X=S.secs,col=X.map(x=>`minmax(38px,${Math.max(1,x.bars)}fr)`).join(' ');
+/* V3.39.0 · sans OP-1 coché, pas de pistes T1–T4 dans le Jam */
+function lvFrise(){if(!S.inst.op1)return '';const X=S.secs,col=X.map(x=>`minmax(38px,${Math.max(1,x.bars)}fr)`).join(' ');
   let h=`<div class="lvfr" style="grid-template-columns:40px ${col}"><div class="lvfl"></div>`;
   h+=X.map((x,j)=>`<button class="lvfs" data-l="frs" data-i="${j}" aria-pressed="${j===S.sec}" aria-expanded="${j===S.sec&&lvFr}" aria-label="${esc(x.n)}, ${x.bars} mesures : régler">${j===S.sec?(S.secMode==='stay'?'⟲ ':play?'▶ ':'● '):''}${esc(x.n)}<small>${x.bars}${x.k!=null&&MODES[x.m]?' · '+NOTES[x.k]+(fam(x.m)==='min'?'m':''):''}</small></button>`).join('');
   [1,2,3,4].forEach(t=>{h+=`<div class="lvfl">T${t}</div>`+X.map((x,j)=>{const e=tkGet(x,t),pr=SYPI(e.p),rl=ROLES.find(r=>r[0]===e.r);
     return e.on?`<div class="lvfc on${j===S.sec?' cur':''}" aria-label="T${t}, ${esc(x.n)} : ${esc(rl[2])}, ${esc(SY[pr.s][0])}">${rl[1]}<small>${esc(SYS(pr.s))}</small></div>`:`<div class="lvfc${j===S.sec?' cur':''}" aria-label="T${t}, ${esc(x.n)} : vide">·</div>`}).join('')});
   return h+`</div><div class="lvfn">rôle + synthé = la piste joue · · = vide · largeur = mesures · touche une section pour la régler, 2 fois pour la boucler ⟲</div>`}
-function lvRoles(){
+function lvRoles(){if(!S.inst.op1)return '';
   if(!Array.isArray(S.secs)||!S.secs.length)return `<div class="lvsr"><div class="lvsrh">Qui joue dans chaque section ?</div><button data-l="secon">🧩 Découper en sections (${esc((OPSTR[G().p]||{t:'A, B'}).t)})</button></div>`;
   const c=S.secs[S.sec],T=[1,2,3,4].map(t=>[t,tkGet(c,t)]);
   if(!lvFr)return `<div class="lvsr"><button class="lvmini" data-l="frs" data-i="${S.sec}" aria-expanded="false">⚙ ${esc(c.n)} · ${T.filter(([,e])=>e.on).map(([t,e])=>'T'+t+' '+ROLES.find(r=>r[0]===e.r)[1]).join(' · ')||'pistes vides'} <b>▸ Régler</b></button></div>`;
