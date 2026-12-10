@@ -50,7 +50,7 @@ header p{margin:4px 0 0;color:var(--dim);font-size:14px}
 #note{margin:10px 18px 0;max-width:524px;padding:10px 14px;border-radius:12px;background:#3a2a17;color:#ffd6a8;font-size:14px}
 @media(min-width:560px){#note{margin-inline:auto}}
 </style>
-<header class="appbar"><div class="htit"><div class="hrow"><h1>Poche</h1><span class="ver" id="ver">app</span></div><small class="hsub">App · Claude Code</small></div><span id="hMasc" class="hmasc"><div class="masc-dock"><p id="mascbulle" class="masc-bulle" aria-live="polite"></p><div id="masc" class="masc" role="img" tabindex="0"></div></div></span><div id="hinst" class="hinst" role="group" aria-label="Instruments joués"></div><p id="sub" class="hide">Règle ta grille, lance la boucle, joue. Garde l'idée pour l'ordi.</p></header>
+<header class="appbar"><div class="htit"><div class="hrow"><h1>Poche</h1><span class="ver" id="ver">app</span></div><small class="hsub">App · Claude Code</small></div><span id="hMasc" class="hmasc"><div class="masc-dock"><p id="mascbulle" class="masc-bulle" aria-live="polite"></p><div id="masc" class="masc" role="img" tabindex="0"></div></div></span><button id="hNew" class="hnew" aria-label="Nouvelle fiche vierge" title="Nouvelle fiche vierge">＋</button><div id="hinst" class="hinst" role="group" aria-label="Instruments joués"></div><p id="sub" class="hide">Règle ta grille, lance la boucle, joue. Garde l'idée pour l'ordi.</p></header>
 <div id="note" class="hide"></div>
 
 <style>
@@ -320,6 +320,9 @@ body{padding-bottom:calc(82px + env(safe-area-inset-bottom))}
 @media (orientation:portrait){#live .lvl>.lvtop{flex-wrap:wrap;row-gap:4px}#live .lvtop .lvch{flex:0 0 100%;white-space:nowrap;overflow:hidden;font-size:min(clamp(40px,9vh,96px),calc((100vw - 140px) / (var(--lvn,6) * .62)))}#live .lvtop .lvnext{min-width:calc((var(--lvn,6) + 2) * 1ch)}#live .lvtop .lvmasc{flex:1}#live .lvmid{flex-direction:column}#live .lvmid>*{width:100%}#live .lvl>.lvmid>.lvpos{height:calc(26vh + 12px);display:flex;align-items:center;justify-content:center;box-sizing:border-box}#live .lvl>.lvmid>.lvpos svg{max-height:26vh}}
 body.lvlost #live{padding-top:56px}body #lvFs{background:#000;color:#f0f0f0;border:1.5px solid #6E6E6E;min-height:40px;font:600 14px var(--mono);box-shadow:none;opacity:.85}#lvFs .lfs{display:none}@media (max-width:400px){#lvFs .lfl{display:none}#lvFs .lfs{display:inline}}body #lvFs{white-space:nowrap;max-width:calc(100vw - 130px);left:auto;right:max(10px,env(safe-area-inset-right));transform:none;padding:0 14px;overflow:hidden;text-overflow:ellipsis}
 #v-jam .lptop .mutew{grid-column:1/-1;margin:0;font-size:14px;display:flex;flex-wrap:wrap;align-items:center;gap:6px}#v-jam .lptop .mutew .sub{min-height:36px;padding:2px 10px}
+header .hnew{flex:none;min-width:40px;min-height:40px;padding:0 6px;font-size:22px;line-height:1;display:inline-flex;align-items:center;justify-content:center}
+.nvx{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px}.nvxb{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:16px;max-width:420px;width:100%;display:flex;flex-direction:column;gap:10px}.nvxb h2{margin:0;font-size:20px}.nvxb p{margin:0;color:var(--dim)}.nvxb button{min-height:48px;width:100%;text-align:center;justify-content:center}
+@media (max-width:390px){header .hnew{min-width:34px;font-size:19px;padding:0 3px}}
 /* V3.48.3 · aucun texte ne déborde de son cadre */
 nav{gap:6px;padding-left:10px;padding-right:10px}nav button{min-width:0;padding:0 4px;overflow:hidden}
 #jtabs button{min-width:0;padding-left:2px;padding-right:2px;overflow:hidden}
@@ -576,6 +579,7 @@ function mods(K,M){
 /* état : rouvre la dernière session */
 const SK='poche-v2-session';
 let S={g:0,bpm:170,half:false,key:9,mode:'min',seq:[{d:0,s7:false,len:1},{d:3,s7:false,len:1}],timbre:'nappe',count:true,metro:true,drums:false,lock:{},open:{prog:true,loop:true,inst:true},inst:{uku:true,op1:false,vln:false},cons:'',surp:1,onlyMine:false,mvol:.3};
+const S0=JSON.parse(JSON.stringify(S));/* V3.51.0 · réglages par défaut, pour « Nouvelle fiche vierge » */
 let resumed=false;
 try{const o=JSON.parse(localStorage.getItem(SK)||'null');if(o&&Array.isArray(o.seq)&&o.seq.length>=2){S=Object.assign(S,o);resumed=true}}catch(e){}
 if(TBOLD[S.timbre])S.timbre=TBOLD[S.timbre];if(!TIMBRES[S.timbre])S.timbre='ep';
@@ -1479,6 +1483,13 @@ function tab(t){
   $('nT').classList.toggle('sel',t==='t');$('nC').classList.toggle('sel',t==='c');
 }
 $('nP').onclick=()=>{keep()};
+/* V3.51.0 · ＋ dans le bandeau : fiche vierge (tout par défaut), en proposant d'abord de garder l'actuelle dans le Carnet */
+function blankReset(){if(play)stop();const keepP={mvol:S.mvol,onlyMine:S.onlyMine,open:S.open};S=Object.assign(JSON.parse(JSON.stringify(S0)),keepP);
+  sel=-1;fsel=-1;sug=null;stOff=0;recTarget='';lvTakes=[];save();renderHinst();renderJam();tab('t');jtab('grille');toast('✓ Fiche vierge')}
+$('hNew').onclick=()=>{let d=$('nvx');if(d)d.remove();d=document.createElement('div');d.id='nvx';d.className='nvx';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-labelledby','nvxT');
+  d.innerHTML=`<div class="nvxb"><h2 id="nvxT">＋ Nouvelle fiche vierge</h2><p>Tout repart par défaut : genre, tempo, tonalité, instruments, accords, sections.</p><button class="primary" data-n="keep">💾 Garder l'actuelle dans le Carnet, puis vider</button><button data-n="go">Vider sans garder</button><button class="sub" data-n="no">Annuler</button></div>`;
+  d.onclick=e=>{const b=e.target.closest('[data-n]');if(!b&&e.target!==d)return;const n=b?b.dataset.n:'no';d.remove();if(n==='keep'){put(makeIdea());blankReset();toast('✓ Gardée dans le Carnet · fiche vierge')}else if(n==='go')blankReset()};
+  document.body.appendChild(d);d.querySelector('[data-n="keep"]').focus()};
 $('nT').onclick=()=>tab('t');$('nC').onclick=()=>tab('c');
 
 if(resumed)$('sub').textContent='↺ Reprise de ta dernière session.';
