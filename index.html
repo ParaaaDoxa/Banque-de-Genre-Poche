@@ -322,6 +322,7 @@ body{padding-bottom:calc(82px + env(safe-area-inset-bottom))}
 #live{grid-template-rows:auto auto;align-content:start}
 #live .lvbot{grid-column:1/-1;min-width:0}
 #live .lvsecs{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}#live .lvsecs:empty{display:none}
+#live .lvmu{display:flex;gap:6px;align-items:center;flex-wrap:wrap}#live .lvmu:empty{display:none}#live .lvmu .tg{min-height:44px;flex:1 1 0;font:700 15px var(--mono)}#live .lvmu{margin-top:6px}#live .lvmul{font:700 15px var(--mono);color:#f0f0f0;flex:0 0 auto}
 #live .lvsecs .tg{flex:0 0 auto;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px 12px;font:700 16px var(--mono)}#live .lvsecs small{font:400 11px var(--mono);color:var(--dim)}#live .lvsecs .tg[aria-pressed="true"] small{color:inherit}
 #live .lvr{gap:6px}#live .lvr .primary{min-height:56px}#live .lvr .rec{min-height:52px}#live .lvaf{min-height:44px;width:100%;text-align:left}
 @media (orientation:landscape){#live .lvch{font-size:clamp(48px,15vh,110px)}#live .lvpos svg{max-height:38vh}#live .lvtop{padding-left:96px}}
@@ -903,12 +904,12 @@ function sched(t){
   const od=ord();
   if(left<=0){ci%=od.length;if(ci===0)tours++;const ri=od[ci],c=sq[ri],steps=Math.max(1,Math.round(c.len*16));curCh=chord(S.key,S.mode,c);
     curHit=HITS.includes(c.hits)?c.hits:1;curTot=steps;const hs=16/curHit;
-    playChord(curCh,t,(curHit>1?Math.min(hs,steps):steps)*sd()*(curHit>1?.9:.97),S.timbre);left=steps;const i=ri,nm=curCh.name,fn=lvFn(c,curCh);at(()=>{mark(i);lvTourne(fn);status('▶ Accord '+(i+1)+'/'+sq.length+(od.length<sq.length?' · 🔁 partie':'')+' · '+nm+(S.half?' · ½ tempo':''))});ci++}
-  else if(curHit>1){const hs=16/curHit;if((curTot-left)%hs===0)playChord(curCh,t,Math.min(hs,left)*sd()*.9,S.timbre)}
-  else if(S.timbre==='pluck'&&step%4===0)playChord(curCh,t,sd()*3,'pluck');
+    secMu().a||playChord(curCh,t,(curHit>1?Math.min(hs,steps):steps)*sd()*(curHit>1?.9:.97),S.timbre);left=steps;const i=ri,nm=curCh.name,fn=lvFn(c,curCh);at(()=>{mark(i);lvTourne(fn);status('▶ Accord '+(i+1)+'/'+sq.length+(od.length<sq.length?' · 🔁 partie':'')+' · '+nm+(S.half?' · ½ tempo':''))});ci++}
+  else if(curHit>1){const hs=16/curHit;if((curTot-left)%hs===0)secMu().a||playChord(curCh,t,Math.min(hs,left)*sd()*.9,S.timbre)}
+  else if(S.timbre==='pluck'&&step%4===0)secMu().a||playChord(curCh,t,sd()*3,'pluck');
   const b=step%16;
   if(S.metro&&b%4===0)hit(t,b===0?'C':'c');
-  if(S.drums){const p=PAT[G().p];if(p.k[b]==='x')hit(t,'k');if(p.s[b]==='x')hit(t,'s');if(p.h[b]==='x')hit(t,'h')}
+  if(S.drums&&!secMu().r){const p=PAT[G().p];if(p.k[b]==='x')hit(t,'k');if(p.s[b]==='x')hit(t,'s');if(p.h[b]==='x')hit(t,'h')}
   if(liveOn){const ix=od[(ci-1+od.length)%od.length],tot=Math.max(1,Math.round(sq[ix].len*16)),pos=tot-left;at(()=>liveTick(ix,pos,tot))}
   left--;step++;secSteps++;
 }
@@ -1556,7 +1557,7 @@ function liveRender(){const e=$('live');if(!e||!liveOn)return;
     <div class="lab" style="padding:0">Frappes par mesure</div>
     <div class="lvrow"><button data-l="hits" data-v="-1" ${(c.hits||1)<=1?'disabled':''} aria-label="Moins de frappes">−</button><div class="val">${(c.hits||1)===1?'1 · tenu':c.hits+'×'}</div><button data-l="hits" data-v="1" ${(c.hits||1)>=8?'disabled':''} aria-label="Plus de frappes">＋</button></div>
     <button class="tg" data-l="ori" aria-pressed="${!S.lvFree}">${S.lvFree?'☐':'☑'} Paysage forcé</button>`:''}
-    </div><div class="lvbot"><div id="lvSt">${lvStruct()}</div><div id="lvSr">${lvRoles()}</div></div><button class="lvx" data-l="out" aria-label="Sortir du Jam">✕ Sortir</button>${lvPanel&&lvTakes.length?lvTakesHtml():''}`;
+    </div><div class="lvbot"><div id="lvSt">${lvStruct()}</div><div class="lvmu" id="lvMu">${lvMuHtml()}</div><div id="lvSr">${lvRoles()}</div></div><button class="lvx" data-l="out" aria-label="Sortir du Jam">✕ Sortir</button>${lvPanel&&lvTakes.length?lvTakesHtml():''}`;
   const sl=$('lvMasc'),dk=lvDock();if(sl&&dk){if(dk.parentElement!==sl)sl.appendChild(dk);if(!lvRaf)lvRaf=requestAnimationFrame(lvWalk)}}
 let lvTakes=[],lvPanel=false,lvLoop=false,lvDk=null,lvAf=false;
 /* V3.38.0 · Jam : le fennec marche plus vite, fait demi-tour aux bords, et parfois (au hasard) quand l'accord change */
@@ -1575,6 +1576,10 @@ const lvDock=()=>lvDk||(lvDk=document.querySelector('.masc-dock'));
 function lvRecHtml(){const k=RINST[lvInst]?lvInst:'vln';
   return rec&&rec.live?`<button class="primary rec on" data-l="rstop">■ Stop prise · <span id="recT">${fmt((performance.now()-rec.t0)/1000)}</span></button>`
    :`<button class="primary rec" data-l="rgo" ${rec?'disabled':''}>● Rec ${IEMO[k]}</button>${lvTakes.length?`<button data-l="panel">🎙 ${lvTakes.length} prise${lvTakes.length>1?'s':''} à garder${lvSecN()?' · '+lvTakes.filter(p=>p.sec===lvSecN()).length+' en '+esc(lvSecN()):''}</button>`:''}`}
+/* V3.42.0 · par section : accords et rythme à couper ou remettre (mémorisé par nom de section) */
+const secMu=()=>{const n=lvSecN();return n&&S.mute&&S.mute[n]||{}};
+function lvMuHtml(){const n=lvSecN();if(!n)return '';const m=secMu();
+  return `<span class="lvmul">🧩 ${esc(n)} :</span><button class="tg" data-l="mu" data-k="a" aria-pressed="${!m.a}">${m.a?'☐':'☑'} 🎹 Accords</button>${S.drums?`<button class="tg" data-l="mu" data-k="r" aria-pressed="${!m.r}">${m.r?'☐':'☑'} 🥁 Rythme</button>`:''}`}
 /* V3.40.0 · chaque prise garde la section où elle a démarré */
 const lvSecN=()=>{if(Array.isArray(S.secs)&&S.secs[S.sec])return String(S.secs[S.sec].n);
   const st=OPSTR[G().p];if(!st)return null;const bars=Math.floor(step/16);let acc=0;for(const [n,b] of st.s){if(bars<acc+b)return String(n);acc+=b}return null};
@@ -1599,7 +1604,7 @@ function liveTick(ix,pos,tot){if(!liveOn)return;if(ix!==lvIx){liveRender()}
   const b=$('lvBar');if(b)b.textContent='mes. '+bar+'/'+nb;
   const t=$('lvTour');if(t){const s=Math.max(0,Math.round(step*sd()));t.textContent='Tour '+tours+' · '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
   const nx=$('lvNext');if(nx){nx.classList.toggle('warn',last);nx.textContent=(last?'↻ ':'→ ')+chord(S.key,S.mode,S.seq[(()=>{const od=ord();return od[(od.indexOf(ix)+1)%od.length]??(ix+1)%S.seq.length})()]).name}
-  if(pos%16===0){const st=$('lvSt');if(st)st.innerHTML=lvStruct();const ss=$('lvSecs');if(ss)ss.innerHTML=lvSecsHtml()}}
+  if(pos%16===0){const st=$('lvSt');if(st)st.innerHTML=lvStruct();const ss=$('lvSecs');if(ss)ss.innerHTML=lvSecsHtml();const mu=$('lvMu');if(mu)mu.innerHTML=lvMuHtml()}}
 async function liveOpen(){liveOn=true;lvSel=sel>=0?sel:0;let e=$('live');
   if(!e){e=document.createElement('div');e.id='live';e.setAttribute('role','dialog');e.setAttribute('aria-label','Jam en cours');document.body.appendChild(e);e.addEventListener('click',liveClick);e.addEventListener('change',lvChange)}
   e.classList.remove('hide');document.body.classList.add('lv');liveRender();wake(true);
@@ -1634,6 +1639,7 @@ function liveClick(ev){const b=ev.target.closest('button');if(!b)return;const a=
   else if(a==='lpmode')lvLoop=!lvLoop;
   else if(a==='sec'){const j=+b.dataset.i;if(dbl('l'+j))secLoop(j);else{secGo(j);secSteps=0;realign()}renderJam()}
   else if(a==='afold'){lvAf=!lvAf}
+  else if(a==='mu'){const n=lvSecN(),k=b.dataset.k;if(!n||!'ar'.includes(k))return;S.mute=S.mute&&typeof S.mute==='object'?S.mute:{};const m=Object.assign({},S.mute[n]);m[k]=!m[k];if(!m.a&&!m.r)delete S.mute[n];else S.mute[n]=m}
   else if(a==='ori'){S.lvFree=!S.lvFree;try{if(S.lvFree)screen.orientation.unlock();else screen.orientation.lock('landscape').catch(()=>{})}catch(x){}save()}
   else if(a==='lpall'){S.lp=[];lvLoop=false}
   else if(a==='secon'){secOn();S.lp=[];sel=-1;renderJam()}
