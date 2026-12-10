@@ -1710,25 +1710,27 @@ function liveTick(ix,pos,tot){if(!liveOn)return;if(ix!==lvIx){liveRender()}
   const nt=document.querySelector('#live .lvtiles .tg.nx');if(nt)nt.classList.toggle('warn',last);
   const nx=$('lvNext');if(nx){nx.classList.toggle('warn',last);nx.textContent=(last?'↻ ':'→ ')+chord(S.key,S.mode,S.seq[(()=>{const od=ord();return od[(od.indexOf(ix)+1)%od.length]??(ix+1)%S.seq.length})()]).name}
   if(pos%16===0){const st=$('lvSt');if(st)st.innerHTML=lvStruct();const ss=$('lvSecs');if(ss)ss.innerHTML=lvSecsHtml();const mu=$('lvMu');if(mu)mu.innerHTML=lvMuHtml()}}
-async function liveOpen(){liveOn=true;lvSel=sel>=0?sel:0;let e=$('live');
+async function liveOpen(byRot){liveOn=true;lvLock=false;lvByRot=byRot===true;lvSel=sel>=0?sel:0;let e=$('live');
   if(!e){e=document.createElement('div');e.id='live';e.setAttribute('role','dialog');e.setAttribute('aria-label','Jam en cours');document.body.appendChild(e);e.addEventListener('click',liveClick);e.addEventListener('change',lvChange)}
   e.classList.remove('hide');document.body.classList.add('lv');liveRender();wake(true);
   if(!(history.state&&history.state.live))try{history.pushState({live:1},'')}catch(x){}
-  lvFull()}
+  lvFull(byRot===true?false:undefined)}
 /* V3.35.0 · retour dans l'appli pendant le Jam : Android a quitté le plein écran et le paysage ; on propose d'y revenir (il faut un toucher) */
-async function lvFull(){lvFsBtn(false);try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen({navigationUI:'hide'})}catch(x){if(liveOn)lvFsBtn(true)}const e=$('live');if(e)e.scrollTop=0}
+/* V3.50.3 · bouton Jam ou « Plein écran » (un toucher) : plein écran + paysage verrouillé, même si la rotation auto d'Android est coupée. Entrée par rotation : pas de verrou, le portrait referme la Jam */
+let lvLock=false,lvByRot=false;
+async function lvFull(lock){lvFsBtn(false);try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen({navigationUI:'hide'});if(lock!==false){await screen.orientation.lock('landscape');lvLock=true}}catch(x){if(liveOn&&!document.fullscreenElement)lvFsBtn(true)}const e=$('live');if(e)e.scrollTop=0}
 /* V3.50.0 · tourner le téléphone : paysage = la Jam s'ouvre, portrait = retour aux Réglages (plus de verrouillage en paysage) */
 try{screen.orientation.unlock()}catch(x){}
 {const mq=matchMedia('(orientation:landscape)'),touch=matchMedia('(pointer:coarse)').matches;let tm=0;
- const onRot=()=>{clearTimeout(tm);tm=setTimeout(()=>{if(!touch)return;if(mq.matches&&!liveOn)liveOpen();else if(!mq.matches&&liveOn)liveClose()},250)};
+ const onRot=()=>{clearTimeout(tm);tm=setTimeout(()=>{if(!touch)return;if(mq.matches&&!liveOn)liveOpen(true);else if(!mq.matches&&liveOn&&!lvLock)liveClose()},250)};
  if(mq.addEventListener)mq.addEventListener('change',onRot);else mq.addListener(onRot)}
 function lvFsBtn(on){let b=$('lvFs');if(!on){document.body.classList.remove('lvlost');if(b)b.remove();return}if(b||!liveOn)return;
-  document.body.classList.add('lvlost');b=document.createElement('button');b.id='lvFs';b.innerHTML='⤢ <span class="lfl">Revenir en plein écran</span><span class="lfs">Plein écran</span>';b.setAttribute('aria-label','Revenir en plein écran');b.onclick=lvFull;document.body.appendChild(b)}
+  document.body.classList.add('lvlost');b=document.createElement('button');b.id='lvFs';b.innerHTML='⤢ <span class="lfl">Revenir en plein écran</span><span class="lfs">Plein écran</span>';b.setAttribute('aria-label','Revenir en plein écran');b.onclick=()=>lvFull(lvByRot?false:undefined);document.body.appendChild(b)}
 function lvLost(){if(liveOn&&!document.fullscreenElement){const e=$('live');if(e)e.scrollTop=0;window.scrollTo(0,0);lvFsBtn(true)}}
 document.addEventListener('fullscreenchange',()=>setTimeout(lvLost,300));
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(lvLost,300)});
 function liveClose(fromBack){if(!fromBack&&history.state&&history.state.live)try{history.back()}catch(x){}liveOn=false;lvFsBtn(false);const e=$('live');if(e)e.classList.add('hide');{const dk=lvDock();const hm=$('hMasc');if(dk){dk.style.left='';dk.style.translate='';dk.classList.remove('gauche','marche','vole')}if(dk&&hm&&dk.parentElement!==hm)hm.appendChild(dk)}document.body.classList.remove('lv');if(!play)wake(false);
-  try{screen.orientation.unlock()}catch(x){}if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});renderJam()}
+  lvLock=false;try{screen.orientation.unlock()}catch(x){}if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});renderJam()}
 /* geste retour Android : ferme l'écran Live au lieu de quitter l'appli */
 window.addEventListener('popstate',()=>{if(liveOn)liveClose(true)});
 function liveClick(ev){const b=ev.target.closest('button');if(!b)return;const a=b.dataset.l,sq=S.seq,i=play&&playIdx>=0?playIdx:Math.min(lvSel,sq.length-1);
