@@ -311,8 +311,9 @@ body{padding-bottom:calc(82px + env(safe-area-inset-bottom))}
 #live .lvsecs{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}#live .lvsecs:empty{display:none}
 #live .lvsecs .tg{flex:0 0 auto;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px 12px;font:700 16px var(--mono)}#live .lvsecs small{font:400 11px var(--mono);color:var(--dim)}#live .lvsecs .tg[aria-pressed="true"] small{color:inherit}
 #live .lvr{gap:6px}#live .lvr .primary{min-height:56px}#live .lvr .rec{min-height:52px}#live .lvaf{min-height:44px;width:100%;text-align:left}
-@media (orientation:landscape){#live .lvl,#live .lvr{max-height:calc(100vh - 20px)}#live .lvch{font-size:clamp(48px,15vh,110px)}#live .lvpos svg{max-height:38vh}#live .lvtop{padding-left:96px}}
+@media (orientation:landscape){#live .lvch{font-size:clamp(48px,15vh,110px)}#live .lvpos svg{max-height:38vh}#live .lvtop{padding-left:96px}}
 @media (orientation:portrait){#live .lvtop{padding-left:96px;min-height:56px}#live .lvch{font-size:clamp(48px,9vh,96px)}#live .lvnext{font-size:clamp(22px,4vh,36px)}#live .lvpos svg{max-height:26vh}#live .lvr{display:grid;grid-template-columns:1fr 1fr}#live .lvr>*{grid-column:1/-1}}
+@media (orientation:portrait){#live .lvtop{flex-wrap:nowrap;gap:10px;align-items:center}#live .lvch{flex:0 0 auto}#live .lvnext{flex:0 1 auto;min-width:0;white-space:nowrap;font-size:clamp(18px,3.4vh,30px)}}
 </style>
 <div class="masc-dock"><p id="mascbulle" class="masc-bulle" aria-live="polite"></p><div id="masc" class="masc" role="img" tabindex="0"></div></div>
 <nav>
@@ -1542,7 +1543,8 @@ function liveRender(){const e=$('live');if(!e||!liveOn)return;
     ${lvAf?`<div class="lab" style="padding:0">Mesures de ${esc(ch.name)}</div>
     <div class="lvrow"><button data-l="len" data-v="-1" ${c.len<=.5?'disabled':''} aria-label="Retirer une mesure">−</button><div class="val">${c.len===.5?'½':c.len}</div><button data-l="len" data-v="1" ${c.len>=4?'disabled':''} aria-label="Ajouter une mesure">＋</button></div>
     <div class="lab" style="padding:0">Frappes par mesure</div>
-    <div class="lvrow"><button data-l="hits" data-v="-1" ${(c.hits||1)<=1?'disabled':''} aria-label="Moins de frappes">−</button><div class="val">${(c.hits||1)===1?'1 · tenu':c.hits+'×'}</div><button data-l="hits" data-v="1" ${(c.hits||1)>=8?'disabled':''} aria-label="Plus de frappes">＋</button></div>`:''}
+    <div class="lvrow"><button data-l="hits" data-v="-1" ${(c.hits||1)<=1?'disabled':''} aria-label="Moins de frappes">−</button><div class="val">${(c.hits||1)===1?'1 · tenu':c.hits+'×'}</div><button data-l="hits" data-v="1" ${(c.hits||1)>=8?'disabled':''} aria-label="Plus de frappes">＋</button></div>
+    <button class="tg" data-l="ori" aria-pressed="${!S.lvFree}">${S.lvFree?'☐':'☑'} Paysage forcé</button>`:''}
     </div><div class="lvbot"><div id="lvSt">${lvStruct()}</div><div id="lvSr">${lvRoles()}</div></div><button class="lvx" data-l="out" aria-label="Sortir du Jam">✕ Sortir</button>${lvPanel&&lvTakes.length?lvTakesHtml():''}`;
   const sl=$('lvMasc'),dk=lvDock();if(sl&&dk){dk.style.animationDelay='-'+((performance.now()/1000)%32).toFixed(2)+'s';sl.appendChild(dk)}}
 let lvTakes=[],lvPanel=false,lvLoop=false,lvDk=null,lvAf=false;
@@ -1581,7 +1583,7 @@ async function liveOpen(){liveOn=true;lvSel=sel>=0?sel:0;let e=$('live');
   if(!(history.state&&history.state.live))try{history.pushState({live:1},'')}catch(x){}
   lvFull()}
 /* V3.35.0 · retour dans l'appli pendant le Jam : Android a quitté le plein écran et le paysage ; on propose d'y revenir (il faut un toucher) */
-async function lvFull(){lvFsBtn(false);try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen({navigationUI:'hide'});await screen.orientation.lock('landscape')}catch(x){}const e=$('live');if(e)e.scrollTop=0}
+async function lvFull(){lvFsBtn(false);try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen({navigationUI:'hide'});if(!S.lvFree)await screen.orientation.lock('landscape')}catch(x){}const e=$('live');if(e)e.scrollTop=0}
 function lvFsBtn(on){let b=$('lvFs');if(!on){if(b)b.remove();return}if(b||!liveOn)return;
   b=document.createElement('button');b.id='lvFs';b.className='primary';b.textContent='⤢ Revenir au Jam plein écran';b.onclick=lvFull;document.body.appendChild(b)}
 function lvLost(){if(liveOn&&!document.fullscreenElement){const e=$('live');if(e)e.scrollTop=0;window.scrollTo(0,0);lvFsBtn(true)}}
@@ -1609,6 +1611,7 @@ function liveClick(ev){const b=ev.target.closest('button');if(!b)return;const a=
   else if(a==='lpmode')lvLoop=!lvLoop;
   else if(a==='sec'){const j=+b.dataset.i;if(dbl('l'+j))secLoop(j);else{secGo(j);secSteps=0;realign()}renderJam()}
   else if(a==='afold'){lvAf=!lvAf}
+  else if(a==='ori'){S.lvFree=!S.lvFree;try{if(S.lvFree)screen.orientation.unlock();else screen.orientation.lock('landscape').catch(()=>{})}catch(x){}save()}
   else if(a==='lpall'){S.lp=[];lvLoop=false}
   else if(a==='secon'){secOn();S.lp=[];sel=-1;renderJam()}
   else if(a==='frs'){const j=+b.dataset.i;if(dbl('f'+j)){secLoop(j);lvFr=lvFr0}else{lvFr0=lvFr;if(j===S.sec)lvFr=!lvFr;else{secGo(j);secSteps=0;realign();lvFr=true}}renderJam()}
