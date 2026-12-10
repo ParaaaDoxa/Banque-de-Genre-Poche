@@ -359,8 +359,8 @@ header.appbar .htit{flex:none;position:relative;line-height:1;padding-bottom:13p
 #live .lvtop>.lvviz{flex:1 1 auto;min-width:0;display:flex;align-items:center}#live .lvtop>.lvviz>.legend{margin:0}
 #live .lvl>.lvtop>.lvmasc{flex:none;width:96px;min-width:0}
 #live .lvviz .lvpos{width:100%;height:100%;display:flex;align-items:center;justify-content:center;gap:12px;margin:0;padding:6px;box-sizing:border-box;min-width:0}
-#live .lvviz .lvpos.uku .lvd{height:100%;min-width:0;flex:1 1 0;display:flex;align-items:center;justify-content:center}#live .lvviz .lvpos.uku svg{height:100%;width:auto;max-width:100%;max-height:none}
-#live .lvviz .lvpos.uku .lvd.nx{height:76%;flex:.8 1 0}
+#live .lvviz .lvpos.uku .lvd{height:100%;min-width:0;flex:0 1 auto;display:flex;align-items:center;justify-content:center}#live .lvviz .lvpos.uku svg{height:100%;width:auto;max-width:100%;max-height:none}
+#live .lvviz .lvpos.uku .lvd.nx{height:76%;flex:0 1 auto}#live .lvviz .lvpos.uku{justify-content:center;gap:clamp(12px,4vw,40px)}
 #live .lvar{font:700 clamp(22px,6vh,40px)/1 var(--mono);color:var(--dim);flex:none}
 #live .lvviz .lvpos.op{background:none;padding:0;flex-direction:column;gap:2px}#live .lvviz .lvpos.op .op1{width:100%;min-height:0;display:flex;justify-content:center}#live .lvviz .lvpos.op .opk{margin:0;max-height:100%;width:100%}
 #live .lvkl{margin:0;font:600 12px var(--mono);color:var(--dim);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
@@ -380,6 +380,15 @@ header.appbar .htit{flex:none;position:relative;line-height:1;padding-bottom:13p
  #live .lvl>.lvtop{height:clamp(110px,22vh,220px);flex-wrap:nowrap}
  #live .lvl>.lvmid{display:flex;flex-direction:column;gap:8px}
  #live .lvbig .lvch{font-size:clamp(40px,8vh,90px)}#live .lvbig .lvnext{font-size:clamp(20px,3.6vh,32px)}}
+/* V3.49.1 · fennec : il tourne autour de l'instrument, dans une marge vide réservée tout autour */
+#live .lvl>.lvtop{position:relative;--fp:52px}
+#live .lvl>.lvtop>.lvmasc{position:absolute;top:0;bottom:0;left:96px;right:0;width:auto;min-width:0;min-height:0;pointer-events:none;z-index:3}
+#live .lvl>.lvtop>.lvviz{padding:var(--fp);box-sizing:border-box;align-self:stretch}
+#live .lvl>.lvtop>.lvmasc .masc-dock .masc{width:50px!important;height:48px!important}
+#live .lvviz .lvpos.uku,#live .lvviz .lvpos.vln{background:none}
+#live .lvviz .lvpos.uku{flex-wrap:nowrap}
+@media (orientation:portrait){#live .lvviz .lvpos.uku .lvd{flex:1 1 0}#live .lvviz .lvpos.uku .lvd.nx{flex:.8 1 0}#live .lvviz .lvpos.uku svg{width:100%;height:auto;max-height:100%}}
+@media (orientation:portrait){#live .lvl>.lvtop{--fp:46px;height:clamp(170px,30vh,300px)}#live .lvl>.lvtop>.lvmasc .masc-dock .masc{width:44px!important;height:42px!important}}
 </style>
 <nav>
   <button id="nT" class="sel">🎛 Réglages</button>
@@ -1641,8 +1650,11 @@ let lvX=0,lvDir=1,lvRaf=0,lvT=0,lvF='';
 /* V3.41.0 · rôle de l'accord dans la tonalité : repos (I, vi, iii) = il s'assoit · départ (IV, ii) = il repart plus vite · tension (V, vii, accord de 7e de dominante) = il sautille sur place */
 const lvFn=(c,ch)=>{if(c.s7&&ch.q==='M'&&(c.d===4||c.d===0))return 'tension';const d=c.d|0;return [0,2,5].includes(d)?'repos':[1,3].includes(d)?'depart':'tension'};
 function lvWalk(ts){if(!liveOn){lvRaf=0;lvT=0;return}const dk=lvDock(),sl=dk&&dk.parentElement;
- if(sl&&sl.id==='lvMasc'){const max=Math.max(0,sl.clientWidth-(dk.offsetWidth||92)),dt=lvT?Math.min(.1,(ts-lvT)/1000):0;lvX+=lvDir*(!play?15:lvF==='repos'?0:lvF==='tension'?0:lvF==='depart'?25:15)*dt;
-  if(lvX<=0){lvX=0;lvDir=1}else if(lvX>=max){lvX=max;lvDir=-1}dk.style.left=lvX.toFixed(1)+'px';dk.classList.toggle('gauche',lvDir<0);['repos','depart','tension'].forEach(k=>dk.classList.toggle('f-'+k,!!play&&lvF===k))}
+ /* V3.49.1 · le fennec fait le tour de la zone de l'instrument (ukulélé ou clavier), dans la marge laissée vide autour */
+ if(sl&&sl.id==='lvMasc'){const W=Math.max(1,sl.clientWidth-(dk.offsetWidth||56)),H=Math.max(0,sl.clientHeight-(dk.offsetHeight||54)),P=2*(W+H),dt=lvT?Math.min(.1,(ts-lvT)/1000):0;
+  lvX=((lvX+lvDir*(!play?15:lvF==='repos'?0:lvF==='tension'?0:lvF==='depart'?25:15)*dt)%P+P)%P;const d=lvX;let x,y,fx=lvDir;
+  if(d<W){x=d;y=0}else if(d<W+H){x=W;y=d-W}else if(d<2*W+H){x=W-(d-W-H);y=H;fx=-lvDir}else{x=0;y=H-(d-2*W-H)}
+  dk.style.left=x.toFixed(1)+'px';dk.style.translate='0 '+y.toFixed(1)+'px';if(y<=0||y>=H)dk.classList.toggle('gauche',fx<0);['repos','depart','tension'].forEach(k=>dk.classList.toggle('f-'+k,!!play&&lvF===k))}
  lvT=ts;lvRaf=requestAnimationFrame(lvWalk)}
 const lvTourne=f=>{if(f)lvF=f;if(liveOn&&Math.random()<.3)lvDir=-lvDir};
 /* V3.36.0 · sections au 1er écran du Jam : touche = y aller, 2 fois = la boucler ⟲ */
@@ -1698,7 +1710,7 @@ function lvFsBtn(on){let b=$('lvFs');if(!on){document.body.classList.remove('lvl
 function lvLost(){if(liveOn&&!document.fullscreenElement){const e=$('live');if(e)e.scrollTop=0;window.scrollTo(0,0);lvFsBtn(true)}}
 document.addEventListener('fullscreenchange',()=>setTimeout(lvLost,300));
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(lvLost,300)});
-function liveClose(fromBack){if(!fromBack&&history.state&&history.state.live)try{history.back()}catch(x){}liveOn=false;lvFsBtn(false);const e=$('live');if(e)e.classList.add('hide');{const dk=lvDock();const hm=$('hMasc');if(dk){dk.style.left='';dk.classList.remove('gauche')}if(dk&&hm&&dk.parentElement!==hm)hm.appendChild(dk)}document.body.classList.remove('lv');if(!play)wake(false);
+function liveClose(fromBack){if(!fromBack&&history.state&&history.state.live)try{history.back()}catch(x){}liveOn=false;lvFsBtn(false);const e=$('live');if(e)e.classList.add('hide');{const dk=lvDock();const hm=$('hMasc');if(dk){dk.style.left='';dk.style.translate='';dk.classList.remove('gauche')}if(dk&&hm&&dk.parentElement!==hm)hm.appendChild(dk)}document.body.classList.remove('lv');if(!play)wake(false);
   try{screen.orientation.unlock()}catch(x){}if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});renderJam()}
 /* geste retour Android : ferme l'écran Live au lieu de quitter l'appli */
 window.addEventListener('popstate',()=>{if(liveOn)liveClose(true)});
