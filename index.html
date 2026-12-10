@@ -306,6 +306,7 @@ body{padding-bottom:calc(82px + env(safe-area-inset-bottom))}
 #gen .cell{padding-top:6px;padding-bottom:6px;margin-bottom:6px}#gen .cell .hd{min-height:40px}
 #v-jam .drf{margin-top:6px;min-height:44px;padding-top:0;padding-bottom:0}
 /* V3.38.0 · fennec rangé dans la barre du haut : plus rien par-dessus les boutons */
+header .ver{white-space:nowrap}
 .appbar{position:relative;margin-top:6px!important;padding-top:4px;padding-bottom:4px}.hmasc{display:flex;align-items:center;margin-left:auto}.hmasc+.hinst{margin-left:8px}
 .appbar .masc-dock{position:static!important;pointer-events:auto}.appbar .masc-dock .masc{width:44px!important;height:42px!important;filter:none}
 .appbar .masc-bulle{position:absolute;top:calc(100% + 4px);right:12px;z-index:40}
@@ -521,7 +522,7 @@ if(S.gv!==2){const i=GENRES.findIndex(x=>x.n===GOLD[S.g]);S.g=i>=0?i:1;S.gv=2}
 function secSync(){if(Array.isArray(S.secs)&&S.secs[S.sec]){const c=S.secs[S.sec];c.seq=S.seq.map(cl);c.k=S.key;c.m=S.mode}}
 function save(){secSync();try{localStorage.setItem(SK,JSON.stringify(S))}catch(e){}}
 /* sections : la suite affichée (S.seq) est toujours celle de la section choisie */
-const ZERO=()=>[{d:0,s7:false,len:1,inv:0,hits:1},{d:0,s7:false,len:1,inv:0,hits:1}];
+const ZERO=()=>[{d:0,s7:g7(),len:1,inv:0,hits:1},{d:0,s7:g7(),len:1,inv:0,hits:1}];
 function secGo(j){if(!Array.isArray(S.secs)||!S.secs[j])return;secSync();S.sec=j;const c=S.secs[j];if(Number.isInteger(c.k)&&MODES[c.m]){S.key=clamp(c.k,0,11);S.mode=c.m}S.seq=c.seq.map(cl);if(S.seq.length<1)S.seq=ZERO();S.lp=[];sel=-1}
 function secOn(){const st=OPSTR[G().p]||{s:[['A',8],['B',8]]};S.secs=st.s.map(([n,b])=>({n,bars:b,seq:S.seq.map(cl),k:S.key,m:S.mode}));S.sec=0;S.secMode=S.secMode||'chain'}
 function secHtml(){
@@ -572,7 +573,7 @@ function renderJam(){
    <div class="lab">Mode · couleur</div>
    <div class="modes">${Object.keys(MODES).map(m=>`<button class="tg" data-a="mode" data-v="${m}" aria-pressed="${m===S.mode}"><b>${MODES[m].n}</b>${MODES[m].c}</button>`).join('')}</div>${lockBtn('key')}</section>
   <section data-t="${JT.prog}" class="cell qrow${S.lock.prog?' on':''}">${hd('prog','Accords · '+S.seq.length+'/8',esc(chs.map(x=>x.name).join(' – ')))}<div class="qk"><div class="qch">${chs.map((x,i)=>`<button data-a="qch" data-i="${i}" aria-label="Écouter ${esc(x.name)}">${esc(x.name)}</button>`).join('')}</div></div><div class="lab">Touche une tuile = écouter et modifier</div>
-   <div class="chords">${chs.map((x,i)=>`<button class="ch${i===sel?' sel':''}" data-a="ch" data-i="${i}"><b>${esc(x.name)}</b><small>${esc(x.rn)}</small><small>${x.pcs.map(p=>NOTES[p]).join(' ')}</small><small>${lenTxt(S.seq[i].len)}</small></button>`).join('')}</div><div class="row"><button data-a="rprog" style="flex:1">🎲 Nouvelle suite · ${S.seq.length} accords</button></div>`;
+   <div class="chords">${chs.map((x,i)=>`<button class="ch${i===sel?' sel':''}" data-a="ch" data-i="${i}"><b>${esc(x.name)}</b><small>${esc(x.rn)}</small><small>${x.pcs.map(p=>NOTES[p]).join(' ')}</small><small>${lenTxt(S.seq[i].len)}</small></button>`).join('')}</div><div class="row"><button data-a="rprog" style="flex:1">🎲 Nouvelle suite · ${S.seq.length} accords</button><button class="tg" data-a="s7p" aria-pressed="${g7()}" title="${S.s7p==null?'Choix du genre':'Ton choix'}">${g7()?'☑':'☐'} 7e${S.s7p==null?' · auto':''}</button></div>`;
   if(sel>=0&&S.seq[sel]){
     const c=S.seq[sel],cc=chord(S.key,S.mode,c),K=cc.key,M=cc.mode;
     const lk=sel===0?linkBest(K,M,c.s7):null;
@@ -810,7 +811,9 @@ function renderInst(){
 }
 
 /* V3.45.0 · lo-fi et jazz rap : accords de 7e par défaut (m7, maj7), d'après les guides de production */
-const g7=()=>{const g=G();return g.gk==='lofi'||(g.gk==='rap'&&/jazz/i.test(g.sn))};
+const g7d=()=>{const g=G();return g.gk==='lofi'||(g.gk==='rap'&&/jazz/i.test(g.sn))||(g.gk==='jungle'&&/atmospheric/i.test(g.sn))};
+/* V3.46.0 · ☑ 7e : auto (genre) tant que tu n'as pas choisi ; ton choix vaut pour les nouvelles suites et passe toute la suite en 7e ou en accords simples */
+const g7=()=>S.s7p==null?g7d():!!S.s7p;
 function genProg(){
   const L=S.surp??1,n=S.seq.length,rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));let q;
   for(let k=0;k<6;k++){
@@ -943,6 +946,7 @@ const jamClick=e=>{
   else if(a==='mv'){const j=sel+ +b.dataset.v;[sq[sel],sq[j]]=[sq[j],sq[sel]];sel=j}
   else if(a==='rm'){if(sq.length>2){sq.splice(sel,1);sel=Math.min(sel,sq.length-1)}}
   else if(a==='close')sel=-1;
+  else if(a==='s7p'){const v=!g7();S.s7p=v;S.seq.forEach(c=>{c.s7=v});if(!play)listenAll()}
   else if(a==='rprog'){const old=JSON.parse(JSON.stringify(sq));genProg();if(!play)listenAll();toast('🎲 Nouvelle suite','↺ Annuler',()=>{S.seq=old;sel=-1;fsel=-1;save();renderJam()})}
   else if(a==='scale'){scale();return}
   else if(a==='sug'){const last=sq[sq.length-1],kk=Number.isInteger(last.k)?{k:last.k,m:last.m}:{};sug={t:'add',d:+b.dataset.d};
@@ -980,7 +984,7 @@ const jamClick=e=>{
   else if(a==='secdel'){if(S.secs.length<=1){S.secs=null}else{if(!b.dataset.c){b.dataset.c=1;b.textContent='Sûr ? Sa suite sera perdue';return}const j=S.sec;S.secs.splice(j,1);S.sec=Math.min(j,S.secs.length-1);S.seq=S.secs[S.sec].seq.map(cl);S.lp=[];sel=-1}}
   else if(a==='secoff'){if(!b.dataset.c){b.dataset.c=1;b.textContent='Sûr ? Seule « '+S.secs[S.sec].n+' » reste';return}S.secs=null}
   else if(a==='gview')S.gview=b.dataset.v;
-  else if(a==='sgen'){S.g=+b.dataset.v;S.gview='';const g=G();S.timbre=g.tb;if(!S.lock.bpm)S.bpm=clamp(S.bpm,g.b[0],g.b[1])}
+  else if(a==='sgen'){S.g=+b.dataset.v;S.s7p=null;S.gview='';const g=G();S.timbre=g.tb;if(!S.lock.bpm)S.bpm=clamp(S.bpm,g.b[0],g.b[1])}
   else if(a==='dr'){S.dr=S.dr||{};const k=b.dataset.k,v=b.dataset.v;if(k==='len')S.dr.len=+v;else if(k==='v')S.dr.v=v;else if(k==='sq')S.dr.sq=S.dr.sq===v?'':v}
   else if(a==='cfold'){S.shut=S.shut||{};S.shut[b.dataset.s]=!S.shut[b.dataset.s]}
   else if(a==='inst'){const k=b.dataset.k;S.inst[k]=!S.inst[k];if(S.cons&&!curCons())newCons()}
