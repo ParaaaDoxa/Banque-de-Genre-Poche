@@ -72,7 +72,7 @@ main{max-width:560px;margin:auto;padding:14px 18px}
 .ch b{font-family:"IBM Plex Sans",sans-serif;font-size:21px;line-height:1.1}
 .ch small{color:var(--dim);font-size:13px;line-height:1.2;text-align:center}
 .ch.sel{border:2px dashed var(--ink)}
-.ch.hl{border:3px solid var(--ink);box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
+.ch.hl,.qch button.hl{border:3px solid var(--ink);box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}.ch.hl b::before,.qch button.hl::before{content:"● "}.qch{padding:5px}
 .ch.play{border:2px solid var(--cy);box-shadow:0 0 14px color-mix(in srgb,var(--cy) 45%,transparent)}
 .ch.play b::before{content:"▶ ";font-size:14px;color:var(--cy)}
 .wheel{position:relative;width:min(310px,100%);aspect-ratio:1;margin:6px auto 4px;border-radius:50%;background:radial-gradient(circle,#333333 0 30%,transparent 31%),radial-gradient(circle,transparent 58%,var(--deep) 59% 71%,transparent 72%)}
@@ -587,7 +587,7 @@ function renderJam(){
    <div class="lab">Mode · couleur</div>
    <div class="modes">${Object.keys(MODES).map(m=>`<button class="tg" data-a="mode" data-v="${m}" aria-pressed="${m===S.mode}"><b>${MODES[m].n}</b>${MODES[m].c}</button>`).join('')}</div>${lockBtn('key')}</section>
   <section data-t="${JT.prog}" class="cell qrow${S.lock.prog?' on':''}">${hd('prog','Accords · '+S.seq.length+'/8',esc(chs.map(x=>x.name).join(' – ')))}<div class="qk"><div class="qch">${chs.map((x,i)=>`<button data-a="qch" data-i="${i}" aria-label="Écouter ${esc(x.name)}">${esc(x.name)}</button>`).join('')}</div></div><div class="lab">Touche une tuile = écouter et modifier</div>
-   <div class="chords">${chs.map((x,i)=>`<button class="ch${i===sel?' sel':''}${i===fsel?' hl':''}" data-a="ch" data-i="${i}"><b>${i===fsel?'● ':''}${esc(x.name)}</b><small>${esc(x.rn)}</small><small>${x.pcs.map(p=>NOTES[p]).join(' ')}</small><small>${lenTxt(S.seq[i].len)}</small></button>`).join('')}</div><div class="row"><button data-a="rprog" style="flex:1">🎲 Nouvelle suite · ${S.seq.length} accords</button><button class="tg" data-a="s7p" aria-pressed="${g7()}" title="${S.s7p==null?'Choix du genre':'Ton choix'}">${g7()?'☑':'☐'} 7e${S.s7p==null?' · auto':''}</button></div>`;
+   <div class="chords">${chs.map((x,i)=>`<button class="ch${i===sel?' sel':''}" data-a="ch" data-i="${i}"><b>${esc(x.name)}</b><small>${esc(x.rn)}</small><small>${x.pcs.map(p=>NOTES[p]).join(' ')}</small><small>${lenTxt(S.seq[i].len)}</small></button>`).join('')}</div><div class="row"><button data-a="rprog" style="flex:1">🎲 Nouvelle suite · ${S.seq.length} accords</button><button class="tg" data-a="s7p" aria-pressed="${g7()}" title="${S.s7p==null?'Choix du genre':'Ton choix'}">${g7()?'☑':'☐'} 7e${S.s7p==null?' · auto':''}</button></div>`;
   if(sel>=0&&S.seq[sel]){
     const c=S.seq[sel],cc=chord(S.key,S.mode,c),K=cc.key,M=cc.mode;
     const lk=sel===0?linkBest(K,M,c.s7):null;
@@ -801,7 +801,7 @@ function renderInst(){
   const e=$('instp');if(!e)return;
   if(fsel>=S.seq.length)fsel=-1;
   const i=playIdx>=0?playIdx:(fsel>=0?fsel:(sel>=0&&sel<S.seq.length?sel:0)),c=S.seq[i];if(!c){e.innerHTML='';return}
-  const ch=chord(S.key,S.mode,c),cp=ch.midi.map(m=>m%12);const q=$('instq');if(q){const n=S.seq.length;q.innerHTML=`<div class="qju"><button data-a="fsel" data-i="${(i-1+n)%n}" aria-label="Accord précédent">◀</button><div class="qjm">${S.inst.uku?ukuSvg(ukuShape(ch,c),true):''}<span><b>${esc(ch.name)}</b> <span class="qpos" aria-label="Accord ${i+1} sur ${n}">${i+1}/${n}</span><br><small>${ch.midi.map(m=>FR[m%12]).join(' · ')}</small></span></div><button data-a="fsel" data-i="${(i+1)%n}" aria-label="Accord suivant">▶</button></div>`}
+  document.querySelectorAll('.chords .ch,.qch button').forEach(b=>b.classList.toggle('hl',+b.dataset.i===i));const ch=chord(S.key,S.mode,c),cp=ch.midi.map(m=>m%12);const q=$('instq');if(q){const n=S.seq.length;q.innerHTML=`<div class="qju"><button data-a="fsel" data-i="${(i-1+n)%n}" aria-label="Accord précédent">◀</button><div class="qjm">${S.inst.uku?ukuSvg(ukuShape(ch,c),true):''}<span><b>${esc(ch.name)}</b> <span class="qpos" aria-label="Accord ${i+1} sur ${n}">${i+1}/${n}</span><br><small>${ch.midi.map(m=>FR[m%12]).join(' · ')}</small></span></div><button data-a="fsel" data-i="${(i+1)%n}" aria-label="Accord suivant">▶</button></div>`}
   let sp=MODES[S.mode].s.map(x=>(S.key+x)%12),g=G();
   sp=MODES[ch.mode].s.map(x=>(ch.key+x)%12);
   let h=`<div class="lab" style="padding-right:0;margin-top:6px">${playIdx>=0?'▶ Suit la boucle':'Choisis un accord de ta grille'}</div>
