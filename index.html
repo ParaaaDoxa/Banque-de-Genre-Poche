@@ -50,7 +50,7 @@ header p{margin:4px 0 0;color:var(--dim);font-size:14px}
 #note{margin:10px 18px 0;max-width:524px;padding:10px 14px;border-radius:12px;background:#3a2a17;color:#ffd6a8;font-size:14px}
 @media(min-width:560px){#note{margin-inline:auto}}
 </style>
-<header class="appbar"><h1>Poche</h1><span class="ver" id="ver">app</span><div id="hinst" class="hinst" role="group" aria-label="Instruments joués"></div><p id="sub" class="hide">Règle ta grille, lance la boucle, joue. Garde l'idée pour l'ordi.</p></header>
+<header class="appbar"><h1>Poche</h1><span class="ver" id="ver">app</span><span id="hMasc" class="hmasc"><div class="masc-dock"><p id="mascbulle" class="masc-bulle" aria-live="polite"></p><div id="masc" class="masc" role="img" tabindex="0"></div></div></span><div id="hinst" class="hinst" role="group" aria-label="Instruments joués"></div><p id="sub" class="hide">Règle ta grille, lance la boucle, joue. Garde l'idée pour l'ordi.</p></header>
 <div id="note" class="hide"></div>
 
 <style>
@@ -282,9 +282,9 @@ nav .np.stop{background:var(--bg);color:var(--ink)!important;border:2px solid va
 <link rel="stylesheet" href="css/theme-banque.css">
 <style>/* écran Jam : le fennec vit dans l'espace libre à droite du gros accord, défile avec l'écran et s'y promène */
 #live .lvmasc{flex:1;align-self:stretch;position:relative;min-width:104px;min-height:84px}
-#live .lvmasc .masc-dock{position:absolute!important;top:0!important;bottom:auto!important;right:auto!important;left:0;z-index:2;animation:balade 16s ease-in-out infinite alternate}
+#live .lvmasc .masc-dock{position:absolute!important;top:0!important;bottom:auto!important;right:auto!important;left:0;z-index:2}
+#live .lvmasc .masc-dock.gauche .masc{transform:scaleX(-1)}
 #live .lvmasc .masc-dock .masc{width:88px!important;height:84px!important}#live .lvmasc .masc-bulle{display:none}
-@keyframes balade{0%,8%{left:0}45%,55%{left:calc(100% - 92px)}92%,100%{left:calc(50% - 46px)}}
 /* V3.34.0 · compact téléphone : une page = un écran */
 header{padding-top:6px}
 body{padding-bottom:calc(82px + env(safe-area-inset-bottom))}
@@ -293,9 +293,18 @@ body{padding-bottom:calc(82px + env(safe-area-inset-bottom))}
 #v-jam .hd{flex-direction:row;align-items:center;gap:10px;min-height:44px;margin:-2px 0 0}
 #v-jam .hl{flex:0 0 auto}#v-jam .hs{flex:1;min-width:0;text-align:right}
 #jtabs{margin-bottom:6px;padding:4px 6px}#jtabs button{min-height:44px;flex-direction:row;justify-content:center;gap:4px;font-size:18px}#jtabs button i{width:auto;height:auto}
-#v-jam .wheel.mini{width:min(184px,100%);margin:0 auto}#v-jam .wheel.mini .k{width:38px;height:38px;margin:-19px 0 0 -19px;font-size:14px}
+#v-jam .wheel.mini{width:min(170px,100%);margin:0 auto}#v-jam .wheel.mini .k{width:32px;height:32px;margin:-16px 0 0 -16px;font-size:13px}#v-jam .wheel.mini .k.cur{transform:none}
 .qju>button{min-height:48px}.qju svg{height:80px;width:auto}
 #v-jam .wheel.mini .ctr b{font-size:20px}
+/* V3.38.0 · Boucle et Batterie condensées */
+#v-jam .lptop{grid-template-columns:1fr 1fr;margin-bottom:6px}#v-jam .lptop #st{grid-column:1/-1}
+#v-jam .drh{font-size:20px}#v-jam .drh .drs{font-weight:400}
+#gen .cell{padding-top:6px;padding-bottom:6px;margin-bottom:6px}#gen .cell .hd{min-height:40px}
+#v-jam .drf{margin-top:6px;min-height:44px;padding-top:0;padding-bottom:0}
+/* V3.38.0 · fennec rangé dans la barre du haut : plus rien par-dessus les boutons */
+.appbar{position:relative;margin-top:6px!important;padding-top:4px;padding-bottom:4px}.hmasc{display:flex;align-items:center;margin-left:auto}.hmasc+.hinst{margin-left:8px}
+.appbar .masc-dock{position:static!important;pointer-events:auto}.appbar .masc-dock .masc{width:44px!important;height:42px!important;filter:none}
+.appbar .masc-bulle{position:absolute;top:calc(100% + 4px);right:12px;z-index:40}
 
 #jam[data-t="grille"] .cell.qrow.shut{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;align-items:center}
 #v-jam .cell.qrow.shut>.qk{margin-top:0}
@@ -315,7 +324,6 @@ body{padding-bottom:calc(82px + env(safe-area-inset-bottom))}
 @media (orientation:portrait){#live .lvtop{padding-left:96px;min-height:56px}#live .lvch{font-size:clamp(48px,9vh,96px)}#live .lvnext{font-size:clamp(22px,4vh,36px)}#live .lvpos svg{max-height:26vh}#live .lvr{display:grid;grid-template-columns:1fr 1fr}#live .lvr>*{grid-column:1/-1}}
 @media (orientation:portrait){#live .lvtop{flex-wrap:nowrap;gap:10px;align-items:center}#live .lvch{flex:0 0 auto}#live .lvnext{flex:0 1 auto;min-width:0;white-space:nowrap;font-size:clamp(18px,3.4vh,30px)}}
 </style>
-<div class="masc-dock"><p id="mascbulle" class="masc-bulle" aria-live="polite"></p><div id="masc" class="masc" role="img" tabindex="0"></div></div>
 <nav>
   <button id="nT" class="sel">🎛 Réglages</button>
   <button id="nP" class="np" aria-label="Garder l'idée dans le Carnet">💾 Garder</button>
@@ -512,7 +520,7 @@ const ZERO=()=>[{d:0,s7:false,len:1,inv:0,hits:1},{d:0,s7:false,len:1,inv:0,hits
 function secGo(j){if(!Array.isArray(S.secs)||!S.secs[j])return;secSync();S.sec=j;const c=S.secs[j];if(Number.isInteger(c.k)&&MODES[c.m]){S.key=clamp(c.k,0,11);S.mode=c.m}S.seq=c.seq.map(cl);if(S.seq.length<1)S.seq=ZERO();S.lp=[];sel=-1}
 function secOn(){const st=OPSTR[G().p]||{s:[['A',8],['B',8]]};S.secs=st.s.map(([n,b])=>({n,bars:b,seq:S.seq.map(cl),k:S.key,m:S.mode}));S.sec=0;S.secMode=S.secMode||'chain'}
 function secHtml(){
-  if(!Array.isArray(S.secs)||!S.secs.length)return `<section data-t="grille" class="cell qrow">${hd('secs','🧩 Structure','une seule suite')}<div class="qk"><button data-a="secon" style="width:100%">🧩 Découper en sections</button></div><div class="lab">Découpe le morceau en sections (Intro, Couplet…), chacune avec sa suite.</div><button data-a="secon" style="width:100%;margin-top:6px">🧩 Découper en sections · modèle ${esc(G().n)}</button></section>`;
+  if(!Array.isArray(S.secs)||!S.secs.length)return `<section data-t="grille" class="cell qrow">${hd('secs','🧩 Structure','une seule suite')}<div class="qk"><button data-a="secon" style="width:100%">Découper en sections</button></div><div class="lab">Découpe le morceau en sections (Intro, Couplet…), chacune avec sa suite.</div><button data-a="secon" style="width:100%;margin-top:6px">🧩 Découper en sections · modèle ${esc(G().n)}</button></section>`;
   const c=S.secs[S.sec]||S.secs[0];
   return `<section data-t="grille" class="cell qrow">${hd('secs','🧩 Structure',S.secs.length+' sections · '+(S.secMode==='stay'?'⟲ reste sur '+esc(c.n):'⇉ enchaîne'))}<div class="qk"><div class="secs">${S.secs.map((x,j)=>`<button class="tg" data-a="sec" data-i="${j}" aria-pressed="${j===S.sec}">${j===S.sec?(S.secMode==='stay'?'⟲ ':'● '):''}${esc(x.n)}</button>`).join('')}</div></div>
    <div class="lab">Touche une section = afficher et modifier sa suite · touche 2 fois = la boucler ⟲</div>
@@ -558,7 +566,7 @@ function renderJam(){
    <div class="row"><button data-a="scale" style="flex:1">🔊 Écouter la gamme de ${FR[S.key]} ${MODES[S.mode].n}</button></div>
    <div class="lab">Mode · couleur</div>
    <div class="modes">${Object.keys(MODES).map(m=>`<button class="tg" data-a="mode" data-v="${m}" aria-pressed="${m===S.mode}"><b>${MODES[m].n}</b>${MODES[m].c}</button>`).join('')}</div>${lockBtn('key')}</section>
-  <section data-t="${JT.prog}" class="cell qrow${S.lock.prog?' on':''}">${hd('prog','Accords · '+S.seq.length+'/8',esc(chs.map(x=>x.name).join(' – ')))}<div class="qk"><div class="qch">${chs.map((x,i)=>`<button data-a="qch" data-i="${i}" aria-label="Écouter ${esc(x.name)}">🔊 ${esc(x.name)}</button>`).join('')}</div></div><div class="lab">Touche une tuile = écouter et modifier</div>
+  <section data-t="${JT.prog}" class="cell qrow${S.lock.prog?' on':''}">${hd('prog','Accords · '+S.seq.length+'/8',esc(chs.map(x=>x.name).join(' – ')))}<div class="qk"><div class="qch">${chs.map((x,i)=>`<button data-a="qch" data-i="${i}" aria-label="Écouter ${esc(x.name)}">${esc(x.name)}</button>`).join('')}</div></div><div class="lab">Touche une tuile = écouter et modifier</div>
    <div class="chords">${chs.map((x,i)=>`<button class="ch${i===sel?' sel':''}" data-a="ch" data-i="${i}"><b>${esc(x.name)}</b><small>${esc(x.rn)}</small><small>${x.pcs.map(p=>NOTES[p]).join(' ')}</small><small>${lenTxt(S.seq[i].len)}</small></button>`).join('')}</div><div class="row"><button data-a="rprog" style="flex:1">🎲 Nouvelle suite · ${S.seq.length} accords</button></div>`;
   if(sel>=0&&S.seq[sel]){
     const c=S.seq[sel],cc=chord(S.key,S.mode,c),K=cc.key,M=cc.mode;
@@ -578,15 +586,13 @@ function renderJam(){
       const on=sug&&sug.t==='mod'&&sug.v===j;return `<button data-a="smod" data-v="${j}" aria-pressed="${!!on}">${on?'🔊 ':''}${t.l}<br><b>${NOTES[t.k]} ${MODES[t.m].n}</b> · ${esc(v.name)} → ${esc(n.name)}${t.pv?'<br><small>pivot commun : '+esc(t.pv)+'</small>':''}</button>`}).join('')}</div>`+(sug&&sug.t==='mod'?`<div class="row"><button class="tg" data-a="sugok" aria-pressed="true" style="flex:2">＋ Ajouter ces 2 accords</button><button data-a="smod" data-v="${sug.v}" style="flex:1">🔊 Réécouter</button><button data-a="sugno" style="flex:0 0 52px" aria-label="Ne pas ajouter">✕</button></div>`:''):'');
   }
   h+=`<div class="row"><button data-a="reset" style="flex:1">↺ Réinitialiser les accords</button></div>`+lockBtn('prog')+`</section>
-  <div data-t="loop" class="lptop"><button class="primary${play?' stop':''}" data-a="play">${play?'■ Stop':'▶ Jouer la boucle'}</button><button class="primary" data-a="live">🎸 Jam · plein écran</button>
+  <div data-t="loop" class="lptop"><button class="primary${play?' stop':''}" data-a="play">${play?'■ Stop':'▶ Jouer'}</button><button class="primary" data-a="live" aria-label="Jam plein écran">🎸 Jam</button>
    <div id="st" aria-live="polite">${esc(stTxt)}</div></div>
   <section data-t="loop" class="cell"><div class="lab">♩ Tempo</div>
    <div class="row tempo"><button data-a="bpm" data-v="-5">−5</button><button data-a="bpm" data-v="-1">−1</button><div class="val">${S.bpm}</div><button data-a="bpm" data-v="1">+1</button><button data-a="bpm" data-v="5">+5</button></div>
-   <div class="row"><button class="tg" data-a="half" aria-pressed="${S.half}" style="flex:1">${S.half?'☑':'☐'} ½ tempo${S.half?' · jeu à '+Math.round(S.bpm/2):''}</button></div>
-   <div class="row"><button class="tg" data-a="count" aria-pressed="${S.count}" style="flex:1">${S.count?'☑':'☐'} Décompte d'une mesure</button></div>
+   <div class="row"><button class="tg" data-a="half" aria-pressed="${S.half}" style="flex:1">${S.half?'☑':'☐'} ½ tempo${S.half?' · '+Math.round(S.bpm/2):''}</button><button class="tg" data-a="count" aria-pressed="${S.count}" aria-label="Décompte d'une mesure" style="flex:1">${S.count?'☑':'☐'} Décompte</button></div>
    <div class="row"><button class="tg" data-a="metro" aria-pressed="${S.metro}" style="flex:1">${S.metro?'☑':'☐'} Métronome</button><button class="tg" data-a="drums" aria-pressed="${S.drums}" style="flex:1">${S.drums?'☑':'☐'} Rythme ${PAT[g.p].n}</button></div>
-   <label class="lab" for="sTb" style="display:block;margin-top:12px">🎹 Instrument qui joue les accords · touche pour changer</label>
-   <select id="sTb" class="isel">${Object.keys(TIMBRES).map(k=>`<option value="${k}"${k===S.timbre?' selected':''}>🎹 ${TIMBRES[k]}${k===g.tb?' · défaut '+esc(g.n):''}</option>`).join('')}</select>
+   <select id="sTb" class="isel" aria-label="Instrument qui joue les accords" style="margin-top:8px">${Object.keys(TIMBRES).map(k=>`<option value="${k}"${k===S.timbre?' selected':''}>🎹 ${TIMBRES[k]}${k===g.tb?' · défaut '+esc(g.n):''}</option>`).join('')}</select>
    <button class="sub" data-a="fold" data-s="lvol" aria-expanded="${!!S.open.lvol}">${S.open.lvol?'▾':'▸'} 🔊 Réglages du son</button>
    ${S.open.lvol?`<div class="ed"><div class="row tempo"><span class="lab" style="padding:0;flex:1">🎹 Volume des accords</span><button data-a="cvol" data-v="-1" aria-label="Baisser les accords">−</button><div class="val" style="font-size:20px;flex:0 0 64px">${Math.round((S.cvol??1)*100)} %</div><button data-a="cvol" data-v="1" aria-label="Monter les accords">+</button></div>
    <div class="row tempo"><span class="lab" style="padding:0;flex:1">♩ 🥁 Volume du métronome, du décompte et du rythme</span><button data-a="mvol" data-v="-1" aria-label="Baisser le métronome">−</button><div class="val" style="font-size:20px;flex:0 0 64px">${Math.round((S.mvol??.3)*100)} %</div><button data-a="mvol" data-v="1" aria-label="Monter le métronome">+</button></div></div>`:''}
@@ -722,7 +728,7 @@ function drHtml(){
   const P=drPat(D.len,D.v),lab={R:am?'Ride':'Charley',S:'Snare',K:'Kick',C:'Crash'},sc=OPSQC[p],O=S.open||{};
   const fold=(id,t)=>`<button class="sub drf" data-a="fold" data-s="${id}" aria-expanded="${!!O[id]}">${O[id]?'▾':'▸'} ${t}</button>`;
   /* V3.31.0 · le repère en haut et au centre, les mesures dessous, tout le reste replié */
-  let h=`<section data-t="batt" class="cell"><h2 class="drh">🥁 ${esc(am?'Amen':DRB[k].n)}</h2><div class="drs">${esc(G().n)} · repère du genre</div>
+  let h=`<section data-t="batt" class="cell"><h2 class="drh">🥁 ${esc(am?'Amen':DRB[k].n)} <span class="drs">· ${esc(G().n)} · repère du genre</span></h2>
    <div class="scroll drc0"><div class="drg" style="grid-template-columns:62px repeat(${D.len*16},14px)" role="img" aria-label="Repère de batterie sur ${D.len} mesure(s)"><div class="drl"></div>`;
   for(let b=0;b<D.len;b++)h+=`<div class="drm" style="grid-column:${b*16+2} / span 16">mes. ${b+1}${am?' · amen '+(D.v==='re'?[1,4,2,4]:[1,2,3,4])[b]:''}</div>`;
   DRROWS.forEach(([r,gl])=>{const on=P[r].some(x=>x.length);h+=`<div class="drl${on?'':' off'}">${lab[r]}</div>`;
@@ -893,7 +899,7 @@ function sched(t){
   const od=ord();
   if(left<=0){ci%=od.length;if(ci===0)tours++;const ri=od[ci],c=sq[ri],steps=Math.max(1,Math.round(c.len*16));curCh=chord(S.key,S.mode,c);
     curHit=HITS.includes(c.hits)?c.hits:1;curTot=steps;const hs=16/curHit;
-    playChord(curCh,t,(curHit>1?Math.min(hs,steps):steps)*sd()*(curHit>1?.9:.97),S.timbre);left=steps;const i=ri,nm=curCh.name;at(()=>{mark(i);status('▶ Accord '+(i+1)+'/'+sq.length+(od.length<sq.length?' · 🔁 partie':'')+' · '+nm+(S.half?' · ½ tempo':''))});ci++}
+    playChord(curCh,t,(curHit>1?Math.min(hs,steps):steps)*sd()*(curHit>1?.9:.97),S.timbre);left=steps;const i=ri,nm=curCh.name;at(()=>{mark(i);lvTourne();status('▶ Accord '+(i+1)+'/'+sq.length+(od.length<sq.length?' · 🔁 partie':'')+' · '+nm+(S.half?' · ½ tempo':''))});ci++}
   else if(curHit>1){const hs=16/curHit;if((curTot-left)%hs===0)playChord(curCh,t,Math.min(hs,left)*sd()*.9,S.timbre)}
   else if(S.timbre==='pluck'&&step%4===0)playChord(curCh,t,sd()*3,'pluck');
   const b=step%16;
@@ -1546,8 +1552,15 @@ function liveRender(){const e=$('live');if(!e||!liveOn)return;
     <div class="lvrow"><button data-l="hits" data-v="-1" ${(c.hits||1)<=1?'disabled':''} aria-label="Moins de frappes">−</button><div class="val">${(c.hits||1)===1?'1 · tenu':c.hits+'×'}</div><button data-l="hits" data-v="1" ${(c.hits||1)>=8?'disabled':''} aria-label="Plus de frappes">＋</button></div>
     <button class="tg" data-l="ori" aria-pressed="${!S.lvFree}">${S.lvFree?'☐':'☑'} Paysage forcé</button>`:''}
     </div><div class="lvbot"><div id="lvSt">${lvStruct()}</div><div id="lvSr">${lvRoles()}</div></div><button class="lvx" data-l="out" aria-label="Sortir du Jam">✕ Sortir</button>${lvPanel&&lvTakes.length?lvTakesHtml():''}`;
-  const sl=$('lvMasc'),dk=lvDock();if(sl&&dk){dk.style.animationDelay='-'+((performance.now()/1000)%32).toFixed(2)+'s';sl.appendChild(dk)}}
+  const sl=$('lvMasc'),dk=lvDock();if(sl&&dk){if(dk.parentElement!==sl)sl.appendChild(dk);if(!lvRaf)lvRaf=requestAnimationFrame(lvWalk)}}
 let lvTakes=[],lvPanel=false,lvLoop=false,lvDk=null,lvAf=false;
+/* V3.38.0 · Jam : le fennec marche plus vite, fait demi-tour aux bords, et parfois (au hasard) quand l'accord change */
+let lvX=0,lvDir=1,lvRaf=0,lvT=0;
+function lvWalk(ts){if(!liveOn){lvRaf=0;lvT=0;return}const dk=lvDock(),sl=dk&&dk.parentElement;
+ if(sl&&sl.id==='lvMasc'){const max=Math.max(0,sl.clientWidth-92),dt=lvT?Math.min(.1,(ts-lvT)/1000):0;lvX+=lvDir*45*dt;
+  if(lvX<=0){lvX=0;lvDir=1}else if(lvX>=max){lvX=max;lvDir=-1}dk.style.left=lvX.toFixed(1)+'px';dk.classList.toggle('gauche',lvDir<0)}
+ lvT=ts;lvRaf=requestAnimationFrame(lvWalk)}
+const lvTourne=()=>{if(liveOn&&Math.random()<.3)lvDir=-lvDir};
 /* V3.36.0 · sections au 1er écran du Jam : touche = y aller, 2 fois = la boucler ⟲ */
 function lvSecsHtml(){if(!Array.isArray(S.secs)||!S.secs.length)return '';
   return S.secs.map((x,j)=>`<button class="tg" data-l="sec" data-i="${j}" aria-pressed="${j===S.sec}">${j===S.sec?(S.secMode==='stay'?'⟲ ':play?'▶ ':'● '):''}${esc(x.n)}<small>${x.bars} mes.</small></button>`).join('')}
@@ -1589,7 +1602,7 @@ function lvFsBtn(on){let b=$('lvFs');if(!on){if(b)b.remove();return}if(b||!liveO
 function lvLost(){if(liveOn&&!document.fullscreenElement){const e=$('live');if(e)e.scrollTop=0;window.scrollTo(0,0);lvFsBtn(true)}}
 document.addEventListener('fullscreenchange',()=>setTimeout(lvLost,300));
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(lvLost,300)});
-function liveClose(fromBack){if(!fromBack&&history.state&&history.state.live)try{history.back()}catch(x){}liveOn=false;lvFsBtn(false);const e=$('live');if(e)e.classList.add('hide');{const dk=lvDock();if(dk&&dk.parentElement!==document.body)document.body.insertBefore(dk,document.querySelector('nav'))}document.body.classList.remove('lv');if(!play)wake(false);
+function liveClose(fromBack){if(!fromBack&&history.state&&history.state.live)try{history.back()}catch(x){}liveOn=false;lvFsBtn(false);const e=$('live');if(e)e.classList.add('hide');{const dk=lvDock();const hm=$('hMasc');if(dk){dk.style.left='';dk.classList.remove('gauche')}if(dk&&hm&&dk.parentElement!==hm)hm.appendChild(dk)}document.body.classList.remove('lv');if(!play)wake(false);
   try{screen.orientation.unlock()}catch(x){}if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});renderJam()}
 /* geste retour Android : ferme l'écran Live au lieu de quitter l'appli */
 window.addEventListener('popstate',()=>{if(liveOn)liveClose(true)});
