@@ -318,7 +318,7 @@ body{padding-bottom:calc(82px + env(safe-area-inset-bottom))}
  #live .lvl>.lvmid>.lvtiles{overflow:visible;min-height:0;align-content:flex-start;gap:5px}#live .lvtiles button{min-height:42px;font-size:16px;padding:1px 8px}#live .lvtiles .lvlp{min-height:42px;font-size:14px}}
 /* portrait (ex. retour dans l'appli après le plein écran) : le nom tient dans l'écran, flèche + fennec dessous, tuiles en pleine largeur */
 @media (orientation:portrait){#live .lvl>.lvtop{flex-wrap:wrap;row-gap:4px}#live .lvtop .lvch{flex:0 0 100%;white-space:nowrap;overflow:hidden;font-size:min(clamp(40px,9vh,96px),calc((100vw - 140px) / (var(--lvn,6) * .62)))}#live .lvtop .lvnext{min-width:calc((var(--lvn,6) + 2) * 1ch)}#live .lvtop .lvmasc{flex:1}#live .lvmid{flex-direction:column}#live .lvmid>*{width:100%}#live .lvl>.lvmid>.lvpos{height:calc(26vh + 12px);display:flex;align-items:center;justify-content:center;box-sizing:border-box}#live .lvl>.lvmid>.lvpos svg{max-height:26vh}}
-body.lvlost #live{padding-top:72px}#lvFs .lfs{display:none}@media (max-width:400px){#lvFs .lfl{display:none}#lvFs .lfs{display:inline}}body #lvFs{white-space:nowrap;max-width:calc(100vw - 130px);left:auto;right:max(10px,env(safe-area-inset-right));transform:none;padding:0 14px;overflow:hidden;text-overflow:ellipsis}
+body.lvlost #live{padding-top:56px}body #lvFs{background:#000;color:#f0f0f0;border:1.5px solid #6E6E6E;min-height:40px;font:600 14px var(--mono);box-shadow:none;opacity:.85}#lvFs .lfs{display:none}@media (max-width:400px){#lvFs .lfl{display:none}#lvFs .lfs{display:inline}}body #lvFs{white-space:nowrap;max-width:calc(100vw - 130px);left:auto;right:max(10px,env(safe-area-inset-right));transform:none;padding:0 14px;overflow:hidden;text-overflow:ellipsis}
 /* V3.48.3 · aucun texte ne déborde de son cadre */
 nav{gap:6px;padding-left:10px;padding-right:10px}nav button{min-width:0;padding:0 4px;overflow:hidden}
 #jtabs button{min-width:0;padding-left:2px;padding-right:2px;overflow:hidden}
@@ -1639,7 +1639,7 @@ function liveRender(){const e=$('live');if(!e||!liveOn)return;
     <div class="lvrow"><button data-l="len" data-v="-1" ${c.len<=.5?'disabled':''} aria-label="Retirer une mesure">−</button><div class="val">${c.len===.5?'½':c.len}</div><button data-l="len" data-v="1" ${c.len>=4?'disabled':''} aria-label="Ajouter une mesure">＋</button></div>
     <div class="lab" style="padding:0">Frappes par mesure</div>
     <div class="lvrow"><button data-l="hits" data-v="-1" ${(c.hits||1)<=1?'disabled':''} aria-label="Moins de frappes">−</button><div class="val">${(c.hits||1)===1?'1 · tenu':c.hits+'×'}</div><button data-l="hits" data-v="1" ${(c.hits||1)>=8?'disabled':''} aria-label="Plus de frappes">＋</button></div>
-    <button class="tg" data-l="ori" aria-pressed="${!S.lvFree}">${S.lvFree?'☐':'☑'} Paysage forcé</button>`:''}
+`:''}
     </div><div class="lvbot"><div id="lvSt">${lvStruct()}</div><div class="lvmu" id="lvMu">${lvMuHtml()}</div><div id="lvSr">${lvRoles()}</div></div><button class="lvx" data-l="out" aria-label="Sortir du Jam">✕ Sortir</button>${lvPanel&&(lvTakes.length||lvPSec)?lvTakesHtml():''}`;
   const sl=$('lvMasc'),dk=lvDock();if(sl&&dk){if(dk.parentElement!==sl)sl.appendChild(dk);if(!lvRaf)lvRaf=requestAnimationFrame(lvWalk)}lvFit();lvTilesH()}
 /* V3.44.0 · sections de la structure type touchables : décalage en mesures */
@@ -1704,9 +1704,14 @@ async function liveOpen(){liveOn=true;lvSel=sel>=0?sel:0;let e=$('live');
   if(!(history.state&&history.state.live))try{history.pushState({live:1},'')}catch(x){}
   lvFull()}
 /* V3.35.0 · retour dans l'appli pendant le Jam : Android a quitté le plein écran et le paysage ; on propose d'y revenir (il faut un toucher) */
-async function lvFull(){lvFsBtn(false);try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen({navigationUI:'hide'});if(!S.lvFree)await screen.orientation.lock('landscape')}catch(x){}const e=$('live');if(e)e.scrollTop=0}
+async function lvFull(){lvFsBtn(false);try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen({navigationUI:'hide'})}catch(x){if(liveOn)lvFsBtn(true)}const e=$('live');if(e)e.scrollTop=0}
+/* V3.50.0 · tourner le téléphone : paysage = la Jam s'ouvre, portrait = retour aux Réglages (plus de verrouillage en paysage) */
+try{screen.orientation.unlock()}catch(x){}
+{const mq=matchMedia('(orientation:landscape)'),touch=matchMedia('(pointer:coarse)').matches;let tm=0;
+ const onRot=()=>{clearTimeout(tm);tm=setTimeout(()=>{if(!touch)return;if(mq.matches&&!liveOn)liveOpen();else if(!mq.matches&&liveOn)liveClose()},250)};
+ if(mq.addEventListener)mq.addEventListener('change',onRot);else mq.addListener(onRot)}
 function lvFsBtn(on){let b=$('lvFs');if(!on){document.body.classList.remove('lvlost');if(b)b.remove();return}if(b||!liveOn)return;
-  document.body.classList.add('lvlost');b=document.createElement('button');b.id='lvFs';b.className='primary';b.innerHTML='⤢ <span class="lfl">Revenir en plein écran</span><span class="lfs">Plein écran</span>';b.setAttribute('aria-label','Revenir en plein écran');b.onclick=lvFull;document.body.appendChild(b)}
+  document.body.classList.add('lvlost');b=document.createElement('button');b.id='lvFs';b.innerHTML='⤢ <span class="lfl">Revenir en plein écran</span><span class="lfs">Plein écran</span>';b.setAttribute('aria-label','Revenir en plein écran');b.onclick=lvFull;document.body.appendChild(b)}
 function lvLost(){if(liveOn&&!document.fullscreenElement){const e=$('live');if(e)e.scrollTop=0;window.scrollTo(0,0);lvFsBtn(true)}}
 document.addEventListener('fullscreenchange',()=>setTimeout(lvLost,300));
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(lvLost,300)});
