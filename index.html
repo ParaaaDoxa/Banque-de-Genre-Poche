@@ -314,7 +314,7 @@ body{padding-bottom:calc(82px + env(safe-area-inset-bottom))}
  #live .lvl>.lvmid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,42%);gap:12px;flex:1 1 0;min-height:150px;align-items:stretch}
  #live .lvl>.lvmid>.lvpos,#live .lvl>.lvmid>.legend{width:auto;min-width:0;margin:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
  #live .lvl>.lvmid>.lvpos.uku svg{width:auto;max-width:100%;height:100%;max-height:100%}
- #live .lvl>.lvmid>.lvpos.op>.op1{width:100%}#live .lvl>.lvmid>.lvpos.op .opk{margin:0}
+ #live .lvl>.lvmid>.lvpos.op{background:none;padding:0}#live .lvl>.lvmid>.lvpos.op>.op1{width:100%}#live .lvl>.lvmid>.lvpos.op .opk{margin:0}
  #live .lvl>.lvmid>.lvtiles{overflow-y:auto;min-height:0;align-content:flex-start}}
 /* portrait (ex. retour dans l'appli après le plein écran) : le nom tient dans l'écran, flèche + fennec dessous, tuiles en pleine largeur */
 @media (orientation:portrait){#live .lvl>.lvtop{flex-wrap:wrap;row-gap:4px}#live .lvtop .lvch{flex:0 0 100%;white-space:nowrap;overflow:hidden;font-size:min(clamp(40px,9vh,96px),calc((100vw - 140px) / (var(--lvn,6) * .62)))}#live .lvtop .lvnext{min-width:calc((var(--lvn,6) + 2) * 1ch)}#live .lvtop .lvmasc{flex:1}#live .lvmid{flex-direction:column}#live .lvmid>*{width:100%}#live .lvtiles{min-height:calc(2 * 48px + 6px)}}
