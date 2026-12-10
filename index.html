@@ -381,14 +381,16 @@ header.appbar .htit{flex:none;position:relative;line-height:1;padding-bottom:13p
  #live .lvl>.lvmid{display:flex;flex-direction:column;gap:8px}
  #live .lvbig .lvch{font-size:clamp(40px,8vh,90px)}#live .lvbig .lvnext{font-size:clamp(20px,3.6vh,32px)}}
 /* V3.49.1 · fennec : il tourne autour de l'instrument, dans une marge vide réservée tout autour */
-#live .lvl>.lvtop{position:relative;--fp:52px}
+#live .lvl>.lvtop{position:relative;--fw:80px}
 #live .lvl>.lvtop>.lvmasc{position:absolute;top:0;bottom:0;left:96px;right:0;width:auto;min-width:0;min-height:0;pointer-events:none;z-index:3}
-#live .lvl>.lvtop>.lvviz{padding:var(--fp);box-sizing:border-box;align-self:stretch}
-#live .lvl>.lvtop>.lvmasc .masc-dock .masc{width:50px!important;height:48px!important}
+#live .lvl>.lvtop>.lvviz{padding:4px calc(var(--fw) + 40px);box-sizing:border-box;align-self:stretch}
+#live .lvl>.lvtop>.lvmasc .masc-dock .masc{width:var(--fw)!important;height:calc(var(--fw) * .95)!important}
+#live .lvl>.lvtop>.lvmasc .masc-dock.marche .masc{animation:lvpas .34s ease-in-out infinite}#live .lvl>.lvtop>.lvmasc .masc-dock.vole .masc{animation:none;rotate:-8deg}
+@keyframes lvpas{0%,100%{translate:0 0}50%{translate:0 -5px}}
 #live .lvviz .lvpos.uku,#live .lvviz .lvpos.vln{background:none}
 #live .lvviz .lvpos.uku{flex-wrap:nowrap}
 @media (orientation:portrait){#live .lvviz .lvpos.uku .lvd{flex:1 1 0}#live .lvviz .lvpos.uku .lvd.nx{flex:.8 1 0}#live .lvviz .lvpos.uku svg{width:100%;height:auto;max-height:100%}}
-@media (orientation:portrait){#live .lvl>.lvtop{--fp:46px;height:clamp(170px,30vh,300px)}#live .lvl>.lvtop>.lvmasc .masc-dock .masc{width:44px!important;height:42px!important}}
+@media (orientation:portrait){#live .lvl>.lvtop{--fw:56px;height:clamp(190px,28vh,280px)}#live .lvl>.lvtop>.lvviz{padding:4px 4px calc(var(--fw) * .95 + 6px)}}
 </style>
 <nav>
   <button id="nT" class="sel">🎛 Réglages</button>
@@ -902,7 +904,10 @@ function gen(){
 
 /* son */
 let ac=null,comp=null,out=null,noise=null;
+/* V3.50.2 · Android peut laisser le moteur audio muet après une mise en veille ou un retour dans l'appli : on le recrée au prochain son (jamais pendant la lecture ni un enregistrement) */
+let acHid=0;document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')acHid=Date.now()});
 function audio(){try{
+  if(ac&&!play&&!rec&&(ac.state==='closed'||ac.state==='interrupted'||(acHid&&Date.now()-acHid>20000))){try{ac.close()}catch(x){}ac=null;comp=null;out=null;noise=null;acHid=0}
   if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();comp=ac.createDynamicsCompressor();comp.connect(ac.destination);
     noise=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
   ac.resume();return true}catch(e){note('Son indisponible sur cet appareil.');return false}}
@@ -1647,15 +1652,21 @@ function liveRender(){const e=$('live');if(!e||!liveOn)return;
 let stOff=0;
 let lvTakes=[],lvPanel=false,lvLoop=false,lvDk=null,lvAf=false;
 /* V3.38.0 · Jam : le fennec marche plus vite, fait demi-tour aux bords, et parfois (au hasard) quand l'accord change */
-let lvX=0,lvDir=1,lvRaf=0,lvT=0,lvF='';
+let lvX=0,lvDir=1,lvRaf=0,lvT=0,lvF='',lvJump=null;
 /* V3.41.0 · rôle de l'accord dans la tonalité : repos (I, vi, iii) = il s'assoit · départ (IV, ii) = il repart plus vite · tension (V, vii, accord de 7e de dominante) = il sautille sur place */
 const lvFn=(c,ch)=>{if(c.s7&&ch.q==='M'&&(c.d===4||c.d===0))return 'tension';const d=c.d|0;return [0,2,5].includes(d)?'repos':[1,3].includes(d)?'depart':'tension'};
 function lvWalk(ts){if(!liveOn){lvRaf=0;lvT=0;return}const dk=lvDock(),sl=dk&&dk.parentElement;
- /* V3.49.1 · le fennec fait le tour de la zone de l'instrument (ukulélé ou clavier), dans la marge laissée vide autour */
- if(sl&&sl.id==='lvMasc'){const W=Math.max(1,sl.clientWidth-(dk.offsetWidth||56)),H=Math.max(0,sl.clientHeight-(dk.offsetHeight||54)),P=2*(W+H),dt=lvT?Math.min(.1,(ts-lvT)/1000):0;
-  lvX=((lvX+lvDir*(!play?15:lvF==='repos'?0:lvF==='tension'?0:lvF==='depart'?25:15)*dt)%P+P)%P;const d=lvX;let x,y,fx=lvDir;
-  if(d<W){x=d;y=0}else if(d<W+H){x=W;y=d-W}else if(d<2*W+H){x=W-(d-W-H);y=H;fx=-lvDir}else{x=0;y=H-(d-2*W-H)}
-  dk.style.left=x.toFixed(1)+'px';dk.style.translate='0 '+y.toFixed(1)+'px';if(y<=0||y>=H)dk.classList.toggle('gauche',fx<0);['repos','depart','tension'].forEach(k=>dk.classList.toggle('f-'+k,!!play&&lvF===k))}
+ /* V3.50.2 · le fennec marche (en sautillant) dans le vide à gauche et à droite de l'instrument, et saute parfois par-dessus */
+ if(sl&&sl.id==='lvMasc'){const fw=dk.offsetWidth||80,W=sl.clientWidth,H=sl.clientHeight,base=Math.max(0,H-(dk.offsetHeight||76)),dt=lvT?Math.min(.1,(ts-lvT)/1000):0,v=!play?15:lvF==='repos'?0:lvF==='tension'?0:lvF==='depart'?25:15;
+  const sr=sl.getBoundingClientRect(),ks=[...document.querySelectorAll('#live .lvviz .lvpos>*')].map(e=>e.getBoundingClientRect()).filter(r=>r.width);
+  const gl=ks.length?Math.min(...ks.map(r=>r.left))-sr.left:W/2,gr=ks.length?Math.max(...ks.map(r=>r.right))-sr.left:W/2;
+  const por=matchMedia('(orientation:portrait)').matches,L=por?[0,Math.max(0,W-fw)]:[0,Math.max(0,gl-fw-6)],Rb=por?L:[Math.min(W-fw,gr+6),Math.max(0,W-fw)];let y=base,mv=false;
+  if(lvJump){lvJump.t=Math.min(1,lvJump.t+dt/.8);lvX=lvJump.x0+(lvJump.x1-lvJump.x0)*lvJump.t;y=base-Math.sin(Math.PI*lvJump.t)*Math.max(20,base*.9);if(lvJump.t>=1){lvDir=lvJump.x1>lvJump.x0?1:-1;lvJump=null}}
+  else{const inR=lvX>(W-fw)/2,b=inR?Rb:L;lvX+=lvDir*v*dt;mv=v>0&&dt>0;
+   if(lvX<=b[0]){lvX=b[0];if(!por&&inR&&Math.random()<.5&&gl>fw)lvJump={t:0,x0:lvX,x1:L[1]};else lvDir=1}
+   else if(lvX>=b[1]){lvX=b[1];if(!por&&!inR&&Math.random()<.5&&W-gr>fw)lvJump={t:0,x0:lvX,x1:Rb[0]};else lvDir=-1}}
+  dk.style.left=lvX.toFixed(1)+'px';dk.style.translate='0 '+y.toFixed(1)+'px';dk.classList.toggle('gauche',(lvJump?lvJump.x1-lvJump.x0:lvDir)<0);dk.classList.toggle('marche',mv);dk.classList.toggle('vole',!!lvJump);
+  ['repos','depart','tension'].forEach(k=>dk.classList.toggle('f-'+k,!!play&&lvF===k))}
  lvT=ts;lvRaf=requestAnimationFrame(lvWalk)}
 const lvTourne=f=>{if(f)lvF=f;if(liveOn&&Math.random()<.3)lvDir=-lvDir};
 /* V3.36.0 · sections au 1er écran du Jam : touche = y aller, 2 fois = la boucler ⟲ */
@@ -1716,7 +1727,7 @@ function lvFsBtn(on){let b=$('lvFs');if(!on){document.body.classList.remove('lvl
 function lvLost(){if(liveOn&&!document.fullscreenElement){const e=$('live');if(e)e.scrollTop=0;window.scrollTo(0,0);lvFsBtn(true)}}
 document.addEventListener('fullscreenchange',()=>setTimeout(lvLost,300));
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(lvLost,300)});
-function liveClose(fromBack){if(!fromBack&&history.state&&history.state.live)try{history.back()}catch(x){}liveOn=false;lvFsBtn(false);const e=$('live');if(e)e.classList.add('hide');{const dk=lvDock();const hm=$('hMasc');if(dk){dk.style.left='';dk.style.translate='';dk.classList.remove('gauche')}if(dk&&hm&&dk.parentElement!==hm)hm.appendChild(dk)}document.body.classList.remove('lv');if(!play)wake(false);
+function liveClose(fromBack){if(!fromBack&&history.state&&history.state.live)try{history.back()}catch(x){}liveOn=false;lvFsBtn(false);const e=$('live');if(e)e.classList.add('hide');{const dk=lvDock();const hm=$('hMasc');if(dk){dk.style.left='';dk.style.translate='';dk.classList.remove('gauche','marche','vole')}if(dk&&hm&&dk.parentElement!==hm)hm.appendChild(dk)}document.body.classList.remove('lv');if(!play)wake(false);
   try{screen.orientation.unlock()}catch(x){}if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});renderJam()}
 /* geste retour Android : ferme l'écran Live au lieu de quitter l'appli */
 window.addEventListener('popstate',()=>{if(liveOn)liveClose(true)});
