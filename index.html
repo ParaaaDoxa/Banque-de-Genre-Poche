@@ -136,6 +136,8 @@ ol.plan{margin:4px 0 0;padding-left:22px}ol.plan li{margin:2px 0}
 #toast{position:fixed;left:14px;right:14px;bottom:calc(86px + env(safe-area-inset-bottom));max-width:532px;margin:auto;background:var(--ink);color:var(--bg);border-radius:14px;padding:8px 8px 8px 14px;display:flex;align-items:center;gap:8px;font-weight:600;z-index:4}
 #toast button{background:var(--bg);color:var(--ink);border:0;min-height:40px}
 .primary{background:var(--cy);color:var(--on-ac);border-color:var(--cy);font-weight:700;font-size:18px;min-height:60px;width:100%}
+.lptop{gap:8px;margin-bottom:10px}.lptop #st{margin-top:0}.lptop #st:empty{display:none}
+.isel{width:100%;min-height:52px;border-radius:12px;background:var(--deep);border:2px solid var(--ink);padding:0 12px;font-size:17px;font-weight:600;margin-top:4px}
 .primary.stop{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 #st{min-height:24px;text-align:center;font-weight:600;margin-top:8px}
 .actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:4px}
@@ -146,6 +148,7 @@ ol.plan{margin:4px 0 0;padding-left:22px}ol.plan li{margin:2px 0}
 #jtabs button[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 #jam [data-t]{display:none}
 #jam[data-t="inst"] [data-t="inst"],#jam[data-t="grille"] [data-t="grille"],#jam[data-t="loop"] [data-t="loop"],#jam[data-t="rec"] [data-t="rec"],#jam[data-t="cons"] [data-t="cons"],#jam[data-t="batt"] [data-t="batt"]{display:block}
+#jam[data-t="loop"] .lptop{display:grid}
 #jam[data-t="grille"] .actions[data-t="grille"],#jam[data-t="grille"] .chk[data-t="grille"]{display:grid}
 .hd{cursor:pointer;color:inherit;font:inherit}
 .opk{display:block;width:100%;height:auto;margin-top:6px}
@@ -467,7 +470,7 @@ if(TBOLD[S.timbre])S.timbre=TBOLD[S.timbre];if(!TIMBRES[S.timbre])S.timbre='ep';
 if(typeof S.cons==='number')S.cons=S.cons>=0?'b'+S.cons:'';
 S.open=S.open||{};if(S.open.rec===undefined)S.open.rec=true;
 /* V3.31.0 · à l'ouverture, tous les menus sont repliés */
-S.lock={};S.shut={};['genre','key','prog','jsur','secs','bpm','loop','rec','cons'].forEach(k=>S.shut[k]=true);S.open={};
+S.lock={};S.shut={};['genre','key','prog','jsur','secs','rec'].forEach(k=>S.shut[k]=true);S.open={};
 if(S.gv!==2){const i=GENRES.findIndex(x=>x.n===GOLD[S.g]);S.g=i>=0?i:1;S.gv=2}
 function secSync(){if(Array.isArray(S.secs)&&S.secs[S.sec]){const c=S.secs[S.sec];c.seq=S.seq.map(cl);c.k=S.key;c.m=S.mode}}
 function save(){secSync();try{localStorage.setItem(SK,JSON.stringify(S))}catch(e){}}
@@ -542,25 +545,25 @@ function renderJam(){
       const on=sug&&sug.t==='mod'&&sug.v===j;return `<button data-a="smod" data-v="${j}" aria-pressed="${!!on}">${on?'🔊 ':''}${t.l}<br><b>${NOTES[t.k]} ${MODES[t.m].n}</b> · ${esc(v.name)} → ${esc(n.name)}${t.pv?'<br><small>pivot commun : '+esc(t.pv)+'</small>':''}</button>`}).join('')}</div>`+(sug&&sug.t==='mod'?`<div class="row"><button class="tg" data-a="sugok" aria-pressed="true" style="flex:2">＋ Ajouter ces 2 accords</button><button data-a="smod" data-v="${sug.v}" style="flex:1">🔊 Réécouter</button><button data-a="sugno" style="flex:0 0 52px" aria-label="Ne pas ajouter">✕</button></div>`:''):'');
   }
   h+=`<div class="row"><button data-a="reset" style="flex:1">↺ Réinitialiser les accords</button></div>`+lockBtn('prog')+`</section>
-  <section data-t="${JT.bpm}" class="cell${S.lock.bpm?' on':''}">${hd('bpm','Tempo',S.bpm+' BPM'+(S.half?' · ½ tempo':''))}
+  <div data-t="loop" class="lptop"><button class="primary${play?' stop':''}" data-a="play">${play?'■ Stop':'▶ Jouer la boucle'}</button><button class="primary" data-a="live">🎸 Jam · plein écran</button>
+   <div id="st" aria-live="polite">${esc(stTxt)}</div></div>
+  <section data-t="loop" class="cell"><div class="lab">♩ Tempo</div>
    <div class="row tempo"><button data-a="bpm" data-v="-5">−5</button><button data-a="bpm" data-v="-1">−1</button><div class="val">${S.bpm}</div><button data-a="bpm" data-v="1">+1</button><button data-a="bpm" data-v="5">+5</button></div>
-   <div class="row"><button class="tg" data-a="half" aria-pressed="${S.half}" style="flex:1">${S.half?'☑':'☐'} ½ tempo${S.half?' · jeu à '+Math.round(S.bpm/2):''}</button></div>${lockBtn('bpm')}</section>
-  <section data-t="${JT.loop}" class="cell">${hd('loop','Boucle',play?'▶ en cours':TIMBRES[S.timbre]+(S.drums?' · rythme':'')+(S.metro?' · métronome':''))}
-   <button class="primary" data-a="live" style="margin-top:8px">🎸 Jam · plein écran</button>
-   <button class="primary${play?' stop':''}" data-a="play" style="margin-top:8px">${play?'■ Stop':'▶ Jouer la boucle'}</button>
-   <div id="st" aria-live="polite">${esc(stTxt)}</div>
-   <select id="sTb" aria-label="Son de la boucle">${Object.keys(TIMBRES).map(k=>`<option value="${k}"${k===S.timbre?' selected':''}>${TIMBRES[k]}${k===g.tb?' · défaut '+esc(g.n):''}</option>`).join('')}</select>
+   <div class="row"><button class="tg" data-a="half" aria-pressed="${S.half}" style="flex:1">${S.half?'☑':'☐'} ½ tempo${S.half?' · jeu à '+Math.round(S.bpm/2):''}</button></div>
    <div class="row"><button class="tg" data-a="count" aria-pressed="${S.count}" style="flex:1">${S.count?'☑':'☐'} Décompte d'une mesure</button></div>
    <div class="row"><button class="tg" data-a="metro" aria-pressed="${S.metro}" style="flex:1">${S.metro?'☑':'☐'} Métronome</button><button class="tg" data-a="drums" aria-pressed="${S.drums}" style="flex:1">${S.drums?'☑':'☐'} Rythme ${PAT[g.p].n}</button></div>
-   <div class="row tempo"><span class="lab" style="padding:0;flex:1">🎹 Volume des accords</span><button data-a="cvol" data-v="-1" aria-label="Baisser les accords">−</button><div class="val" style="font-size:20px;flex:0 0 64px">${Math.round((S.cvol??1)*100)} %</div><button data-a="cvol" data-v="1" aria-label="Monter les accords">+</button></div>
-   <div class="row tempo"><span class="lab" style="padding:0;flex:1">♩ 🥁 Volume du métronome, du décompte et du rythme</span><button data-a="mvol" data-v="-1" aria-label="Baisser le métronome">−</button><div class="val" style="font-size:20px;flex:0 0 64px">${Math.round((S.mvol??.3)*100)} %</div><button data-a="mvol" data-v="1" aria-label="Monter le métronome">+</button></div>
+   <label class="lab" for="sTb" style="display:block;margin-top:12px">🎹 Instrument qui joue les accords · touche pour changer</label>
+   <select id="sTb" class="isel">${Object.keys(TIMBRES).map(k=>`<option value="${k}"${k===S.timbre?' selected':''}>🎹 ${TIMBRES[k]}${k===g.tb?' · défaut '+esc(g.n):''}</option>`).join('')}</select>
+   <button class="sub" data-a="fold" data-s="lvol" aria-expanded="${!!S.open.lvol}">${S.open.lvol?'▾':'▸'} 🔊 Réglages du son</button>
+   ${S.open.lvol?`<div class="ed"><div class="row tempo"><span class="lab" style="padding:0;flex:1">🎹 Volume des accords</span><button data-a="cvol" data-v="-1" aria-label="Baisser les accords">−</button><div class="val" style="font-size:20px;flex:0 0 64px">${Math.round((S.cvol??1)*100)} %</div><button data-a="cvol" data-v="1" aria-label="Monter les accords">+</button></div>
+   <div class="row tempo"><span class="lab" style="padding:0;flex:1">♩ 🥁 Volume du métronome, du décompte et du rythme</span><button data-a="mvol" data-v="-1" aria-label="Baisser le métronome">−</button><div class="val" style="font-size:20px;flex:0 0 64px">${Math.round((S.mvol??.3)*100)} %</div><button data-a="mvol" data-v="1" aria-label="Monter le métronome">+</button></div></div>`:''}
    <div class="small" id="wk" style="margin-top:6px">${esc(wakeTxt)}</div></section>
+  ${secHtml()}
   <section data-t="grille" class="cell">${hd('jsur','Je joue sur',Object.keys(INSTN).filter(k=>S.inst[k]).map(k=>INSTN[k]).join(', ')||'aucun instrument')}
    <div id="instp"></div></section>
-  ${secHtml()}
   ${drHtml()}
   ${recHtml()}
-  <section data-t="${JT.cons}" class="cell">${hd('cons','★ Défi',curCons()?esc(curCons().t):'aucun')}${consHtml()}</section>`;
+  <section data-t="${JT.cons}" class="cell"><div class="lab">★ Défi</div>${consHtml()}</section>`;
   $('jam').innerHTML=h;
   $('gen').innerHTML=`<section class="cell${S.lock.genre?' on':''}">${hd('genre','Genre',esc(g.gi+' '+g.gn+' · '+g.ic+' '+g.sn))}${genreHtml()}${lockBtn('genre')}</section>`;
   document.querySelectorAll('#jam .hd[data-s],#gen .hd[data-s]').forEach(e=>{if(S.shut&&S.shut[e.dataset.s]){const c=e.closest('.cell');if(c)c.classList.add('shut')}});
