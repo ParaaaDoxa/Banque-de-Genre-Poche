@@ -462,12 +462,12 @@ const UBANK=[
  {n:'Médiante chromatique I–♭III',h:'✦',m:'maj',c:[[0],[2,'min'],[0],[2,'min']],g:['amb','jungle'],src:'FaChords'}];
 const ubSeq=e=>e.c.map(([d,m,s7])=>{const o={d,s7:!!s7,len:1};if(m&&m!==e.m){o.k=S.key;o.m=m}return o});
 const OPFX=[['Delay','délai'],['Grid','plaque de feedback en 3 dimensions'],['Nitro','double filtre résonant'],['Phone','téléphone détourné'],['Punch','passe-bas qui frappe fort'],['Spring','réverbe'],['CWO','délai qui décale la hauteur']];
-const OPSTR={rap:{t:'Rap, couplets et refrains',s:[['Intro',8],['Couplet 1',16],['Refrain',8],['Couplet 2',16],['Refrain',8],['Outro',8]],w:'repère courant, à vérifier'},
- jungle:{t:'Drum & bass / jungle',s:[['Intro',16],['Build',8],['Drop A',32],['A′',16],['Break',8],['Drop 2',32],['Outro',16]]},
- lofi:{t:'Lo-fi, boucle A–A′–B–A',s:[['Intro',8],['Thème A',16],['A′',16],['Interlude',8],['Reprise A',16],['Outro',8]]},
- tekno:{t:'Techno, 256 mesures',s:[['Intro',32],['Build 1',32],['Breakdown 1',32],['Build 2',32],['Drop',48],['Breakdown 2',32],['Outro',48]]},
- amb:{t:'Ambient',s:[['Intro sans percu',16],['Développement',32],['Variation de timbre',16],['Outro',16]],w:'mesures indicatives : ton doc ne les donne pas'},
- ukg:{t:'UK garage',s:[['Intro',16],['Groove',16],['Drop',16],['Break',8],['Drop 2',16],['Outro',16]],w:'pas dans ton doc : repère à vérifier'}};
+const OPSTR={rap:{t:'Rap, couplets et refrains',s:[['Intro',8],['Couplet 1',16],['Refrain',8],['Couplet 2',16],['Refrain',8],['Outro',8]],c:'haute'},
+ jungle:{t:'Drum & bass / jungle',s:[['Intro',16],['Build',8],['Drop A',32],['A′',16],['Break',8],['Drop 2',32],['Outro',16]],c:'moyenne'},
+ lofi:{t:'Lo-fi, boucle A–A′–B–A',s:[['Intro',8],['Thème A',16],['A′',16],['Interlude',8],['Reprise A',16],['Outro',8]],c:'basse'},
+ tekno:{t:'Techno, 256 mesures',s:[['Intro',32],['Build 1',32],['Breakdown 1',32],['Build 2',32],['Drop',48],['Breakdown 2',32],['Outro',48]],c:'moyenne'},
+ amb:{t:'Ambient',s:[['Intro sans percu',16],['Développement',32],['Variation de timbre',16],['Outro',16]],c:'basse'},
+ ukg:{t:'UK garage',s:[['Intro',16],['Groove',16],['Drop',16],['Break',8],['Drop 2',16],['Outro',16]],c:'basse'}};
 const TIMBRES={ep:'Piano électrique',pluck:'Pincé',piano:'Piano feutré',nappe:'Nappe douce',stab:'Stab',cloche:'Cloche'};
 const TBOLD={pad:'nappe',orgue:'stab'};
 const WHERE=['OP-1 (bande)','Mémo audio du téléphone','Ukulélé, rien enregistré','Violon, rien enregistré','Ailleurs','Prise audio dans Poche'];
@@ -809,10 +809,12 @@ function renderInst(){
   e.innerHTML=h;
 }
 
+/* V3.45.0 · lo-fi et jazz rap : accords de 7e par défaut (m7, maj7), d'après les guides de production */
+const g7=()=>{const g=G();return g.gk==='lofi'||(g.gk==='rap'&&/jazz/i.test(g.sn))};
 function genProg(){
   const L=S.surp??1,n=S.seq.length,rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));let q;
   for(let k=0;k<6;k++){
-    if(L<2){const P=L===0?PROGS[S.mode].slice(0,2):PROGS[S.mode],b=pick(P),s7=L===1&&Math.random()<.5;q=[];for(let j=0;j<n;j++)q.push({d:b[j%b.length],s7,len:1})}
+    if(L<2){const P=L===0?PROGS[S.mode].slice(0,2):PROGS[S.mode],b=pick(P),s7=g7()||L===1&&Math.random()<.5;q=[];for(let j=0;j<n;j++)q.push({d:b[j%b.length],s7,len:1})}
     else{q=[];for(let j=0;j<n;j++)q.push({d:j?rnd(1,6):0,s7:Math.random()<.7,len:pick([.5,1,1,2]),inv:Math.random()<.4?rnd(1,2):0});
       if(n>2&&Math.random()<.6){const j=rnd(1,n-1);q[j].k=S.key;q[j].m=fam(S.mode)==='maj'?'min':'maj'}}
     if(JSON.stringify(q.map(c=>c.d))!==JSON.stringify(S.seq.map(c=>c.d)))break}
@@ -825,8 +827,8 @@ function gen(){
   if(!S.lock.bpm)S.bpm=L===0?Math.round((g.b[0]+g.b[1])/2)+rnd(-2,2):L===1?rnd(g.b[0],g.b[1]):clamp(rnd(g.b[0]-10,g.b[1]+10),40,220);
   if(!S.lock.key){S.key=rnd(0,11);S.mode=L===0?g.m[0]:L===1?pick(g.m):pick(Object.keys(MODES))}
   if(!S.lock.prog){
-    if(L===0)S.seq=pick(PROGS[S.mode].slice(0,2)).map(d=>({d,s7:false,len:1}));
-    else if(L===1){const s7=Math.random()<.5;S.seq=pick(PROGS[S.mode]).map(d=>({d,s7,len:1}))}
+    if(L===0)S.seq=pick(PROGS[S.mode].slice(0,2)).map(d=>({d,s7:g7(),len:1}));
+    else if(L===1){const s7=g7()||Math.random()<.5;S.seq=pick(PROGS[S.mode]).map(d=>({d,s7,len:1}))}
     else{const n=rnd(3,6);S.seq=[];for(let j=0;j<n;j++)S.seq.push({d:j?rnd(1,6):0,s7:Math.random()<.7,len:pick([.5,1,1,2]),inv:Math.random()<.4?rnd(1,2):0});
       if(Math.random()<.6){const j=rnd(1,n-1);S.seq[j].k=S.key;S.seq[j].m=fam(S.mode)==='maj'?'min':'maj'}}
   }
@@ -1535,7 +1537,7 @@ function lvStruct(){
   st.s.forEach(([n,b],j)=>{if(cur<0&&bars<acc+b)cur=j;if(cur<0)acc+=b});
   const nx=cur>=0?acc+st.s[cur][1]-bars:0;
   return `<div class="lvst">${st.s.map(([n,b],j)=>`<button class="pill${j===cur?' full':''}" data-l="stp" data-j="${j}" aria-pressed="${j===cur}">${j===cur?(play?'▶ ':'● '):j<cur||cur<0?'✓ ':''}${esc(n)} ${b}</button>`).join('')}</div>
-   <div class="lvnx">${!play?'Structure type · '+esc(st.t):cur<0?'✓ Structure terminée':cur<st.s.length-1?`dans ${nx} mes. : <b>${esc(st.s[cur+1][0])}</b>`:`fin dans ${nx} mes.`}</div>`}
+   <div class="lvnx">${!play?'Structure type · '+esc(st.t)+(st.c?' · confiance '+st.c:''):cur<0?'✓ Structure terminée':cur<st.s.length-1?`dans ${nx} mes. : <b>${esc(st.s[cur+1][0])}</b>`:`fin dans ${nx} mes.`}</div>`}
 function liveRender(){const e=$('live');if(!e||!liveOn)return;
   const sq=S.seq,i=play&&playIdx>=0?playIdx:Math.min(lvSel,sq.length-1),c=sq[i],ch=chord(S.key,S.mode,c),od=ord(),n=od[(od.indexOf(i)+1)%od.length]??(i+1)%sq.length,nc=chord(S.key,S.mode,sq[n]);lvIx=i;
   const L=lvInstList();
