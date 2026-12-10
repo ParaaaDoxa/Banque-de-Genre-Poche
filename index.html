@@ -1132,7 +1132,7 @@ const fnBase=s=>String(s||'').replace(/♯/g,'#').replace(/♭/g,'b').normalize(
 function bankObj(x){const o={format:'poche-idee',v:1,name:String(x.name||''),created:+x.created||0,status:stOf(x),genre:String(x.genre||''),bpm:+x.bpm||null,half:!!x.half,
   key:String(x.key||''),keyIdx:Number.isInteger(x.keyIdx)?x.keyIdx:null,mode:MODES[x.mode]?x.mode:null,chords:String(x.chords||''),
   seq:Array.isArray(x.seq)?x.seq.map(cl):[],timbre:String(x.timbre||''),inst:String(x.inst||''),cons:String(x.cons||''),where:String(x.where||''),note:String(x.note||''),tags:tagsOf(x),
-  takes:takesOf(x).map((t,i)=>({inst:t.inst,instrument:INSTN[t.inst],dur:t.dur,bpm:t.bpm,synced:t.off!=null,shiftMs:Math.round(+t.shift||0),created:t.created,file:wavName(x,t,i)+'.wav'}))};
+  takes:takesOf(x).map((t,i)=>({inst:t.inst,instrument:INSTN[t.inst],dur:t.dur,bpm:t.bpm,synced:t.off!=null,shiftMs:Math.round(+t.shift||0),section:t.sec||null,created:t.created,file:wavName(x,t,i)+'.wav'}))};
   if(o.seq.length&&o.mode!=null&&o.keyIdx!=null)o.chordsDetail=o.seq.map(c=>{const ch=chord(o.keyIdx,o.mode,c);return {name:ch.name,rn:ch.rn,notes:ch.pcs.map(p=>NOTES[p]),midi:ch.midi,len:c.len}});
   if(Array.isArray(x.secs)&&x.secs.length&&o.mode!=null&&o.keyIdx!=null)o.sections=x.secs.map(c=>{const sk=Number.isInteger(c.k)?c.k:o.keyIdx,sm=MODES[c.m]?c.m:o.mode;return {name:String(c.n||''),bars:+c.bars||8,keyIdx:sk,mode:sm,key:NOTES[sk]+' '+MODES[sm].n,seq:(c.seq||[]).map(cl),chords:(c.seq||[]).map(q=>chord(sk,sm,cl(q)).name).join(' – ')}});
   return o}
@@ -1206,7 +1206,7 @@ let as=null,rec=null,pend=null,recTarget='',recMsgTxt='',loop0=0;
 const blobs={},players={};
 function recMsg(t){recMsgTxt=t;const e=$('recM');if(e)e.textContent=t}
 function wavName(x,t,i){const k=x?String(x.key||''):NOTES[S.key]+' '+MODES[S.mode].n,n=x?x.name:G().n;
-  return fnBase(n+' - '+INSTN[t.inst]+(i>0?' '+(i+1):'')+' - '+(t.bpm?Math.round(t.bpm)+'bpm':'')+' '+k)}
+  return fnBase(n+(t.sec?' - '+t.sec:'')+' - '+INSTN[t.inst]+(i>0?' '+(i+1):'')+' - '+(t.bpm?Math.round(t.bpm)+'bpm':'')+' '+k)}
 /* micro : l'artifact peut ne pas avoir le droit de l'ouvrir ; on passe alors par le dictaphone + clap */
 const micOK=(()=>{try{const p=document.permissionsPolicy||document.featurePolicy;return p&&p.allowsFeature?p.allowsFeature('microphone'):null}catch(e){return null}})();
 let micBlocked=micOK===false||!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder),tune=null,tkSrc=null;
@@ -1289,7 +1289,7 @@ async function recStart(live){
   catch(e){recMsg('◌ Micro refusé : autorise le micro pour Poche dans Chrome.');if(sync&&play)stop();renderJam();return}
   const mime=['audio/webm;codecs=opus','audio/mp4','audio/webm'].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'';
   let mr;try{mr=new MediaRecorder(st,Object.assign({audioBitsPerSecond:256000},mime?{mimeType:mime}:{}))}catch(e){st.getTracks().forEach(t=>t.stop());recMsg('◌ Enregistrement impossible sur ce navigateur.');return}
-  const r={mr,st,chunks:[],live:!!live,inst:live?(RINST[lvInst]?lvInst:'vln'):S.recInst==='uku'?'uku':'vln',sync,t0:performance.now(),off:null,bpm:Math.round(S.half?S.bpm/2:S.bpm)};
+  const r={mr,st,chunks:[],live:!!live,inst:live?(RINST[lvInst]?lvInst:'vln'):S.recInst==='uku'?'uku':'vln',sync,t0:performance.now(),off:null,bpm:Math.round(S.half?S.bpm/2:S.bpm),sec:live?lvSecN():null};
   mr.ondataavailable=e=>{if(e.data&&e.data.size)r.chunks.push(e.data)};
   mr.onstop=()=>recDone(r);
   mr.onstart=()=>{r.t0=performance.now();if(!sync||rec!==r)return;const acT=ac.currentTime;start();
@@ -1306,7 +1306,7 @@ function recStop(){const r=rec;if(!r)return;rec=null;r.t1=performance.now();clea
 function recDone(r){if(r.done)return;r.done=1;
   if(!r.chunks.length){recMsg('◌ Prise vide, rien n\'a été capté.');renderJam();if(liveOn)liveRender();return}
   const b=new Blob(r.chunks,{type:r.mr.mimeType||r.chunks[0].type||'audio/webm'});
-  if(r.live){const p={blob:b,inst:r.inst,dur:((r.t1||performance.now())-r.t0)/1000,off:r.sync&&r.off!=null?r.off:null,bpm:r.bpm,shift:0};
+  if(r.live){const p={blob:b,inst:r.inst,dur:((r.t1||performance.now())-r.t0)/1000,off:r.sync&&r.off!=null?r.off:null,bpm:r.bpm,shift:0,sec:r.sec||null};
     p.mime=String(b.type||'').split(';')[0].trim();p.url=URL.createObjectURL(b);lvTakes.push(p);renderJam();if(liveOn)liveRender();return}
   setPend({blob:b,inst:r.inst,dur:((r.t1||performance.now())-r.t0)/1000,off:r.sync&&r.off!=null?r.off:null,bpm:r.bpm});
   recMsg('Écoute, puis garde-la avec une idée.');S.open.rec=true;renderJam()}
@@ -1314,7 +1314,7 @@ function recDone(r){if(r.done)return;r.done=1;
 async function upTake(p){
   const m=p.mime||'',vt=/^(audio|video)\/(mp4|x-m4a|m4a)$/.test(m)?'video/mp4':/^(audio|video)\/webm$/.test(m)?'video/webm':'';
   const store='v',r=await as.upload(p.blob,{type:m||p.blob.type||'audio/webm'});
-  return {id:r.id,inst:p.inst,dur:Math.round(p.dur*10)/10,mime:m,store,off:p.off==null?null:Math.round(p.off*1000)/1000,shift:Math.round(+p.shift||0),bpm:p.bpm||null,created:Date.now()};
+  return {id:r.id,inst:p.inst,dur:Math.round(p.dur*10)/10,mime:m,store,off:p.off==null?null:Math.round(p.off*1000)/1000,shift:Math.round(+p.shift||0),bpm:p.bpm||null,sec:p.sec?String(p.sec).slice(0,40):null,created:Date.now()};
 }
 async function takeBlob(t){
   if(blobs[t.id])return blobs[t.id];
@@ -1342,7 +1342,7 @@ async function tuneSave(b){
   tune=null;recMsg('✓ Calage enregistré');renderJam();
 }
 function takesHtml(x){const tk=takesOf(x);if(!tk.length)return '';
-  return tk.map((t,i)=>`<div class="take"><div><b>${RINST[t.inst]} ${INSTN[t.inst]}${i?' '+(i+1):''}</b> · ${fmt(t.dur)}${t.off!=null?' · ⌖ calée'+(t.bpm?' à '+Math.round(t.bpm)+' BPM':'')+(+t.shift?' · '+msTxt(+t.shift):''):' · libre'}</div>
+  return tk.map((t,i)=>`<div class="take"><div><b>${t.sec?'🧩 '+esc(t.sec)+' · ':''}${RINST[t.inst]} ${INSTN[t.inst]}${i?' '+(i+1):''}</b> · ${fmt(t.dur)}${t.off!=null?' · ⌖ calée'+(t.bpm?' à '+Math.round(t.bpm)+' BPM':'')+(+t.shift?' · '+msTxt(+t.shift):''):' · libre'}</div>
     ${players[t.id]?`<audio controls preload="metadata" src="${esc(players[t.id])}"></audio>`:''}
     <div class="row">${players[t.id]?'':`<button data-a="tplay" data-t="${t.id}">▶ Écouter</button>`}${as&&Array.isArray(x.seq)&&x.seq.length>=2?`<button data-a="ttune" data-t="${t.id}">⌖ Caler</button>`:''}${dl?`<button data-a="twav" data-t="${t.id}">⬇ WAV</button>`:''}<button data-a="tdel" data-t="${t.id}" aria-label="Effacer cette prise">✕</button></div></div>`).join('')}
 async function playTake(t,b){
@@ -1568,10 +1568,13 @@ function lvSecsHtml(){if(!Array.isArray(S.secs)||!S.secs.length)return '';
 const lvDock=()=>lvDk||(lvDk=document.querySelector('.masc-dock'));
 function lvRecHtml(){const k=RINST[lvInst]?lvInst:'vln';
   return rec&&rec.live?`<button class="primary rec on" data-l="rstop">■ Stop prise · <span id="recT">${fmt((performance.now()-rec.t0)/1000)}</span></button>`
-   :`<button class="primary rec" data-l="rgo" ${rec?'disabled':''}>● Rec ${IEMO[k]}</button>${lvTakes.length?`<button data-l="panel">🎙 ${lvTakes.length} prise${lvTakes.length>1?'s':''} à garder</button>`:''}`}
+   :`<button class="primary rec" data-l="rgo" ${rec?'disabled':''}>● Rec ${IEMO[k]}</button>${lvTakes.length?`<button data-l="panel">🎙 ${lvTakes.length} prise${lvTakes.length>1?'s':''} à garder${lvSecN()?' · '+lvTakes.filter(p=>p.sec===lvSecN()).length+' en '+esc(lvSecN()):''}</button>`:''}`}
+/* V3.40.0 · chaque prise garde la section où elle a démarré */
+const lvSecN=()=>{if(Array.isArray(S.secs)&&S.secs[S.sec])return String(S.secs[S.sec].n);
+  const st=OPSTR[G().p];if(!st)return null;const bars=Math.floor(step/16);let acc=0;for(const [n,b] of st.s){if(bars<acc+b)return String(n);acc+=b}return null};
 function lvTakesHtml(){const dest=recTarget&&ideas.find(x=>x.id===recTarget);
   return `<div class="lvtk" role="dialog" aria-label="Prises de la session"><div class="lvtkh"><b>🎙 Prises de la session</b><button data-l="panel" aria-label="Fermer">✕</button></div>
-   ${lvTakes.map((p,j)=>`<div class="lvtkr"><span>${j+1}. ${IEMO[p.inst]||''} ${fmt(p.dur)}${p.off!=null?' · ⌖':''}</span><audio controls preload="metadata" src="${esc(p.url)}"></audio><button data-l="tkdel" data-i="${j}" aria-label="Jeter la prise ${j+1}">✕</button></div>`).join('')}
+   ${lvTakes.map((p,j)=>`<div class="lvtkr"><span>${j+1}. ${p.sec?'🧩 '+esc(p.sec)+' · ':''}${IEMO[p.inst]||''} ${fmt(p.dur)}${p.off!=null?' · ⌖':''}</span><audio controls preload="metadata" src="${esc(p.url)}"></audio><button data-l="tkdel" data-i="${j}" aria-label="Jeter la prise ${j+1}">✕</button></div>`).join('')}
    <div class="legend">${dest?'Rangées dans « '+esc(dest.name)+' »':'Rangées dans une nouvelle idée avec les réglages actuels'} · 8 prises max par idée.</div>
    <button class="primary" data-l="tkkeep">💾 Garder ${lvTakes.length>1?'les '+lvTakes.length+' prises':'la prise'}</button></div>`}
 async function lvKeep(btn){if(!lvTakes.length||!as)return;
