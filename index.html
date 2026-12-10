@@ -309,7 +309,7 @@ body{padding-bottom:calc(82px + env(safe-area-inset-bottom))}
 /* V3.48.5 · Je joue sur : place de l'accord dans la suite */
 .qpos{font:700 13px var(--mono);border:1.5px solid var(--line);border-radius:6px;padding:0 5px;margin-left:4px;vertical-align:2px;white-space:nowrap}.fnum{font:700 12px var(--mono);opacity:.75}
 /* V3.48.12 · Jam statique : le nom, la flèche et le fennec ne bougent plus ; la zone des tuiles garde sa hauteur */
-@media (orientation:landscape){#live .lvtop .lvch{flex:none;min-width:min(calc(var(--lvn,6) * 1ch),48vw);white-space:nowrap}#live .lvtop .lvnext{min-width:calc((var(--lvn,6) + 2) * 1ch)}
+@media (orientation:landscape){#live .lvl>.lvtop{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr) 96px;align-items:center;gap:12px;overflow:hidden}#live .lvl>.lvtop>.lvch,#live .lvl>.lvtop>.lvnext{min-width:0;white-space:nowrap;overflow:hidden}#live .lvl>.lvtop>.lvmasc{min-width:0;width:96px}
  /* zone instrument | tuiles : mêmes colonnes et même hauteur quel que soit l'instrument */
  #live .lvl>.lvmid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,42%);gap:12px;flex:1 1 0;min-height:150px;align-items:stretch}
  #live .lvl>.lvmid>.lvpos,#live .lvl>.lvmid>.legend{width:auto;min-width:0;margin:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
@@ -1568,7 +1568,12 @@ function lvStruct(){
   return `<div class="lvst">${st.s.map(([n,b],j)=>`<button class="pill${j===cur?' full':''}" data-l="stp" data-j="${j}" aria-pressed="${j===cur}">${j===cur?(play?'▶ ':'● '):j<cur||cur<0?'✓ ':''}${esc(n)} ${b}</button>`).join('')}</div>
    <div class="lvnx">${!play?'Structure type · '+esc(st.t)+(st.c?' · confiance '+st.c:''):cur<0?'✓ Structure terminée':cur<st.s.length-1?`dans ${nx} mes. : <b>${esc(st.s[cur+1][0])}</b>`:`fin dans ${nx} mes.`}</div>`}
 /* V3.48.12 · Jam plus statique : largeur fixe = nom d'accord le plus long du morceau (toutes sections) */
-function lvMaxN(){let m=4;const add=(sq,k,md)=>(sq||[]).forEach(x=>{try{m=Math.max(m,[...chord(k,md,x).name].length)}catch(e){}});add(S.seq,S.key,S.mode);if(Array.isArray(S.secs))S.secs.forEach(c=>add(c.seq,Number.isInteger(c.k)?c.k:S.key,MODES[c.m]?c.m:S.mode));return Math.min(m,10)}
+function lvLong(){let m='Am';const add=(sq,k,md)=>(sq||[]).forEach(x=>{try{const n=chord(k,md,x).name;if([...n].length>[...m].length)m=n}catch(e){}});add(S.seq,S.key,S.mode);if(Array.isArray(S.secs))S.secs.forEach(c=>add(c.seq,Number.isInteger(c.k)?c.k:S.key,MODES[c.m]?c.m:S.mode));return m}
+function lvMaxN(){return Math.min([...lvLong()].length,10)}
+/* taille du nom et de l'accord suivant : calculée sur le nom le plus long du morceau, donc fixe pendant le jeu */
+function lvFit(){const top=document.querySelector('#live .lvtop');if(!top)return;const L=lvLong();
+  [[top.querySelector('.lvch'),L],[$('lvNext'),'→ '+L]].forEach(([e,t])=>{if(!e)return;e.style.fontSize='';const w=e.clientWidth;if(!w)return;const pr=e.cloneNode(false);pr.removeAttribute('id');pr.textContent=t;pr.style.cssText='position:absolute;left:0;top:0;visibility:hidden;width:max-content;min-width:0;max-width:none;overflow:visible;font-size:'+getComputedStyle(e).fontSize;top.appendChild(pr);const pw=pr.scrollWidth,fs=parseFloat(getComputedStyle(e).fontSize);pr.remove();if(pw>w)e.style.fontSize=Math.max(14,Math.floor(fs*w/pw))+'px'})}
+addEventListener('resize',()=>{if(liveOn)lvFit()});
 function liveRender(){const e=$('live');if(!e||!liveOn)return;
   const sq=S.seq,i=play&&playIdx>=0?playIdx:Math.min(lvSel,sq.length-1),c=sq[i],ch=chord(S.key,S.mode,c),od=ord(),n=od[(od.indexOf(i)+1)%od.length]??(i+1)%sq.length,nc=chord(S.key,S.mode,sq[n]);lvIx=i;
   const L=lvInstList();
@@ -1591,7 +1596,7 @@ function liveRender(){const e=$('live');if(!e||!liveOn)return;
     <div class="lvrow"><button data-l="hits" data-v="-1" ${(c.hits||1)<=1?'disabled':''} aria-label="Moins de frappes">−</button><div class="val">${(c.hits||1)===1?'1 · tenu':c.hits+'×'}</div><button data-l="hits" data-v="1" ${(c.hits||1)>=8?'disabled':''} aria-label="Plus de frappes">＋</button></div>
     <button class="tg" data-l="ori" aria-pressed="${!S.lvFree}">${S.lvFree?'☐':'☑'} Paysage forcé</button>`:''}
     </div><div class="lvbot"><div id="lvSt">${lvStruct()}</div><div class="lvmu" id="lvMu">${lvMuHtml()}</div><div id="lvSr">${lvRoles()}</div></div><button class="lvx" data-l="out" aria-label="Sortir du Jam">✕ Sortir</button>${lvPanel&&(lvTakes.length||lvPSec)?lvTakesHtml():''}`;
-  const sl=$('lvMasc'),dk=lvDock();if(sl&&dk){if(dk.parentElement!==sl)sl.appendChild(dk);if(!lvRaf)lvRaf=requestAnimationFrame(lvWalk)}}
+  const sl=$('lvMasc'),dk=lvDock();if(sl&&dk){if(dk.parentElement!==sl)sl.appendChild(dk);if(!lvRaf)lvRaf=requestAnimationFrame(lvWalk)}lvFit()}
 /* V3.44.0 · sections de la structure type touchables : décalage en mesures */
 let stOff=0;
 let lvTakes=[],lvPanel=false,lvLoop=false,lvDk=null,lvAf=false;
