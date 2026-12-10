@@ -1557,7 +1557,7 @@ function liveRender(){const e=$('live');if(!e||!liveOn)return;
     <div class="lab" style="padding:0">Frappes par mesure</div>
     <div class="lvrow"><button data-l="hits" data-v="-1" ${(c.hits||1)<=1?'disabled':''} aria-label="Moins de frappes">−</button><div class="val">${(c.hits||1)===1?'1 · tenu':c.hits+'×'}</div><button data-l="hits" data-v="1" ${(c.hits||1)>=8?'disabled':''} aria-label="Plus de frappes">＋</button></div>
     <button class="tg" data-l="ori" aria-pressed="${!S.lvFree}">${S.lvFree?'☐':'☑'} Paysage forcé</button>`:''}
-    </div><div class="lvbot"><div id="lvSt">${lvStruct()}</div><div class="lvmu" id="lvMu">${lvMuHtml()}</div><div id="lvSr">${lvRoles()}</div></div><button class="lvx" data-l="out" aria-label="Sortir du Jam">✕ Sortir</button>${lvPanel&&lvTakes.length?lvTakesHtml():''}`;
+    </div><div class="lvbot"><div id="lvSt">${lvStruct()}</div><div class="lvmu" id="lvMu">${lvMuHtml()}</div><div id="lvSr">${lvRoles()}</div></div><button class="lvx" data-l="out" aria-label="Sortir du Jam">✕ Sortir</button>${lvPanel&&(lvTakes.length||lvPSec)?lvTakesHtml():''}`;
   const sl=$('lvMasc'),dk=lvDock();if(sl&&dk){if(dk.parentElement!==sl)sl.appendChild(dk);if(!lvRaf)lvRaf=requestAnimationFrame(lvWalk)}}
 let lvTakes=[],lvPanel=false,lvLoop=false,lvDk=null,lvAf=false;
 /* V3.38.0 · Jam : le fennec marche plus vite, fait demi-tour aux bords, et parfois (au hasard) quand l'accord change */
@@ -1579,15 +1579,19 @@ function lvRecHtml(){const k=RINST[lvInst]?lvInst:'vln';
 /* V3.42.0 · par section : accords et rythme à couper ou remettre (mémorisé par nom de section) */
 const secMu=()=>{const n=lvSecN();return n&&S.mute&&S.mute[n]||{}};
 function lvMuHtml(){const n=lvSecN();if(!n)return '';const m=secMu();
-  return `<span class="lvmul">🧩 ${esc(n)} :</span><button class="tg" data-l="mu" data-k="a" aria-pressed="${!m.a}">${m.a?'☐':'☑'} 🎹 Accords</button>${S.drums?`<button class="tg" data-l="mu" data-k="r" aria-pressed="${!m.r}">${m.r?'☐':'☑'} 🥁 Rythme</button>`:''}`}
+  return `<span class="lvmul">🧩 ${esc(n)} :</span><button class="tg" data-l="mu" data-k="a" aria-pressed="${!m.a}">${m.a?'☐':'☑'} 🎹 Accords</button>${S.drums?`<button class="tg" data-l="mu" data-k="r" aria-pressed="${!m.r}">${m.r?'☐':'☑'} 🥁 Rythme</button>`:''}${(()=>{const k=lvSecTk(n);return k.s.length+k.g.length?`<button class="tg" data-l="sectk" aria-label="Prises de ${esc(n)}">🎙 ${k.s.length+k.g.length}</button>`:''})()}`}
+/* V3.43.0 · prises d'une section : celles de la session + celles déjà gardées dans l'idée en cours */
+let lvPSec=null;const lvUrl={};
+const lvSecTk=n=>{const x=recTarget&&ideas.find(y=>y.id===recTarget);return {s:lvTakes.map((p,j)=>[p,j]).filter(([p])=>p.sec===n),g:x?takesOf(x).filter(t=>t.sec===n):[]}};
 /* V3.40.0 · chaque prise garde la section où elle a démarré */
 const lvSecN=()=>{if(Array.isArray(S.secs)&&S.secs[S.sec])return String(S.secs[S.sec].n);
   const st=OPSTR[G().p];if(!st)return null;const bars=Math.floor(step/16);let acc=0;for(const [n,b] of st.s){if(bars<acc+b)return String(n);acc+=b}return null};
-function lvTakesHtml(){const dest=recTarget&&ideas.find(x=>x.id===recTarget);
-  return `<div class="lvtk" role="dialog" aria-label="Prises de la session"><div class="lvtkh"><b>🎙 Prises de la session</b><button data-l="panel" aria-label="Fermer">✕</button></div>
-   ${lvTakes.map((p,j)=>`<div class="lvtkr"><span>${j+1}. ${p.sec?'🧩 '+esc(p.sec)+' · ':''}${IEMO[p.inst]||''} ${fmt(p.dur)}${p.off!=null?' · ⌖':''}</span><audio controls preload="metadata" src="${esc(p.url)}"></audio><button data-l="tkdel" data-i="${j}" aria-label="Jeter la prise ${j+1}">✕</button></div>`).join('')}
-   <div class="legend">${dest?'Rangées dans « '+esc(dest.name)+' »':'Rangées dans une nouvelle idée avec les réglages actuels'} · 8 prises max par idée.</div>
-   <button class="primary" data-l="tkkeep">💾 Garder ${lvTakes.length>1?'les '+lvTakes.length+' prises':'la prise'}</button></div>`}
+function lvTakesHtml(){const dest=recTarget&&ideas.find(x=>x.id===recTarget),k=lvPSec?lvSecTk(lvPSec):{s:lvTakes.map((p,j)=>[p,j]),g:[]};
+  return `<div class="lvtk" role="dialog" aria-label="Prises"><div class="lvtkh"><b>🎙 ${lvPSec?'Prises de « '+esc(lvPSec)+' »':'Prises de la session'}</b><button data-l="panel" aria-label="Fermer">✕</button></div>
+   ${k.g.map(t=>`<div class="lvtkr"><span>💾 ${RINST[t.inst]||''} ${fmt(t.dur)}${t.off!=null?' · ⌖':''}</span>${lvUrl[t.id]?`<audio controls autoplay preload="metadata" src="${esc(lvUrl[t.id])}"></audio>`:`<button data-l="tkg" data-id="${esc(t.id)}">▶ Écouter</button>`}</div>`).join('')}
+   ${k.s.map(([p,j])=>`<div class="lvtkr"><span>${j+1}. ${p.sec&&!lvPSec?'🧩 '+esc(p.sec)+' · ':''}${IEMO[p.inst]||''} ${fmt(p.dur)}${p.off!=null?' · ⌖':''}</span><audio controls preload="metadata" src="${esc(p.url)}"></audio><button data-l="tkdel" data-i="${j}" aria-label="Jeter la prise ${j+1}">✕</button></div>`).join('')}
+   ${k.s.length?`<div class="legend">${dest?'Rangées dans « '+esc(dest.name)+' »':'Rangées dans une nouvelle idée avec les réglages actuels'} · 8 prises max par idée.</div>
+   <button class="primary" data-l="tkkeep">💾 Garder ${lvTakes.length>1?'les '+lvTakes.length+' prises':'la prise'}</button>`:''}${k.g.length?'<div class="legend">💾 = déjà gardée dans « '+esc(dest.name)+' »</div>':''}</div>`}
 async function lvKeep(btn){if(!lvTakes.length||!as)return;
   const dest=recTarget?ideas.find(x=>x.id===recTarget):null,room=8-(dest?takesOf(dest).length:0);
   if(lvTakes.length>room){toast('◌ 8 prises max par idée : jette-en '+(lvTakes.length-room));return}
@@ -1635,7 +1639,9 @@ function liveClick(ev){const b=ev.target.closest('button');if(!b)return;const a=
   else if(a==='opT')S.opT=+b.dataset.i;
   else if(a==='rgo'){S.recSync=true;lvPanel=false;recStart(true);return}
   else if(a==='rstop'){recStop();return}
-  else if(a==='panel')lvPanel=!lvPanel;
+  else if(a==='panel'){lvPanel=!lvPanel;lvPSec=null}
+  else if(a==='sectk'){lvPSec=lvSecN();lvPanel=true}
+  else if(a==='tkg'){const x=recTarget&&ideas.find(y=>y.id===recTarget),t=x&&takesOf(x).find(y=>y.id===b.dataset.id);if(!t)return;b.disabled=true;b.textContent='⏳';takeBlob(t).then(bl=>{lvUrl[t.id]=URL.createObjectURL(bl);liveRender()}).catch(()=>{b.textContent='◌ Introuvable'});return}
   else if(a==='lpmode')lvLoop=!lvLoop;
   else if(a==='sec'){const j=+b.dataset.i;if(dbl('l'+j))secLoop(j);else{secGo(j);secSteps=0;realign()}renderJam()}
   else if(a==='afold'){lvAf=!lvAf}
@@ -1647,7 +1653,7 @@ function liveClick(ev){const b=ev.target.closest('button');if(!b)return;const a=
   else if(a==='frx')lvFr=false;
   else if(a==='tkon'){const c=S.secs&&S.secs[S.sec],t=+b.dataset.t;if(!c||!(t>=1&&t<=4))return;tkSet(c,t,'on',!tkGet(c,t).on)}
   else if(a==='lp'){const j=+b.dataset.i,cur=ord(),all=cur.length===sq.length;let l=all?[]:cur.slice();l=l.includes(j)?l.filter(x=>x!==j):l.concat(j);S.lp=l.length===sq.length?[]:l}
-  else if(a==='tkdel'){if(!b.dataset.c){b.dataset.c=1;b.textContent='Sûr ?';return}const p=lvTakes.splice(+b.dataset.i,1)[0];if(p)URL.revokeObjectURL(p.url);if(!lvTakes.length)lvPanel=false}
+  else if(a==='tkdel'){if(!b.dataset.c){b.dataset.c=1;b.textContent='Sûr ?';return}const p=lvTakes.splice(+b.dataset.i,1)[0];if(p)URL.revokeObjectURL(p.url);if(!lvTakes.length&&!lvPSec)lvPanel=false}
   else if(a==='tkkeep'){lvKeep(b);return}
   save();liveRender()}
 $('nL').onclick=liveOpen;
