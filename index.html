@@ -173,7 +173,7 @@ ol.plan{margin:4px 0 0;padding-left:22px}ol.plan li{margin:2px 0}
 #live .lvtiles{display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start;flex:1}#live .lvtiles button{min-height:48px;font:700 18px var(--mono);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px 10px}#live .lvtiles small{font:400 12px var(--mono);color:var(--dim)}
 #live .lvtiles .tg[aria-pressed="true"] small{color:inherit}
 #live .lvtiles .lvout{opacity:.45;border-style:dashed}#live .lvtiles .lvlp{min-height:48px;font-size:15px;font-weight:600}#live .lvtiles .lvlp.on{border:2px solid var(--ink)}
-#live .lvst{display:flex;flex-wrap:wrap;gap:4px}#live .lvst .pill{font-size:13px;padding:2px 8px}#live .lvst .pill.full{font-size:14px}#live .lvnx{font-size:14px;color:var(--dim);margin-top:2px}#live .lvnx b{color:var(--ink)}
+#live .lvst{display:flex;flex-wrap:wrap;gap:4px}#live .lvst .pill{font-size:13px;padding:2px 10px;min-height:40px;background:#000;color:#f0f0f0;border:1.5px solid #6E6E6E;border-radius:999px}#live .lvst .pill.full{font-size:14px;background:#f0f0f0;color:#000;border-color:#f0f0f0}#live .lvnx{font-size:14px;color:var(--dim);margin-top:2px}#live .lvnx b{color:var(--ink)}
 #live .lvsr{background:#000;color:#f0f0f0;border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;gap:6px;font:600 15px var(--mono);margin-top:4px}
 #live .lvsrh{font-size:18px;font-weight:700;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline}#live .lvsrh span{font-size:13px;font-weight:600;color:#A8A8A8}
 #live .sycs,.sycs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:6px}
@@ -1531,10 +1531,10 @@ function lvStruct(){
   if(Array.isArray(S.secs)&&S.secs.length){const c=S.secs[S.sec],rest=Math.max(0,c.bars-Math.floor(secSteps/16));
     return `${lvFrise()}
      <div class="lvnx">${S.secMode==='stay'?'⟲ Reste sur <b>'+esc(c.n)+'</b>':!play?'⇉ Enchaîne les sections':S.secs.length>1?`dans ${rest} mes. : <b>${esc(S.secs[(S.sec+1)%S.secs.length].n)}</b>`:''}</div>`}
-  const st=OPSTR[G().p];if(!st)return '';const bars=Math.floor(step/16);let acc=0,cur=-1;
+  const st=OPSTR[G().p];if(!st)return '';const bars=Math.floor(step/16)+stOff;let acc=0,cur=-1;
   st.s.forEach(([n,b],j)=>{if(cur<0&&bars<acc+b)cur=j;if(cur<0)acc+=b});
   const nx=cur>=0?acc+st.s[cur][1]-bars:0;
-  return `<div class="lvst">${st.s.map(([n,b],j)=>`<span class="pill${j===cur?' full':''}">${j===cur?'▶ ':j<cur||cur<0?'✓ ':''}${esc(n)} ${b}</span>`).join('')}</div>
+  return `<div class="lvst">${st.s.map(([n,b],j)=>`<button class="pill${j===cur?' full':''}" data-l="stp" data-j="${j}" aria-pressed="${j===cur}">${j===cur?(play?'▶ ':'● '):j<cur||cur<0?'✓ ':''}${esc(n)} ${b}</button>`).join('')}</div>
    <div class="lvnx">${!play?'Structure type · '+esc(st.t):cur<0?'✓ Structure terminée':cur<st.s.length-1?`dans ${nx} mes. : <b>${esc(st.s[cur+1][0])}</b>`:`fin dans ${nx} mes.`}</div>`}
 function liveRender(){const e=$('live');if(!e||!liveOn)return;
   const sq=S.seq,i=play&&playIdx>=0?playIdx:Math.min(lvSel,sq.length-1),c=sq[i],ch=chord(S.key,S.mode,c),od=ord(),n=od[(od.indexOf(i)+1)%od.length]??(i+1)%sq.length,nc=chord(S.key,S.mode,sq[n]);lvIx=i;
@@ -1559,6 +1559,8 @@ function liveRender(){const e=$('live');if(!e||!liveOn)return;
     <button class="tg" data-l="ori" aria-pressed="${!S.lvFree}">${S.lvFree?'☐':'☑'} Paysage forcé</button>`:''}
     </div><div class="lvbot"><div id="lvSt">${lvStruct()}</div><div class="lvmu" id="lvMu">${lvMuHtml()}</div><div id="lvSr">${lvRoles()}</div></div><button class="lvx" data-l="out" aria-label="Sortir du Jam">✕ Sortir</button>${lvPanel&&(lvTakes.length||lvPSec)?lvTakesHtml():''}`;
   const sl=$('lvMasc'),dk=lvDock();if(sl&&dk){if(dk.parentElement!==sl)sl.appendChild(dk);if(!lvRaf)lvRaf=requestAnimationFrame(lvWalk)}}
+/* V3.44.0 · sections de la structure type touchables : décalage en mesures */
+let stOff=0;
 let lvTakes=[],lvPanel=false,lvLoop=false,lvDk=null,lvAf=false;
 /* V3.38.0 · Jam : le fennec marche plus vite, fait demi-tour aux bords, et parfois (au hasard) quand l'accord change */
 let lvX=0,lvDir=1,lvRaf=0,lvT=0,lvF='';
@@ -1585,7 +1587,7 @@ let lvPSec=null;const lvUrl={};
 const lvSecTk=n=>{const x=recTarget&&ideas.find(y=>y.id===recTarget);return {s:lvTakes.map((p,j)=>[p,j]).filter(([p])=>p.sec===n),g:x?takesOf(x).filter(t=>t.sec===n):[]}};
 /* V3.40.0 · chaque prise garde la section où elle a démarré */
 const lvSecN=()=>{if(Array.isArray(S.secs)&&S.secs[S.sec])return String(S.secs[S.sec].n);
-  const st=OPSTR[G().p];if(!st)return null;const bars=Math.floor(step/16);let acc=0;for(const [n,b] of st.s){if(bars<acc+b)return String(n);acc+=b}return null};
+  const st=OPSTR[G().p];if(!st)return null;const bars=Math.floor(step/16)+stOff;let acc=0;for(const [n,b] of st.s){if(bars<acc+b)return String(n);acc+=b}return null};
 function lvTakesHtml(){const dest=recTarget&&ideas.find(x=>x.id===recTarget),k=lvPSec?lvSecTk(lvPSec):{s:lvTakes.map((p,j)=>[p,j]),g:[]};
   return `<div class="lvtk" role="dialog" aria-label="Prises"><div class="lvtkh"><b>🎙 ${lvPSec?'Prises de « '+esc(lvPSec)+' »':'Prises de la session'}</b><button data-l="panel" aria-label="Fermer">✕</button></div>
    ${k.g.map(t=>`<div class="lvtkr"><span>💾 ${RINST[t.inst]||''} ${fmt(t.dur)}${t.off!=null?' · ⌖':''}</span>${lvUrl[t.id]?`<audio controls autoplay preload="metadata" src="${esc(lvUrl[t.id])}"></audio>`:`<button data-l="tkg" data-id="${esc(t.id)}">▶ Écouter</button>`}</div>`).join('')}
@@ -1645,6 +1647,7 @@ function liveClick(ev){const b=ev.target.closest('button');if(!b)return;const a=
   else if(a==='lpmode')lvLoop=!lvLoop;
   else if(a==='sec'){const j=+b.dataset.i;if(dbl('l'+j))secLoop(j);else{secGo(j);secSteps=0;realign()}renderJam()}
   else if(a==='afold'){lvAf=!lvAf}
+  else if(a==='stp'){const st=OPSTR[G().p],j=+b.dataset.j;if(!st||!st.s[j])return;stOff=st.s.slice(0,j).reduce((t,x)=>t+x[1],0);if(play)realign();else step=0}
   else if(a==='mu'){const n=lvSecN(),k=b.dataset.k;if(!n||!'ar'.includes(k))return;S.mute=S.mute&&typeof S.mute==='object'?S.mute:{};const m=Object.assign({},S.mute[n]);m[k]=!m[k];if(!m.a&&!m.r)delete S.mute[n];else S.mute[n]=m}
   else if(a==='ori'){S.lvFree=!S.lvFree;try{if(S.lvFree)screen.orientation.unlock();else screen.orientation.lock('landscape').catch(()=>{})}catch(x){}save()}
   else if(a==='lpall'){S.lp=[];lvLoop=false}
