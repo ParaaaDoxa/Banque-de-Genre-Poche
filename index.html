@@ -308,6 +308,17 @@ body{padding-bottom:calc(82px + env(safe-area-inset-bottom))}
 #v-jam .drf{margin-top:6px;min-height:44px;padding-top:0;padding-bottom:0}
 /* V3.48.5 · Je joue sur : place de l'accord dans la suite */
 .qpos{font:700 13px var(--mono);border:1.5px solid var(--line);border-radius:6px;padding:0 5px;margin-left:4px;vertical-align:2px;white-space:nowrap}.fnum{font:700 12px var(--mono);opacity:.75}
+/* V3.48.12 · Jam statique : le nom, la flèche et le fennec ne bougent plus ; la zone des tuiles garde sa hauteur */
+@media (orientation:landscape){#live .lvtop .lvch{flex:none;min-width:min(calc(var(--lvn,6) * 1ch),48vw);white-space:nowrap}#live .lvtop .lvnext{min-width:calc((var(--lvn,6) + 2) * 1ch)}
+ /* zone instrument | tuiles : mêmes colonnes et même hauteur quel que soit l'instrument */
+ #live .lvl>.lvmid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,42%);gap:12px;flex:1 1 0;min-height:150px;align-items:stretch}
+ #live .lvl>.lvmid>.lvpos,#live .lvl>.lvmid>.legend{width:auto;min-width:0;margin:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+ #live .lvl>.lvmid>.lvpos.uku svg{width:auto;max-width:100%;height:100%;max-height:100%}
+ #live .lvl>.lvmid>.lvpos.op>.op1{width:100%}#live .lvl>.lvmid>.lvpos.op .opk{margin:0}
+ #live .lvl>.lvmid>.lvtiles{overflow-y:auto;min-height:0;align-content:flex-start}}
+/* portrait (ex. retour dans l'appli après le plein écran) : le nom tient dans l'écran, flèche + fennec dessous, tuiles en pleine largeur */
+@media (orientation:portrait){#live .lvl>.lvtop{flex-wrap:wrap;row-gap:4px}#live .lvtop .lvch{flex:0 0 100%;white-space:nowrap;overflow:hidden;font-size:min(clamp(40px,9vh,96px),calc((100vw - 140px) / (var(--lvn,6) * .62)))}#live .lvtop .lvnext{min-width:calc((var(--lvn,6) + 2) * 1ch)}#live .lvtop .lvmasc{flex:1}#live .lvmid{flex-direction:column}#live .lvmid>*{width:100%}#live .lvtiles{min-height:calc(2 * 48px + 6px)}}
+body.lvlost #live{padding-top:72px}#lvFs .lfs{display:none}@media (max-width:400px){#lvFs .lfl{display:none}#lvFs .lfs{display:inline}}body #lvFs{white-space:nowrap;max-width:calc(100vw - 130px);left:auto;right:max(10px,env(safe-area-inset-right));transform:none;padding:0 14px;overflow:hidden;text-overflow:ellipsis}
 /* V3.48.3 · aucun texte ne déborde de son cadre */
 nav{gap:6px;padding-left:10px;padding-right:10px}nav button{min-width:0;padding:0 4px;overflow:hidden}
 #jtabs button{min-width:0;padding-left:2px;padding-right:2px;overflow:hidden}
@@ -1556,11 +1567,13 @@ function lvStruct(){
   const nx=cur>=0?acc+st.s[cur][1]-bars:0;
   return `<div class="lvst">${st.s.map(([n,b],j)=>`<button class="pill${j===cur?' full':''}" data-l="stp" data-j="${j}" aria-pressed="${j===cur}">${j===cur?(play?'▶ ':'● '):j<cur||cur<0?'✓ ':''}${esc(n)} ${b}</button>`).join('')}</div>
    <div class="lvnx">${!play?'Structure type · '+esc(st.t)+(st.c?' · confiance '+st.c:''):cur<0?'✓ Structure terminée':cur<st.s.length-1?`dans ${nx} mes. : <b>${esc(st.s[cur+1][0])}</b>`:`fin dans ${nx} mes.`}</div>`}
+/* V3.48.12 · Jam plus statique : largeur fixe = nom d'accord le plus long du morceau (toutes sections) */
+function lvMaxN(){let m=4;const add=(sq,k,md)=>(sq||[]).forEach(x=>{try{m=Math.max(m,[...chord(k,md,x).name].length)}catch(e){}});add(S.seq,S.key,S.mode);if(Array.isArray(S.secs))S.secs.forEach(c=>add(c.seq,Number.isInteger(c.k)?c.k:S.key,MODES[c.m]?c.m:S.mode));return Math.min(m,10)}
 function liveRender(){const e=$('live');if(!e||!liveOn)return;
   const sq=S.seq,i=play&&playIdx>=0?playIdx:Math.min(lvSel,sq.length-1),c=sq[i],ch=chord(S.key,S.mode,c),od=ord(),n=od[(od.indexOf(i)+1)%od.length]??(i+1)%sq.length,nc=chord(S.key,S.mode,sq[n]);lvIx=i;
   const L=lvInstList();
   e.innerHTML=`<div class="lvl">
-    <div class="lvtop"><div class="lvch">${esc(ch.name)}</div><div class="lvnext" id="lvNext">→ ${esc(nc.name)}</div><div class="lvmasc" id="lvMasc"></div></div>
+    <div class="lvtop" style="--lvn:${lvMaxN()}"><div class="lvch">${esc(ch.name)}</div><div class="lvnext" id="lvNext">→ ${esc(nc.name)}</div><div class="lvmasc" id="lvMasc"></div></div>
     <div class="lvbeat"><span id="lvDots">${'○ '.repeat(4)}</span><span id="lvBar">${lenTxt2(c.len)}</span><span id="lvTour">${play?'':'■ à l\'arrêt'}</span></div>
     <div class="lvmid">${lvPos(ch,c)}<div class="lvtiles">${sq.map((x,j)=>{const inL=od.includes(j),part=od.length<sq.length;return `<button class="tg${part&&!inL?' lvout':''}" data-l="${lvLoop?'lp':'sel'}" data-i="${j}" aria-pressed="${lvLoop?inL:j===i}">${lvLoop?(inL?'⟲ ':'○ '):j===i?(play?'▶ ':'● '):part&&inL?'⟲ ':''}${esc(chord(S.key,S.mode,x).name)}<small>${lenTxt2(x.len)}${(x.hits||1)>1?' · '+x.hits+'×':''}</small></button>`}).join('')}
       ${od.length<sq.length&&!lvLoop?'<button class="lvlp on" data-l="lpall">✕ Déboucler</button>':''}<button class="lvlp${lvLoop?' on':''}" data-l="lpmode" aria-pressed="${lvLoop}">${lvLoop?'✓ Valider la partie':od.length<sq.length?'🔁 Changer la partie':'🔁 Boucler une partie'}</button>
@@ -1638,8 +1651,8 @@ async function liveOpen(){liveOn=true;lvSel=sel>=0?sel:0;let e=$('live');
   lvFull()}
 /* V3.35.0 · retour dans l'appli pendant le Jam : Android a quitté le plein écran et le paysage ; on propose d'y revenir (il faut un toucher) */
 async function lvFull(){lvFsBtn(false);try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen({navigationUI:'hide'});if(!S.lvFree)await screen.orientation.lock('landscape')}catch(x){}const e=$('live');if(e)e.scrollTop=0}
-function lvFsBtn(on){let b=$('lvFs');if(!on){if(b)b.remove();return}if(b||!liveOn)return;
-  b=document.createElement('button');b.id='lvFs';b.className='primary';b.textContent='⤢ Revenir au Jam plein écran';b.onclick=lvFull;document.body.appendChild(b)}
+function lvFsBtn(on){let b=$('lvFs');if(!on){document.body.classList.remove('lvlost');if(b)b.remove();return}if(b||!liveOn)return;
+  document.body.classList.add('lvlost');b=document.createElement('button');b.id='lvFs';b.className='primary';b.innerHTML='⤢ <span class="lfl">Revenir en plein écran</span><span class="lfs">Plein écran</span>';b.setAttribute('aria-label','Revenir en plein écran');b.onclick=lvFull;document.body.appendChild(b)}
 function lvLost(){if(liveOn&&!document.fullscreenElement){const e=$('live');if(e)e.scrollTop=0;window.scrollTo(0,0);lvFsBtn(true)}}
 document.addEventListener('fullscreenchange',()=>setTimeout(lvLost,300));
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(lvLost,300)});
