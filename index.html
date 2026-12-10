@@ -323,6 +323,8 @@ body.lvlost #live{padding-top:56px}body #lvFs{background:#000;color:#f0f0f0;bord
 header .hnew{flex:none;min-width:40px;min-height:40px;padding:0 6px;font-size:22px;line-height:1;display:inline-flex;align-items:center;justify-content:center}
 .nvx{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px}.nvxb{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:16px;max-width:420px;width:100%;display:flex;flex-direction:column;gap:10px}.nvxb h2{margin:0;font-size:20px}.nvxb p{margin:0;color:var(--dim)}.nvxb button{min-height:48px;width:100%;text-align:center;justify-content:center}
 @media (max-width:390px){header .hnew{min-width:34px;font-size:19px;padding:0 3px}}
+/* V3.51.1 · barre du bas au-dessus des onglets : le badge du Carnet n'est plus caché */
+body>nav{z-index:4}
 /* V3.48.3 · aucun texte ne déborde de son cadre */
 nav{gap:6px;padding-left:10px;padding-right:10px}nav button{min-width:0;padding:0 4px;overflow:hidden}
 #jtabs button{min-width:0;padding-left:2px;padding-right:2px;overflow:hidden}
@@ -1171,8 +1173,9 @@ async function del(id){
   if(local){ideas=ideas.filter(x=>x.id!==id);saveLocal();list();return}
   try{await db.collection('ideas').doc(id).delete()}catch(e){note('Suppression impossible, réessaie.')}
 }
+let blankAfter=false;
 function openIdea(x){
-  editing=x;$('sheet').classList.remove('hide');
+  blankAfter=false;editing=x;$('sheet').classList.remove('hide');
   $('fTitle').textContent=x.created?'Modifier l\'idée':'Garder l\'idée';
   $('recap').textContent=x.genre?summary(x)+' · '+x.chords:'Idée libre';
   $('iName').value=x.name||'';$('iNote').value=x.note||'';$('iTags').value=tagsOf(x).join(', ');$('iWhere').value=x.where||WHERE[0];
@@ -1258,12 +1261,13 @@ function replay(x){
 $('qS').addEventListener('input',e=>{CF.q=e.target.value.trim();list()});
 ['fG','fK','fT','fS'].forEach(id=>$(id).addEventListener('change',e=>{CF[{fG:'g',fK:'k',fT:'t',fS:'s'}[id]]=e.target.value;list()}));
 $('bBlank').onclick=()=>openIdea({where:WHERE[1]});
-$('bCancel').onclick=()=>{$('sheet').classList.add('hide');editing=null};
+$('bCancel').onclick=()=>{$('sheet').classList.add('hide');editing=null;blankAfter=false};
 $('form').addEventListener('submit',e=>{
   e.preventDefault();const x=Object.assign({},editing);
   x.name=$('iName').value.trim()||'Idée';x.tags=[...new Set($('iTags').value.split(',').map(t=>t.trim().toLowerCase().slice(0,24)).filter(Boolean))].slice(0,8);x.note=$('iNote').value.trim();x.where=$('iWhere').value;
   if(!x.created){x.created=Date.now();x.status='todo';x.id='i'+x.created.toString(36)+Math.random().toString(36).slice(2,6)}
   $('sheet').classList.add('hide');editing=null;put(x);
+  if(blankAfter){blankAfter=false;blankReset();toast('✓ Gardée dans le Carnet · fiche vierge')}
 });
 $('list').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
@@ -1487,8 +1491,8 @@ $('nP').onclick=()=>{keep()};
 function blankReset(){if(play)stop();const keepP={mvol:S.mvol,onlyMine:S.onlyMine,open:S.open};S=Object.assign(JSON.parse(JSON.stringify(S0)),keepP);
   sel=-1;fsel=-1;sug=null;stOff=0;recTarget='';lvTakes=[];save();renderHinst();renderJam();tab('t');jtab('grille');toast('✓ Fiche vierge')}
 $('hNew').onclick=()=>{let d=$('nvx');if(d)d.remove();d=document.createElement('div');d.id='nvx';d.className='nvx';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-labelledby','nvxT');
-  d.innerHTML=`<div class="nvxb"><h2 id="nvxT">＋ Nouvelle fiche vierge</h2><p>Tout repart par défaut : genre, tempo, tonalité, instruments, accords, sections.</p><button class="primary" data-n="keep">💾 Garder l'actuelle dans le Carnet, puis vider</button><button data-n="go">Vider sans garder</button><button class="sub" data-n="no">Annuler</button></div>`;
-  d.onclick=e=>{const b=e.target.closest('[data-n]');if(!b&&e.target!==d)return;const n=b?b.dataset.n:'no';d.remove();if(n==='keep'){put(makeIdea());blankReset();toast('✓ Gardée dans le Carnet · fiche vierge')}else if(n==='go')blankReset()};
+  d.innerHTML=`<div class="nvxb"><h2 id="nvxT">＋ Nouvelle fiche vierge</h2><p>Tout repart par défaut : genre, tempo, tonalité, instruments, accords, sections.</p><button class="primary" data-n="keep">💾 Garder l'actuelle (nom, note…), puis vider</button><button data-n="go">Vider sans garder</button><button class="sub" data-n="no">Annuler</button></div>`;
+  d.onclick=e=>{const b=e.target.closest('[data-n]');if(!b&&e.target!==d)return;const n=b?b.dataset.n:'no';d.remove();if(n==='keep'){/* V3.51.1 · même formulaire que le Carnet (nom, où, tags, note), puis fiche vierge après « Enregistrer » */const x=makeIdea();delete x.created;delete x.id;openIdea(x);blankAfter=true}else if(n==='go')blankReset()};
   document.body.appendChild(d);d.querySelector('[data-n="keep"]').focus()};
 $('nT').onclick=()=>tab('t');$('nC').onclick=()=>tab('c');
 
