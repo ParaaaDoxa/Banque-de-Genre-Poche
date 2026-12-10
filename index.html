@@ -969,6 +969,7 @@ function secLoop(j){if(!Array.isArray(S.secs)||!S.secs[j])return;
   if(j!==S.sec){secGo(j);realign()}S.secMode='stay';toast('⟲ Boucle sur « '+S.secs[j].n+' » · touche 2 fois pour enchaîner')}
 function stop(){const r=rec&&rec.sync;if(tkSrc){try{tkSrc.stop()}catch(e){}tkSrc=null}play=false;clearInterval(timer);cut();mark(-1);status('');wake(false);renderJam();if(r)recStop()}
 function tick(){while(nextT<ac.currentTime+.12){sched(nextT);nextT+=sd()}}
+let seqStep=0;
 function sched(t){
   const at=f=>setTimeout(f,Math.max(0,(t-ac.currentTime)*1000));
   if(countIn>0){if(countIn%4===0){hit(t,countIn===16?'C':'c');const n=countIn/4;at(()=>status('◌ Décompte · '+n))}countIn--;return}
@@ -976,16 +977,17 @@ function sched(t){
     secGo((S.sec+1)%S.secs.length);secSteps=0;ci=0;at(()=>{renderJam();if(liveOn)liveRender()})}
   const sq=S.seq;
   const od=ord();
-  if(left<=0){ci%=od.length;if(ci===0)tours++;const ri=od[ci],c=sq[ri],steps=Math.max(1,Math.round(c.len*16));curCh=chord(S.key,S.mode,c);
+  if(left<=0){ci%=od.length;if(ci===0){tours++;seqStep=0}const ri=od[ci],c=sq[ri],steps=Math.max(1,Math.round(c.len*16));curCh=chord(S.key,S.mode,c);
     curHit=HITS.includes(c.hits)?c.hits:1;curTot=steps;const hs=16/curHit;
     secMu().a||playChord(curCh,t,(curHit>1?Math.min(hs,steps):steps)*sd()*(curHit>1?.9:.97),S.timbre);left=steps;const i=ri,nm=curCh.name,fn=lvFn(c,curCh);at(()=>{mark(i);lvTourne(fn);status('▶ Accord '+(i+1)+'/'+sq.length+(od.length<sq.length?' · 🔁 partie':'')+' · '+nm+(S.half?' · ½ tempo':''))});ci++}
   else if(curHit>1){const hs=16/curHit;if((curTot-left)%hs===0)secMu().a||playChord(curCh,t,Math.min(hs,left)*sd()*.9,S.timbre)}
-  else if(S.timbre==='pluck'&&step%4===0)secMu().a||playChord(curCh,t,sd()*3,'pluck');
-  const b=step%16;
+  else if(S.timbre==='pluck'&&seqStep%4===0)secMu().a||playChord(curCh,t,sd()*3,'pluck');
+  /* V3.50.5 · batterie et métronome repartent au temps 1 à chaque début de suite (même avec des accords d'une ½ mesure) */
+  const b=seqStep%16;
   if(S.metro&&b%4===0)hit(t,b===0?'C':'c');
   if(S.drums&&!secMu().r){const p=PAT[G().p];if(p.k[b]==='x')hit(t,'k');if(p.s[b]==='x')hit(t,'s');if(p.h[b]==='x')hit(t,'h')}
   if(liveOn){const ix=od[(ci-1+od.length)%od.length],tot=Math.max(1,Math.round(sq[ix].len*16)),pos=tot-left;at(()=>liveTick(ix,pos,tot))}
-  left--;step++;secSteps++;
+  left--;step++;secSteps++;seqStep++;
 }
 function tonic(){if(play||!audio())return;playChord(chord(S.key,S.mode,{d:0,s7:false}),ac.currentTime+.02,1.1,S.timbre)}
 function scale(){if(play||!audio())return;const b=57+((S.key-9+12)%12),st=MODES[S.mode].s,t0=ac.currentTime+.05,dt=.32;
