@@ -122,7 +122,9 @@ main{max-width:560px;margin:auto;padding:14px 18px}
 .drc{height:22px;display:flex;align-items:center;justify-content:center;font-size:12px;line-height:1;background:var(--deep);border-right:1px solid var(--card);color:var(--ink)}
 .drc.b4{border-right:1px solid var(--dim)}.drc.b16{border-right:2px solid var(--ink)}.drc.on{color:var(--accent);font-weight:700}
 .droff{height:22px;display:flex;align-items:center;font-size:12px;color:var(--dim);border-bottom:1px dashed var(--dim)}
-.drt{margin-top:6px;font-size:14px}.drt div{font-variant-numeric:tabular-nums}
+.drt{margin-top:6px;font-size:14px}
+.drh{margin:0;text-align:center;font:700 24px 'IBM Plex Sans',sans-serif}.drs{text-align:center;font-size:13px;color:var(--dim)}.drc0 .drg{margin:6px auto 0}
+.drf{border:1.5px solid var(--line);font-size:16px}.drsq{display:flex;flex-direction:column;gap:6px}.drf2{margin-top:0;font-weight:600}.drf2 small{font-weight:400;color:var(--dim)}.drt div{font-variant-numeric:tabular-nums}
 .drol{margin:6px 0 0;padding-left:22px;font-size:14px;display:flex;flex-direction:column;gap:4px}
 .uku{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
@@ -464,7 +466,8 @@ try{const o=JSON.parse(localStorage.getItem(SK)||'null');if(o&&Array.isArray(o.s
 if(TBOLD[S.timbre])S.timbre=TBOLD[S.timbre];if(!TIMBRES[S.timbre])S.timbre='ep';
 if(typeof S.cons==='number')S.cons=S.cons>=0?'b'+S.cons:'';
 S.open=S.open||{};if(S.open.rec===undefined)S.open.rec=true;
-S.lock={};S.shut=Object.assign({},S.shut,{genre:true});
+/* V3.31.0 · à l'ouverture, tous les menus sont repliés */
+S.lock={};S.shut={};['genre','key','prog','jsur','secs','bpm','loop','rec','cons'].forEach(k=>S.shut[k]=true);S.open={};
 if(S.gv!==2){const i=GENRES.findIndex(x=>x.n===GOLD[S.g]);S.g=i>=0?i:1;S.gv=2}
 function secSync(){if(Array.isArray(S.secs)&&S.secs[S.sec]){const c=S.secs[S.sec];c.seq=S.seq.map(cl);c.k=S.key;c.m=S.mode}}
 function save(){secSync();try{localStorage.setItem(SK,JSON.stringify(S))}catch(e){}}
@@ -678,27 +681,32 @@ function drPat(len,v){
   return o;
 }
 function drHtml(){
-  const D=S.dr=Object.assign({len:4,v:'n',sq:''},S.dr||{}),p=G().p,k=DRG[p]||'four',am=k==='amen';
+  const D=S.dr=Object.assign({len:4,v:'n'},S.dr||{}),p=G().p,k=DRG[p]||'four',am=k==='amen';
   if(D.v==='re'&&!am)D.v='n';if(k==='puls')D.v='n';
-  const P=drPat(D.len,D.v),lab={R:am?'Ride':'Charley',S:'Snare',K:'Kick',C:'Crash'},sc=OPSQC[p];
-  let h=`<section data-t="batt" class="cell"><h2 class="hl" style="margin:0">🥁 Batterie et séquenceurs</h2>
-   <div class="lab">Repère du genre · ${esc(G().n)} · ${esc(am?'amen':DRB[k].n)}</div>
-   <div class="chk">${[1,2,4].map(n=>`<button class="tg" data-a="dr" data-k="len" data-v="${n}" aria-pressed="${D.len===n}">${n} mesure${n>1?'s':''}</button>`).join('')}</div>
-   ${k==='puls'?'':`<div class="fpick">${DRV.filter(x=>x[0]!=='re'||am).map(([id,n])=>`<button class="tg" data-a="dr" data-k="v" data-v="${id}" aria-pressed="${D.v===id}">${esc(n)}</button>`).join('')}</div>`}
-   <div class="scroll"><div class="drg" style="grid-template-columns:62px repeat(${D.len*16},14px)" role="img" aria-label="Repère de batterie sur ${D.len} mesure(s)"><div class="drl"></div>`;
+  const P=drPat(D.len,D.v),lab={R:am?'Ride':'Charley',S:'Snare',K:'Kick',C:'Crash'},sc=OPSQC[p],O=S.open||{};
+  const fold=(id,t)=>`<button class="sub drf" data-a="fold" data-s="${id}" aria-expanded="${!!O[id]}">${O[id]?'▾':'▸'} ${t}</button>`;
+  /* V3.31.0 · le repère en haut et au centre, les mesures dessous, tout le reste replié */
+  let h=`<section data-t="batt" class="cell"><h2 class="drh">🥁 ${esc(am?'Amen':DRB[k].n)}</h2><div class="drs">${esc(G().n)} · repère du genre</div>
+   <div class="scroll drc0"><div class="drg" style="grid-template-columns:62px repeat(${D.len*16},14px)" role="img" aria-label="Repère de batterie sur ${D.len} mesure(s)"><div class="drl"></div>`;
   for(let b=0;b<D.len;b++)h+=`<div class="drm" style="grid-column:${b*16+2} / span 16">mes. ${b+1}${am?' · amen '+(D.v==='re'?[1,4,2,4]:[1,2,3,4])[b]:''}</div>`;
   DRROWS.forEach(([r,gl])=>{const on=P[r].some(x=>x.length);h+=`<div class="drl${on?'':' off'}">${lab[r]}</div>`;
     if(!on){h+=`<div class="droff" style="grid-column:2 / span ${D.len*16}">hors jeu</div>`;return}
     P[r].forEach((st,b)=>{const s=new Set(st);for(let i=1;i<=16;i++)h+=`<div class="drc${i%16===0?' b16':i%4===0?' b4':''}${s.has(i)?' on':''}">${s.has(i)?gl:''}</div>`})});
-  h+=`</div></div><div class="legend">■ coup · ▪ ${am?'ride':'charley'} · ✕ crash · trait fin = temps · trait épais = mesure</div>
-   <div class="ed"><b>Pas à entrer dans Pattern</b><div class="legend">1 mesure = 16 pas. Pour 2 ou 4 mesures : une mesure par motif (Finger : une touche blanche = un motif) ◌</div>`;
-  for(let b=0;b<D.len;b++){const rows=DRROWS.filter(([r])=>P[r][b].length);h+=`<div class="drt"><b>Mesure ${b+1}</b>${rows.length?rows.map(([r])=>`<div>${lab[r]} : pas ${P[r][b].join(' · ')}</div>`).join(''):'<div>rien</div>'}</div>`}
-  h+=`</div><div class="lab" style="margin-top:10px">Moteurs batterie</div>${OPENG.map(e=>`<div class="ed"><b>${esc(e.n)}</b> · ${esc(e.d)}<ol class="drol">${e.g.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div>`).join('')}
-   <div class="lab" style="margin-top:10px">Séquenceurs · SHIFT + touche séquenceur, bleu pour choisir, touche séquenceur pour sortir</div>
-   <div class="fpick">${OPSQ.map(q=>`<button class="tg" data-a="dr" data-k="sq" data-v="${q.id}" aria-pressed="${D.sq===q.id}">${sc&&sc[0]===q.id?'★ ':''}${esc(q.n)}<br><small>${esc(q.t)}</small></button>`).join('')}</div>`;
-  if(sc)h+=`<div class="legend">★ ◌ pour ${esc(G().n)} : ${esc(OPSQ.find(q=>q.id===sc[0]).n)}, ${esc(sc[1])} (avis, pas le guide)</div>`;
-  const q=OPSQ.find(x=>x.id===D.sq);
-  if(q)h+=`<div class="ed"><b>${esc(q.n)} · ${esc(q.t)}</b><div class="legend">Sert à : ${esc(q.d)}</div><ol class="drol">${q.g.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div>`;
+  h+=`</div></div><div class="legend" style="text-align:center">■ coup · ▪ ${am?'ride':'charley'} · ✕ crash · trait fin = temps · trait épais = mesure</div>
+   <div class="lab" style="margin-top:10px">Mesures</div>
+   <div class="chk">${[1,2,4].map(n=>`<button class="tg" data-a="dr" data-k="len" data-v="${n}" aria-pressed="${D.len===n}">${n} mesure${n>1?'s':''}</button>`).join('')}</div>
+   ${k==='puls'?'':`<div class="fpick">${DRV.filter(x=>x[0]!=='re'||am).map(([id,n])=>`<button class="tg" data-a="dr" data-k="v" data-v="${id}" aria-pressed="${D.v===id}">${esc(n)}</button>`).join('')}</div>`}`;
+  h+=fold('dpas','📋 Pas à entrer dans Pattern');
+  if(O.dpas){h+=`<div class="ed"><div class="legend">1 mesure = 16 pas. Pour 2 ou 4 mesures : une mesure par motif (Finger : une touche blanche = un motif) ◌</div>`;
+    for(let b=0;b<D.len;b++){const rows=DRROWS.filter(([r])=>P[r][b].length);h+=`<div class="drt"><b>Mesure ${b+1}</b>${rows.length?rows.map(([r])=>`<div>${lab[r]} : pas ${P[r][b].join(' · ')}</div>`).join(''):'<div>rien</div>'}</div>`}
+    h+=`</div>`}
+  h+=fold('dmot','🎛 Moteurs batterie');
+  if(O.dmot)h+=OPENG.map(e=>`<div class="ed"><b>${esc(e.n)}</b> · ${esc(e.d)}<ol class="drol">${e.g.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div>`).join('');
+  h+=fold('dseq','⏯ Séquenceurs'+(sc?' · ★ '+esc(OPSQ.find(q=>q.id===sc[0]).n):''));
+  if(O.dseq){h+=`<div class="legend">SHIFT + touche séquenceur, bleu pour choisir, touche séquenceur pour sortir${sc?` · ★ ◌ pour ${esc(G().n)} : ${esc(OPSQ.find(q=>q.id===sc[0]).n)}, ${esc(sc[1])} (avis, pas le guide)`:''}</div><div class="drsq">`;
+    OPSQ.forEach(q=>{const id='sq_'+q.id;h+=`<button class="sub drf2" data-a="fold" data-s="${id}" aria-expanded="${!!O[id]}">${O[id]?'▾':'▸'} ${sc&&sc[0]===q.id?'★ ':''}${esc(q.n)} <small>· ${esc(q.t)}</small></button>`;
+      if(O[id])h+=`<div class="ed"><div class="legend">Sert à : ${esc(q.d)}</div><ol class="drol">${q.g.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div>`});
+    h+=`</div>`}
   return h+`<p class="legend">Sources : guide de l'OP-1 original, teenage.engineering/guides/op-1/original, chap. 6 et 7 (confiance haute) · rythmes : Banque de genres, amen d'après Wikipedia et Ethan Hein (confiance haute), autres genres : repères (confiance moyenne) · ◌ = avis.</p></section>`;
 }
 function opFiche(){
