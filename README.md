@@ -7,11 +7,10 @@ Jam de poche de la Banque de Genres : grille d'accords, boucle, carnet d'idées.
 - Carnet et défis synchronisés dans le dossier caché de Google Drive (appDataFolder).
 - Mise à jour publiée : changer `VERSION` dans `sw.js`.
 
-## Règle : la Banque de genres fait foi
-Genres, sous-genres, tempos, modes, structures types et sources viennent de l'appli **Banque de genres** (artefact « Banque de Genre Interactives », projet Musique).
-À chaque modification de la Banque sur ces points, reporter le changement dans Poche :
-- `GEN6`, `GSUB` (sous-genres, tempos, modes, timbre) et `GPF` dans `index.html`
-- `OPSTR` (structures types et niveau de confiance)
-- `g7d()` (genres en accords de 7e par défaut)
-- les sources affichées
-Ce qui n'existe pas dans la Banque (le Rap, par exemple) reste un repère propre à Poche, avec son niveau de confiance.
+## Règle : `genres.js` fait foi
+Genres, sous-genres, tempos, modes, timbres, structures types et sources vivent dans **`genres.js`**, la source unique partagée avec la **Banque de genres** (artefact « Banque de Genre Interactives »).
+- Poche le lit directement. La Banque en reçoit une copie, republiée par Claude à chaque changement.
+- On ne modifie les genres que dans `genres.js`, jamais dans `index.html`.
+- Règle de fusion : le plus riche possible, sans doublon, la version la mieux sourcée gagne. ✓ recoupé · ◌ estimé ou dérivé.
+- Ce qui n'existe pas dans la Banque (le Rap) porte `pocheSeul` : la Banque l'ignore.
+- Un sous-genre renommé garde son ancien nom dans `ancien`, pour que les idées du Carnet le retrouvent.
