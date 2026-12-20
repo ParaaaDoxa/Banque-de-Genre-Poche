@@ -1698,7 +1698,7 @@ function liveRender(){const e=$('live');if(!e||!liveOn)return;const y0=e.scrollT
     <div class="lvrow"><button data-l="hits" data-v="-1" ${(c.hits||1)<=1?'disabled':''} aria-label="Moins de frappes">−</button><div class="val">${(c.hits||1)===1?'1 · tenu':c.hits+'×'}</div><button data-l="hits" data-v="1" ${(c.hits||1)>=8?'disabled':''} aria-label="Plus de frappes">＋</button></div>
 `:''}
     </div><div class="lvbot"><div id="lvSt">${lvStruct()}</div><div class="lvmu" id="lvMu">${lvMuHtml()}</div><div id="lvSr">${lvRoles()}</div></div><button class="lvx" data-l="out" aria-label="Sortir du Jam">✕ Sortir</button>${lvPanel&&(lvTakes.length||lvPSec)?lvTakesHtml():''}`;
-  const sl=$('lvMasc'),dk=lvDock();if(sl&&dk){if(dk.parentElement!==sl)sl.appendChild(dk);if(!lvRaf)lvRaf=requestAnimationFrame(lvWalk)}lvFit();lvTilesH();e.scrollTop=y0}
+  const sl=$('lvMasc'),dk=lvDock();if(sl&&dk){if(dk.parentElement!==sl)sl.appendChild(dk);if(!lvRaf)lvRaf=requestAnimationFrame(lvWalk)}lvFit();lvTilesH();e.scrollTop=y0;requestAnimationFrame(()=>{if(liveOn)e.scrollTop=y0})}
 /* V3.44.0 · sections de la structure type touchables : décalage en mesures */
 let stOff=0;
 let lvTakes=[],lvPanel=false,lvLoop=false,lvDk=null,lvAf=false;
