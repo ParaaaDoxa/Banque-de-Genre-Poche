@@ -560,7 +560,7 @@ const UBANK=[
 const ubSeq=e=>e.c.map(([d,m,s7])=>{const o={d,s7:!!s7,len:1};if(m&&m!==e.m){o.k=S.key;o.m=m}return o});
 const OPFX=[['Delay','délai'],['Grid','plaque de feedback en 3 dimensions'],['Nitro','double filtre résonant'],['Phone','téléphone détourné'],['Punch','passe-bas qui frappe fort'],['Spring','réverbe'],['CWO','délai qui décale la hauteur']];
 const OPSTR=Object.fromEntries(GSRC.map(g=>[GPF[g.id],g.structure]));
-const TIMBRES={ep:'Piano électrique',pluck:'Pincé',piano:'Piano feutré',nappe:'Nappe douce',stab:'Stab',cloche:'Cloche'};
+const TIMBRES={ep:'Piano électrique',pluck:'Pincé',piano:'Piano feutré',nappe:'Nappe douce',padc:'Pad chaud',pada:'Pad aérien',stab:'Stab',cloche:'Cloche'};
 const TBOLD={pad:'nappe',orgue:'stab'};
 const WHERE=['OP-1 (bande)','Mémo audio du téléphone','Ukulélé, rien enregistré','Violon, rien enregistré','Ailleurs','Prise audio dans Poche'];
 const MAJ=[0,2,4,5,7,9,11],ROM=['I','II','III','IV','V','VI','VII'];
@@ -951,7 +951,10 @@ const P={ep:{w:['sine','sine'],mul:[1,2],gm:[1,.25],lp:3000,a:.005,pk:.08,dec:1.
  piano:{w:['triangle','sine','sine'],mul:[1,2,3],gm:[1,.35,.12],lp:2400,a:.003,pk:.08,dec:2.4},
  nappe:{w:['triangle','sawtooth','triangle'],mul:[1,1,2],det:[-7,7,3],gm:[1,.22,.25],lp:750,a:.7,pk:.04},
  stab:{w:['square','sawtooth'],det:[-6,6],gm:[.45,.55],lp:1500,a:.003,pk:.06,dec:.24},
- cloche:{w:['sine','sine','sine'],mul:[1,3.5,6.2],gm:[1,.22,.07],lp:6000,a:.002,pk:.07,dec:1.9}};
+ cloche:{w:['sine','sine','sine'],mul:[1,3.5,6.2],gm:[1,.22,.07],lp:6000,a:.002,pk:.07,dec:1.9},
+ /* V3.54.0 · deux pads tenus (lofi, ambient) : chaud = scies désaccordées filtrées ; aérien = sinus + octaves, attaque lente */
+ padc:{w:['sawtooth','sawtooth','triangle'],mul:[1,1,.5],det:[-12,12,0],gm:[.5,.5,.6],lp:900,a:.45,pk:.045},
+ pada:{w:['sine','triangle','sine'],mul:[1,2,4],det:[-5,5,0],gm:[1,.3,.08],lp:3200,a:1.1,pk:.06}};
 function voice(m,t,dur,tb){
   let p=P[tb]||P.ep;const f=440*2**((m-69)/12),g=ac.createGain(),lp=ac.createBiquadFilter(),end=t+dur+.5;
   lp.type='lowpass';lp.frequency.value=p.lp;lp.connect(g).connect(bus());
@@ -1673,7 +1676,7 @@ function lvTilesH(){const t=document.querySelector('#live .lvtiles'),mid=t&&t.pa
   sets.forEach(o=>{pr.innerHTML=o.sq.map(x=>{let n='?';try{n=chord(o.k,o.m,x).name}catch(e){}return `<button class="tg">● ${esc(n)}<small>${lenTxt2(x.len)}${(x.hits||1)>1?' · '+x.hits+'×':''}</small></button>`}).join('')+extra;H=Math.max(H,pr.scrollHeight)});pr.remove();
   if(!H)return;mid.style.height='';t.style.minHeight=H+'px'}
 addEventListener('resize',()=>{if(liveOn){lvFit();lvTilesH()}});
-function liveRender(){const e=$('live');if(!e||!liveOn)return;
+function liveRender(){const e=$('live');if(!e||!liveOn)return;const y0=e.scrollTop;/* V3.54.0 · toucher une icône ne fait plus remonter l'écran */
   const sq=S.seq,i=play&&playIdx>=0?playIdx:Math.min(lvSel,sq.length-1),c=sq[i],ch=chord(S.key,S.mode,c),od=ord(),n=od[(od.indexOf(i)+1)%od.length]??(i+1)%sq.length,nc=chord(S.key,S.mode,sq[n]);lvIx=i;
   const L=lvInstList();
   e.innerHTML=`<div class="lvl">
@@ -1695,7 +1698,7 @@ function liveRender(){const e=$('live');if(!e||!liveOn)return;
     <div class="lvrow"><button data-l="hits" data-v="-1" ${(c.hits||1)<=1?'disabled':''} aria-label="Moins de frappes">−</button><div class="val">${(c.hits||1)===1?'1 · tenu':c.hits+'×'}</div><button data-l="hits" data-v="1" ${(c.hits||1)>=8?'disabled':''} aria-label="Plus de frappes">＋</button></div>
 `:''}
     </div><div class="lvbot"><div id="lvSt">${lvStruct()}</div><div class="lvmu" id="lvMu">${lvMuHtml()}</div><div id="lvSr">${lvRoles()}</div></div><button class="lvx" data-l="out" aria-label="Sortir du Jam">✕ Sortir</button>${lvPanel&&(lvTakes.length||lvPSec)?lvTakesHtml():''}`;
-  const sl=$('lvMasc'),dk=lvDock();if(sl&&dk){if(dk.parentElement!==sl)sl.appendChild(dk);if(!lvRaf)lvRaf=requestAnimationFrame(lvWalk)}lvFit();lvTilesH()}
+  const sl=$('lvMasc'),dk=lvDock();if(sl&&dk){if(dk.parentElement!==sl)sl.appendChild(dk);if(!lvRaf)lvRaf=requestAnimationFrame(lvWalk)}lvFit();lvTilesH();e.scrollTop=y0}
 /* V3.44.0 · sections de la structure type touchables : décalage en mesures */
 let stOff=0;
 let lvTakes=[],lvPanel=false,lvLoop=false,lvDk=null,lvAf=false;
