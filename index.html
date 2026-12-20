@@ -146,12 +146,15 @@ ol.plan{margin:4px 0 0;padding-left:22px}ol.plan li{margin:2px 0}
 #st{min-height:24px;text-align:center;font-weight:600;margin-top:8px}
 .actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:4px}
 .ghost{font-weight:600;min-height:54px}
-#jtabs{position:sticky;top:0;z-index:3;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:0 -6px 12px;padding:6px;background:rgba(30,30,30,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+#jtabs{position:sticky;top:0;z-index:3;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:0 -6px 12px;padding:6px;background:rgba(30,30,30,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 #jtabs button{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:58px;padding:4px 2px;font-size:22px;line-height:1;border-radius:12px}
 #jtabs button span{font-size:12px;font-weight:600}#jtabs button i{font-style:normal;display:flex;align-items:center;justify-content:center;width:100%;height:26px;line-height:1;text-align:center}
 #jtabs button[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 #jam [data-t]{display:none}
-#jam[data-t="inst"] [data-t="inst"],#jam[data-t="grille"] [data-t="grille"],#jam[data-t="loop"] [data-t="loop"],#jam[data-t="rec"] [data-t="rec"],#jam[data-t="cons"] [data-t="cons"],#jam[data-t="batt"] [data-t="batt"]{display:block}
+#jam[data-t="inst"] [data-t="inst"],#jam[data-t="grille"] [data-t="grille"],#jam[data-t="loop"] [data-t="loop"],#jam[data-t="rec"] [data-t="rec"],#jam[data-t="cons"] [data-t="cons"],#jam[data-t="batt"] [data-t="batt"],#jam[data-t="fil"] [data-t="fil"]{display:block}
+/* V3.55.0 · 🧵 Fil */
+.fil{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.fil .tg{display:flex;flex-direction:column;align-items:flex-start;text-align:left;min-height:48px;padding:4px 10px;font-weight:700;max-width:100%}.fil .tg small{font-weight:400;font-size:12px;white-space:normal}.fil .tg.pont{border-style:dashed}
+.fprop{border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-top:8px}.fprop p{margin:2px 0;font-size:14px;overflow-wrap:anywhere}
 #jam[data-t="loop"] .lptop{display:grid}
 #jam[data-t="grille"] .actions[data-t="grille"],#jam[data-t="grille"] .chk[data-t="grille"]{display:grid}
 .hd{cursor:pointer;color:inherit;font:inherit}
@@ -217,7 +220,7 @@ nav button{padding:0 6px;font-size:15px;white-space:nowrap}
 .ipick .tg i{margin-left:auto;font-style:normal;font-weight:700}
 </style>
 <main id="v-jam"><div id="gen"></div><div id="jtabs" role="tablist" aria-label="Mini-applis">
-<button role="tab" data-j="grille"><i aria-hidden="true">🎼</i><span>Harmonie</span></button><button role="tab" data-j="batt"><i aria-hidden="true">🥁</i><span>Batterie</span></button><button role="tab" data-j="loop"><i aria-hidden="true">🔁</i><span>Boucle</span></button><button role="tab" data-j="cons"><i aria-hidden="true">★</i><span>Défi</span></button>
+<button role="tab" data-j="grille"><i aria-hidden="true">🎼</i><span>Harmonie</span></button><button role="tab" data-j="batt"><i aria-hidden="true">🥁</i><span>Batterie</span></button><button role="tab" data-j="loop"><i aria-hidden="true">🔁</i><span>Boucle</span></button><button role="tab" data-j="cons"><i aria-hidden="true">★</i><span>Défi</span></button><button role="tab" data-j="fil"><i aria-hidden="true">🧵</i><span>Fil</span></button>
 </div><div id="jam" data-t="inst"></div></main>
 
 <style>
@@ -346,6 +349,8 @@ body>nav{z-index:4}
 nav{gap:6px;padding-left:10px;padding-right:10px}nav button{min-width:0;padding:0 4px;overflow:hidden}
 #jtabs button{min-width:0;padding-left:2px;padding-right:2px;overflow:hidden}
 @media (max-width:390px){#jtabs button{gap:1px}#jtabs button i{font-size:16px}#jtabs button span{font-size:12px;letter-spacing:-.2px}nav button{font-size:13px}}
+/* V3.55.0 · 5 onglets : icône au-dessus du nom pour que « Harmonie » tienne */
+#jtabs button{flex-direction:column;gap:0;min-height:48px;font-size:16px}#jtabs button span{font-size:11px;letter-spacing:-.2px}
 #live .lvnext{white-space:nowrap;flex:none}
 @media (max-width:390px){header.appbar{gap:6px;padding-left:8px;padding-right:8px}header h1{font-size:22px;flex:none}#hinst{gap:4px;flex:none}#hinst button{min-width:38px;padding:2px 3px;font-size:17px}header.appbar .masc-dock .masc{width:34px!important;height:32px!important}.hmasc{margin-right:6px}}
 @media (orientation:portrait){#live .lvtop .lvmasc{min-width:64px}#live .lvtop .lvmasc .masc-dock .masc{width:64px!important;height:61px!important}}
@@ -700,7 +705,8 @@ function renderJam(){
    <div class="qk" id="instq"></div><div id="instp"></div></section>
   ${drHtml()}
   ${recHtml()}
-  <section data-t="${JT.cons}" class="cell"><div class="lab">★ Défi</div>${consHtml()}</section>`;
+  <section data-t="${JT.cons}" class="cell"><div class="lab">★ Défi</div>${consHtml()}</section>
+  ${filHtml()}`;
   $('jam').innerHTML=h;
   $('gen').innerHTML=`<section class="cell${S.lock.genre?' on':''}">${hd('genre','Genre',esc(g.gi+' '+g.gn+' · '+g.ic+' '+g.sn))}${genreHtml()}${lockBtn('genre')}</section>`;
   document.querySelectorAll('#jam .hd[data-s],#gen .hd[data-s]').forEach(e=>{if(S.shut&&S.shut[e.dataset.s]){const c=e.closest('.cell');if(c)c.classList.add('shut')}});
@@ -712,6 +718,37 @@ function renderJam(){
 /* défis */
 const okCons=x=>x.i==='all'||!!S.inst[x.i];
 let MY=[];
+/* V3.55.0 · 🧵 Fil de suites : chaque bloc (suite ou pont) = une section avec sa tonalité, les sections s'enchaînent.
+   Pont = 1 ou 2 accords glissés (choix de Léo) : accord pivot commun aux deux tonalités et/ou dominante 7e de l'arrivée. */
+let filP=null;
+const isPont=c=>String(c.n).startsWith('↪');
+const fk=c=>({k:Number.isInteger(c.k)?c.k:S.key,m:MODES[c.m]?c.m:S.mode});
+const ubIn=e=>e.c.map(([d,m,s7])=>{const o={d,s7:!!s7,len:1};if(m&&m!==e.m){o.k=null;o.m=m}return o});
+function filBlk(n,seq,k,m){seq=seq.map(c=>c.k===null?Object.assign({},c,{k}):c);return {n:String(n).slice(0,24),bars:Math.max(1,Math.round(seq.reduce((t,c)=>t+c.len,0))),seq,k,m}}
+function pivot(a,b){const there=[0,1,2,3,4,5,6].map(d=>chord(b.k,b.m,{d}).name),d=[1,2,3,4,5,6].find(d=>{const n=chord(a.k,a.m,{d}).name;return !n.includes('°')&&there.includes(n)});return d==null?null:{d,s7:false,len:1,k:a.k,m:a.m}}
+const dom=k=>({d:4,s7:true,len:1,k,m:'maj'});
+function filPont(a,b,t){const pv=pivot(a,b);return t===0?[pv||dom(b.k)]:t===1?[pv,dom(b.k)].filter(Boolean):[dom(b.k)]}
+/* 3 propositions : ● doux = relatif · ↗ voisine = quinte au-dessus ou en dessous · ✦ ailleurs = homonyme */
+function filProps(dir){const ss=S.secs,edge=fk(dir==='after'?ss[ss.length-1]:ss[0]),mo=mods(edge.k,edge.m);
+  return [['● doux',mo[2]],['↗ voisine',pick([mo[0],mo[1]])],['✦ ailleurs',mo[3]]].map(([l,t],i)=>{const e=pick(UBANK.filter(x=>fam(x.m)===t.m)),nw={k:t.k,m:e.m};
+    const a=dir==='after'?edge:nw,b=dir==='after'?nw:edge;return {l,e,nw,b,pont:filPont(a,b,i)}})}
+const secChs=c=>c.seq.map(x=>chord(c.k,c.m,x));
+function filHear(chs){if(play||!audio())return;cut();let t=ac.currentTime+.05;chs.forEach(ch=>{playChord(ch,t,1,S.timbre);t+=1.05})}
+function filLoad(j){const c=S.secs[j];S.sec=j;S.key=c.k;S.mode=c.m;S.seq=c.seq.map(cl);S.lp=[];sel=-1}
+function filPreview(p){const nb=filBlk(p.e.n,ubIn(p.e),p.nw.k,p.nw.m),pt=p.pont.map(x=>chord(p.b.k,p.b.m,x)),ss=S.secs;
+  return filP.dir==='after'?secChs(ss[ss.length-1]).slice(-2).concat(pt,secChs(nb)):secChs(nb).concat(pt,secChs(ss[0]).slice(0,2))}
+function filHtml(){const ss=Array.isArray(S.secs)?S.secs:[],nf=ss.length&&!S.open.fnew,nm=c=>esc(NOTES[c.k]+' '+MODES[c.m].n);
+  let h=`<section data-t="fil" class="cell"><div class="lab">🧵 Fil de suites</div>`;
+  if(ss.length){const nS=ss.filter(c=>!isPont(c)).length;
+    h+=`<div class="fil">${ss.map((c,j)=>`<button class="tg${isPont(c)?' pont':''}" data-a="fsec" data-i="${j}" aria-pressed="${j===S.sec}">${j===S.sec?(play?'▶ ':'● '):''}${esc(c.n)}<small>${nm(c)} · ${esc(secChs(c).map(x=>x.name).join(' – '))}</small></button>`).join('')}</div>
+    <div class="row"><button data-a="fprop" data-v="before" style="flex:1">＋ Avant</button><button data-a="fprop" data-v="after" style="flex:1">＋ Après</button></div>`;
+    if(filP)h+=`<div class="lab">Propositions ${filP.dir==='after'?'après':'avant'} · pont = accords glissés</div>${filP.list.map((p,i)=>`<div class="fprop"><p><b>${esc(p.l)}</b> · ${nm(p.nw)}</p><p>↪ Pont : ${esc(p.pont.map(x=>chord(p.b.k,p.b.m,x).name).join(' – '))}</p><p>${esc(p.e.h+' '+p.e.n)} : ${esc(secChs(filBlk('',ubIn(p.e),p.nw.k,p.nw.m)).map(x=>x.name).join(' – '))}</p>
+      <div class="row"><button data-a="fhear" data-i="${i}" style="flex:1">🔊 Écouter</button><button class="tg" data-a="fok" data-i="${i}" aria-pressed="true" style="flex:1">✓ Ajouter</button></div></div>`).join('')}<div class="row"><button data-a="fprop" data-v="${filP.dir}" style="flex:1">↻ Autres propositions</button><button data-a="fpx" style="flex:0 0 52px" aria-label="Fermer les propositions">✕</button></div>`;
+    h+=`<div class="row"><button class="primary${play?' stop':''}" data-a="play" style="flex:1">${play?'■ Stop':'▶ Jouer le fil'}</button><button class="primary" data-a="live" aria-label="Jam plein écran" style="flex:1">🎸 Jam</button></div>
+    <div class="row">${nS>1?`<button data-a="frm" data-v="0" style="flex:1" aria-label="Retirer le premier bloc">✕ 1er bloc</button><button data-a="frm" data-v="1" style="flex:1" aria-label="Retirer le dernier bloc">✕ Dernier</button>`:''}<button data-a="fmidi" style="flex:1">⬇ MIDI</button></div>
+    <button class="sub" data-a="fold" data-s="fnew" aria-expanded="${!!S.open.fnew}">${S.open.fnew?'▾':'▸'} 🧵 Nouveau fil</button>`}
+  if(!nf)h+=`<div class="lab">Suite de départ en ${esc(FR[S.key])} · 🔊 écouter · ✓ partir de là</div>${UBANK.map((e,i)=>`<div class="row"><button data-a="fub" data-i="${i}" style="flex:1;text-align:left">🔊 ${esc(e.h+' '+e.n)}<br><small>${esc(secChs(filBlk('',ubIn(e),S.key,e.m)).map(x=>x.name).join(' – '))}</small></button><button class="tg" data-a="fstart" data-i="${i}" aria-label="Partir de ${esc(e.n)}" style="flex:0 0 56px">✓</button></div>`).join('')}`;
+  return h+`<p class="legend">Ponts : accord pivot (commun aux deux tonalités) et dominante 7e de l'arrivée. Suites : fiche ukulélé.</p></section>`}
 /* V3.53.0 · « Annuler » : photo de la suite et des sections avant un effacement */
 const snapS=()=>JSON.stringify({seq:S.seq,secs:S.secs,sec:S.sec,lp:S.lp,sel});
 function backS(k){const o=JSON.parse(k);S.seq=o.seq;S.secs=o.secs;S.sec=o.sec;S.lp=o.lp;sel=o.sel;save();renderJam();if(liveOn)liveRender()}
@@ -1120,6 +1157,20 @@ const jamClick=e=>{
     if(play&&tkSrc){stop();playSync(o).then(()=>renderJam())}else renderJam();return}
   else if(a==='tsave'){tuneSave(b);return}
   else if(a==='tclose'){if(play&&tkSrc)stop();tune=null;recMsg('')}
+  else if(a==='fstart'){const e=UBANK[+b.dataset.i];if(!e)return;const k=snapS(),had=Array.isArray(S.secs)&&S.secs.length;
+    S.secs=[filBlk(e.n,ubIn(e),S.key,e.m)];S.secMode='chain';filP=null;S.open.fnew=false;filLoad(0);if(play)realign();if(had)toast('🧵 Nouveau fil','Annuler',()=>backS(k))}
+  else if(a==='fub'){const e=UBANK[+b.dataset.i];if(e)filHear(secChs(filBlk('',ubIn(e),S.key,e.m)))}
+  else if(a==='fsec'){const j=+b.dataset.i;secGo(j);if(play)realign();else filHear(secChs(S.secs[j]))}
+  else if(a==='fprop'){if(!Array.isArray(S.secs)||!S.secs.length)return;filP={dir:b.dataset.v,list:filProps(b.dataset.v)}}
+  else if(a==='fpx')filP=null;
+  else if(a==='fhear'){const p=filP&&filP.list[+b.dataset.i];if(p)filHear(filPreview(p));return}
+  else if(a==='fok'){const p=filP&&filP.list[+b.dataset.i];if(!p)return;secSync();const nb=filBlk(p.e.n,ubIn(p.e),p.nw.k,p.nw.m),pt=filBlk('↪ Pont',p.pont,p.b.k,p.b.m);
+    if(filP.dir==='after')S.secs.push(pt,nb);else{S.secs.unshift(nb,pt);S.sec+=2}S.secMode='chain';filP=null}
+  else if(a==='frm'){secSync();const k=snapS(),ss=S.secs,last=b.dataset.v==='1';
+    const n0=ss.length;if(last){ss.pop();if(isPont(ss[ss.length-1]))ss.pop()}else{ss.shift();if(isPont(ss[0]))ss.shift()}
+    filLoad(clamp(last?S.sec:S.sec-(n0-ss.length),0,ss.length-1));if(play)realign();toast('✕ Bloc retiré','Annuler',()=>backS(k))}
+  else if(a==='fmidi'){secSync();const ss=S.secs||[];if(!ss.length)return;saveMidi({name:'Poche fil '+NOTES[ss[0].k],bpm:S.half?Math.round(S.bpm/2):S.bpm,keyIdx:ss[0].k,mode:ss[0].m,
+    seq:ss.flatMap(c=>c.seq.map(x=>Number.isInteger(x.k)?cl(x):Object.assign(cl(x),{k:c.k,m:c.m})))},b);return}
   else if(a==='rdrop'){if(!b.dataset.c){b.dataset.c=1;b.textContent='Sûr ? La prise sera perdue';return}setPend(null);recTarget='';recMsg('')}
   else return;
   save();renderJam();
