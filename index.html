@@ -50,7 +50,7 @@ header p{margin:4px 0 0;color:var(--dim);font-size:14px}
 #note{margin:10px 18px 0;max-width:524px;padding:10px 14px;border-radius:12px;background:#3a2a17;color:#ffd6a8;font-size:14px}
 @media(min-width:560px){#note{margin-inline:auto}}
 </style>
-<header class="appbar"><div class="htit"><div class="hrow"><h1>Poche</h1><span class="ver" id="ver">app</span></div><small class="hsub">App · Claude Code</small></div><span id="hMasc" class="hmasc"><div class="masc-dock"><p id="mascbulle" class="masc-bulle" aria-live="polite"></p><div id="masc" class="masc" role="img" tabindex="0"></div></div></span><button id="hNew" class="hnew" aria-label="Nouvelle fiche vierge" title="Nouvelle fiche vierge">＋</button><div id="hinst" class="hinst" role="group" aria-label="Instruments joués"></div><p id="sub" class="hide">Règle ta grille, lance la boucle, joue. Garde l'idée pour l'ordi.</p></header>
+<header class="appbar"><div class="htit"><div class="hrow"><h1>Poche</h1><span class="ver" id="ver">app</span></div><small class="hsub">App · Claude Code</small></div><span id="hMasc" class="hmasc"><div class="masc-dock"><p id="mascbulle" class="masc-bulle" aria-live="polite"></p><div id="masc" class="masc" role="img" tabindex="0"></div></div></span><button id="hNew" class="hnew" aria-label="Nouvelle fiche vierge" title="Nouvelle fiche vierge">Nouvelle<br>fiche</button><div id="hinst" class="hinst" role="group" aria-label="Instruments joués"></div><p id="sub" class="hide">Règle ta grille, lance la boucle, joue. Garde l'idée pour l'ordi.</p></header>
 <div id="note" class="hide"></div>
 
 <style>
@@ -334,9 +334,9 @@ body{padding-bottom:calc(82px + env(safe-area-inset-bottom))}
 @media (orientation:portrait){#live .lvl>.lvtop{flex-wrap:wrap;row-gap:4px}#live .lvtop .lvch{flex:0 0 100%;white-space:nowrap;overflow:hidden;font-size:min(clamp(40px,9vh,96px),calc((100vw - 140px) / (var(--lvn,6) * .62)))}#live .lvtop .lvnext{min-width:calc((var(--lvn,6) + 2) * 1ch)}#live .lvtop .lvmasc{flex:1}#live .lvmid{flex-direction:column}#live .lvmid>*{width:100%}#live .lvl>.lvmid>.lvpos{height:calc(26vh + 12px);display:flex;align-items:center;justify-content:center;box-sizing:border-box}#live .lvl>.lvmid>.lvpos svg{max-height:26vh}}
 body.lvlost #live{padding-top:56px}body #lvFs{background:#000;color:#f0f0f0;border:1.5px solid #6E6E6E;min-height:40px;font:600 14px var(--mono);box-shadow:none;opacity:.85}#lvFs .lfs{display:none}@media (max-width:400px){#lvFs .lfl{display:none}#lvFs .lfs{display:inline}}body #lvFs{white-space:nowrap;max-width:calc(100vw - 130px);left:auto;right:max(10px,env(safe-area-inset-right));transform:none;padding:0 14px;overflow:hidden;text-overflow:ellipsis}
 #v-jam .lptop .mutew{grid-column:1/-1;margin:0;font-size:14px;display:flex;flex-wrap:wrap;align-items:center;gap:6px}#v-jam .lptop .mutew .sub{min-height:36px;padding:2px 10px}
-header .hnew{flex:none;min-width:40px;min-height:40px;padding:0 6px;font-size:22px;line-height:1;display:inline-flex;align-items:center;justify-content:center}
+header .hnew{flex:none;height:44px;padding:0 6px;font-weight:700;font-size:12.5px;line-height:1.2;white-space:nowrap;text-align:center}
 .nvx{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px}.nvxb{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:16px;max-width:420px;width:100%;display:flex;flex-direction:column;gap:10px}.nvxb h2{margin:0;font-size:20px}.nvxb p{margin:0;color:var(--dim)}.nvxb button{min-height:48px;width:100%;text-align:center;justify-content:center}
-@media (max-width:390px){header .hnew{min-width:34px;font-size:19px;padding:0 3px}}
+@media (max-width:390px){header .hnew{padding:0 5px}}@media (min-width:391px) and (max-width:430px){header .hinst button{min-width:42px!important;padding:2px 4px!important}}
 /* V3.51.1 · barre du bas au-dessus des onglets : le badge du Carnet n'est plus caché */
 body>nav{z-index:4}
 /* V3.48.3 · aucun texte ne déborde de son cadre */
@@ -654,7 +654,7 @@ let resumed=false;
 try{const o=JSON.parse(localStorage.getItem(SK)||'null');if(o&&Array.isArray(o.seq)&&o.seq.length>=1){S=Object.assign(S,o);resumed=true}}catch(e){}
 if(TBOLD[S.timbre])S.timbre=TBOLD[S.timbre];if(!TIMBRES[S.timbre])S.timbre='ep';
 if(typeof S.cons==='number')S.cons=S.cons>=0?'b'+S.cons:'';
-S.open=S.open||{};if(S.open.rec===undefined)S.open.rec=true;S.shut.rec=false;
+S.open=S.open||{};if(S.open.rec===undefined)S.open.rec=true;
 /* V3.31.0 · à l'ouverture, tous les menus sont repliés */
 S.lock={};S.shut={};['genre','key','prog','jsur','secs','rec'].forEach(k=>S.shut[k]=true);S.open={};
 if(S.gv!==2&&S.gv!==3){const i=GENRES.findIndex(x=>x.n===GOLD[S.g]);S.g=i>=0?i:1}
