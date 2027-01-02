@@ -2,7 +2,7 @@
 window.GENRES_SRC={
  "format": "banque-genres/genres",
  "v": 1,
- "maj": "2026-12-11",
+ "maj": "2027-01-02",
  "note": "Source unique des genres pour la Banque de Genres (artefact) et Poche. Modifier ici seulement : Poche le lit directement, Claude republie la copie dans la Banque. ✓ recoupé · ◌ estimé ou dérivé.",
  "cles": {
   "sg": "ic, n (nom), e (énergie 1–4), phrase, bpm [min, max], bpmConf, modes (Poche : min maj dor phr mix), timbre (Poche), cdc (repères des 8 critères de couleur, 0–2), refs [artiste, titre, année], src (clés de sources), res (résultat Banque)",
@@ -261,6 +261,12 @@ window.GENRES_SRC={
        "Artemis",
        "Airtight",
        ""
+      ],
+      [
+       "Euphonique",
+       "Smokeable",
+       "",
+       "♥"
       ]
      ],
      "src": [
@@ -596,6 +602,39 @@ window.GENRES_SRC={
        "Lofi Girl",
        "lofi hip hop radio beats to relax study to",
        ""
+      ],
+      [
+       "Idealism",
+       "falling asleep at 3:37am",
+       ""
+      ],
+      [
+       "Jinsang",
+       "Affection",
+       ""
+      ],
+      [
+       "eevee",
+       "aster",
+       ""
+      ],
+      [
+       "moow",
+       "Morning",
+       "",
+       "♥"
+      ],
+      [
+       "Coubo",
+       "It's Like Love",
+       "",
+       "♥"
+      ],
+      [
+       "Harris Cole",
+       "Game over!",
+       "",
+       "♥"
       ]
      ],
      "src": [
@@ -675,6 +714,18 @@ window.GENRES_SRC={
        "J Dilla",
        "Time: The Donut of the Heart",
        "2006"
+      ],
+      [
+       "FloFilz, Blu",
+       "Bassment Jazz",
+       "",
+       "♥"
+      ],
+      [
+       "Wun Two",
+       "Again",
+       "",
+       "♥"
       ]
      ],
      "src": [
@@ -751,6 +802,18 @@ window.GENRES_SRC={
        "J Dilla",
        "Workinonit",
        "2006"
+      ],
+      [
+       "Jinsang",
+       "Bliss",
+       "",
+       "♥"
+      ],
+      [
+       "Brous One, Blu",
+       "Shit Is On",
+       "",
+       "♥"
       ]
      ],
      "src": [
@@ -1101,6 +1164,18 @@ window.GENRES_SRC={
        "Paula Temple",
        "Colonized",
        ""
+      ],
+      [
+       "KOBOSIL",
+       "Full of Fire",
+       "",
+       "♥"
+      ],
+      [
+       "I Hate Models",
+       "Daydream",
+       "",
+       "♥"
       ]
      ],
      "src": [
@@ -1170,6 +1245,29 @@ window.GENRES_SRC={
        "Spiral Tribe",
        "Forward the Revolution",
        "1992"
+      ],
+      [
+       "Spiral Tribe",
+       "Breach the Peace",
+       "1992"
+      ],
+      [
+       "Acidpach, UTK",
+       "Urukai",
+       "",
+       "♥"
+      ],
+      [
+       "ascendant vierge",
+       "Influenceur",
+       "",
+       "♥"
+      ],
+      [
+       "ascendant vierge",
+       "Faire et refaire",
+       "",
+       "♥"
       ]
      ],
      "src": [
@@ -1216,7 +1314,7 @@ window.GENRES_SRC={
    "sym": "🌋",
    "def": 134,
    "bmin": 120,
-   "bmax": 150,
+   "bmax": 180,
    "prx": "ukg",
    "pxn": "UK garage",
    "structure": {
@@ -1290,6 +1388,16 @@ window.GENRES_SRC={
        "Joy Orbison",
        "Hyph Mngo",
        "2009"
+      ],
+      [
+       "Mount Kimbie",
+       "Maybes (EP)",
+       "2009"
+      ],
+      [
+       "James Blake",
+       "James Blake",
+       "2011"
       ]
      ],
      "src": [
@@ -1370,6 +1478,12 @@ window.GENRES_SRC={
        "Groove Chronicles",
        "Stone Cold",
        "1998"
+      ],
+      [
+       "Fred again.., BIA",
+       "ICEY..",
+       "",
+       "♥"
       ]
      ],
      "src": [
@@ -1443,6 +1557,21 @@ window.GENRES_SRC={
        "Horsepower Productions",
        "Gorgon Sound",
        ""
+      ],
+      [
+       "El-B",
+       "Two Thousands",
+       "2000"
+      ],
+      [
+       "Zed Bias",
+       "Standard Hoodlum Issue",
+       ""
+      ],
+      [
+       "Elephant Man (Horsepower Productions remix)",
+       "Log On",
+       "2001"
       ]
      ],
      "src": [
@@ -1518,6 +1647,18 @@ window.GENRES_SRC={
        "Wiley",
        "Eskimo",
        "2002"
+      ],
+      [
+       "Fred again.., Skepta, PlaqueBoyMax",
+       "Victory Lap",
+       "",
+       "♥"
+      ],
+      [
+       "Skepta, Fred again..",
+       "21 Years",
+       "",
+       "♥"
       ]
      ],
      "src": [
@@ -1586,6 +1727,21 @@ window.GENRES_SRC={
        "SoundCloud",
        "New era dubstep riddim",
        ""
+      ],
+      [
+       "JOYRYDE",
+       "HOT DRUM",
+       ""
+      ],
+      [
+       "Jauz",
+       "Feel The Volume",
+       ""
+      ],
+      [
+       "Ivy Lab",
+       "20 Questions",
+       ""
       ]
      ],
      "src": [
@@ -1620,6 +1776,91 @@ window.GENRES_SRC={
        ]
       }
      }
+    },
+    {
+     "ic": "🏎️",
+     "n": "Drum and bass",
+     "e": 4,
+     "phrase": "Batterie rapide, caisse claire sur 2 et 4, sub tenu et basse médium qui bouge (Reese).",
+     "bpm": [
+      166,
+      177
+     ],
+     "bpmConf": "◌",
+     "modes": [
+      "min"
+     ],
+     "timbre": "nappe",
+     "refs": [
+      [
+       "Gydra",
+       "Ikra",
+       "",
+       "♥"
+      ],
+      [
+       "A.M.C",
+       "Brazil",
+       "",
+       "♥"
+      ],
+      [
+       "Simula",
+       "Devious",
+       "",
+       "♥"
+      ],
+      [
+       "Wingz",
+       "Obnoxious",
+       "",
+       "♥"
+      ],
+      [
+       "Audio",
+       "Burn It Down",
+       "",
+       "♥"
+      ],
+      [
+       "Current Value",
+       "Deadly Toys",
+       "",
+       "♥"
+      ],
+      [
+       "Pythius",
+       "Burn 'Em Down",
+       "",
+       "♥"
+      ],
+      [
+       "Danny Byrd",
+       "Salute",
+       "",
+       "♥"
+      ],
+      [
+       "Flowidus, Frisco",
+       "Outlaw",
+       "",
+       "♥"
+      ],
+      [
+       "Objectiv, Scotty",
+       "Diss",
+       "",
+       "♥"
+      ],
+      [
+       "Maysev",
+       "Five.One",
+       "",
+       "♥"
+      ]
+     ],
+     "src": [],
+     "aVerifier": "Reporté de la Banque v1.20.1 : harmonie à remplir."
     }
    ]
   },
@@ -1762,6 +2003,22 @@ window.GENRES_SRC={
        "Nils Frahm",
        "Says",
        "2013"
+      ],
+      [
+       "Hania Rani",
+       "Glass",
+       ""
+      ],
+      [
+       "Dustin O'Halloran",
+       "Opus 20",
+       ""
+      ],
+      [
+       "LAAKE",
+       "Melancholia",
+       "",
+       "♥"
       ]
      ],
      "src": [
@@ -1830,6 +2087,11 @@ window.GENRES_SRC={
        "Max Richter",
        "On the Nature of Daylight",
        "2004"
+      ],
+      [
+       "Jóhann Jóhannsson",
+       "Flight from the City",
+       "2016"
       ]
      ],
      "src": [
@@ -1898,6 +2160,16 @@ window.GENRES_SRC={
        "Lustmord",
        "Heresy",
        "1990"
+      ],
+      [
+       "Raison d'être",
+       "Of Dying Relics",
+       ""
+      ],
+      [
+       "Atrium Carceri",
+       "Sheol",
+       ""
       ]
      ],
      "src": [
@@ -1985,7 +2257,34 @@ window.GENRES_SRC={
       "min",
       "dor"
      ],
-     "timbre": "nappe"
+     "timbre": "nappe",
+     "refs": [
+      [
+       "Massive Attack",
+       "Unfinished Sympathy",
+       "1991"
+      ],
+      [
+       "Portishead",
+       "Glory Box",
+       "1994"
+      ],
+      [
+       "Lil B",
+       "I'm God",
+       "2009"
+      ],
+      [
+       "A$AP Rocky",
+       "Palace",
+       "2011"
+      ],
+      [
+       "Yung Lean",
+       "Ginseng Strip 2002",
+       "2013"
+      ]
+     ]
     },
     {
      "ic": "🎷",
@@ -1999,7 +2298,29 @@ window.GENRES_SRC={
       "maj",
       "min"
      ],
-     "timbre": "ep"
+     "timbre": "ep",
+     "refs": [
+      [
+       "Gang Starr",
+       "Words I Manifest",
+       "1989"
+      ],
+      [
+       "A Tribe Called Quest",
+       "The Low End Theory",
+       "1991"
+      ],
+      [
+       "Digable Planets",
+       "Rebirth of Slick (Cool Like Dat)",
+       "1993"
+      ],
+      [
+       "Kendrick Lamar",
+       "To Pimp a Butterfly",
+       "2015"
+      ]
+     ]
     },
     {
      "ic": "📻",
@@ -2012,7 +2333,29 @@ window.GENRES_SRC={
       "min",
       "dor"
      ],
-     "timbre": "ep"
+     "timbre": "ep",
+     "refs": [
+      [
+       "DJ Premier / Gang Starr",
+       "Mass Appeal",
+       "1994"
+      ],
+      [
+       "Dr. Dre",
+       "The Chronic",
+       "1992"
+      ],
+      [
+       "Snoop Doggy Dogg",
+       "Doggystyle",
+       "1993"
+      ],
+      [
+       "Westside Gunn",
+       "Flygod",
+       "2016"
+      ]
+     ]
     },
     {
      "ic": "🎛️",
@@ -2025,7 +2368,29 @@ window.GENRES_SRC={
       "min",
       "phr"
      ],
-     "timbre": "pluck"
+     "timbre": "pluck",
+     "refs": [
+      [
+       "T.I.",
+       "Trap Muzik",
+       "2003"
+      ],
+      [
+       "Waka Flocka Flame",
+       "Hard in da Paint",
+       "2010"
+      ],
+      [
+       "Migos feat. Lil Uzi Vert",
+       "Bad and Boujee",
+       "2016"
+      ],
+      [
+       "MHD",
+       "Afro Trap Part. 1",
+       "2015"
+      ]
+     ]
     },
     {
      "ic": "🔔",
