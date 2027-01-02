@@ -432,6 +432,21 @@ body.uv .chords.imp{height:224px;grid-auto-rows:1fr}.uvide{border:1.5px dashed v
 .utop{display:grid;grid-auto-rows:52px;gap:6px;margin-top:6px}.utop button{display:grid;grid-template-columns:76px 78px minmax(0,1fr);align-items:center;gap:6px;text-align:left;min-height:0;padding:4px 12px}.utop b{font:700 18px var(--mono)}.utop small{font-size:13px;line-height:1.2}
 .upal{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:56px;gap:6px;margin-top:6px}.upal button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0;padding:2px}.upal b{font:700 16px var(--mono)}.upal small{font-size:12px}
 .lvpos.uimp{display:block!important;height:auto!important}.uimp{width:100%;max-width:520px;margin:auto;padding:0 8px;text-align:center}.uimp>.legend:first-child{height:36px;overflow:hidden}.uimp .unotes span{white-space:nowrap;padding:5px 2px}#live .lvviz:has(.uimp){padding-top:44px}
+/* OP-1 : bande + piste */
+body.op #jtabs{display:none}body.op #v-jam{padding-top:0}.ufeu [data-t]{display:block!important}.ufeu .cell{border:0;padding:0;margin:0 0 12px;background:none}
+.opc{display:grid!important;grid-template-columns:1.3fr 1.2fr .7fr;gap:6px;margin-bottom:6px}.opc button{min-height:44px;padding:0 6px;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.opt{display:grid;gap:3px}.opl{font:700 12px var(--mono);color:var(--dim);align-self:center;white-space:nowrap}.opn{min-height:28px;padding:0 1px;font-size:11px;border:0;border-radius:6px;background:none;overflow:hidden;white-space:nowrap}.opn[aria-pressed="true"]{background:var(--ink);color:var(--bg);font-weight:700}
+.opz{min-height:25px;padding:0;font-size:14px;border-radius:6px;border:1px dashed var(--line);background:none}.opz.on{border:1.5px solid var(--dim)}.opz.ok{background:#8ecbff;color:#151515;border-color:#8ecbff;font-weight:700}.opz.cur{outline:3px solid #fff;outline-offset:0}
+.opx{min-height:20px;margin:6px 0;line-height:1.35}#opq .opx{min-height:38px}
+.opv{display:grid;grid-template-columns:44px minmax(0,1fr) 44px 112px;gap:6px}.opv button{min-height:48px;padding:0 4px;min-width:0}.opv b{display:block;overflow:hidden;text-overflow:ellipsis;font-size:15px}.opv small{display:block;font-size:12px;color:var(--dim);white-space:nowrap}.opv .primary{margin:0;font-size:16px}
+.opk4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}.opk4 button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;height:60px;padding:2px}.opk4 b{font:700 13px var(--mono)}.opk4 span{font-size:20px;line-height:1.1}.opk4 small{font-size:12px;white-space:nowrap}.opk4 .off{border-style:dashed;opacity:.7}
+.opg{display:grid;grid-template-columns:54px repeat(16,minmax(0,1fr));gap:2px}.opg i{height:24px;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12px;background:var(--deep);border-radius:3px;border-left:2px solid transparent}.opg i.t{border-left-color:var(--dim)}.opg i.on{background:var(--ink);color:#151515}.opg small{grid-column:span 4;font:700 12px var(--mono);color:var(--dim)}
+#opq{height:170px;margin-top:4px}.opch{display:flex;gap:6px;overflow-x:auto}body.uv .opch .ch.play{outline-offset:-4px}#jam .opm{display:grid;grid-template-columns:54px repeat(4,minmax(0,1fr)) 116px;gap:4px;margin-top:4px}#jam .opm button{padding:0!important;min-width:0;font-size:15px}.opm.seul{grid-template-columns:1fr!important}.ufeu .hd{display:none!important}body.uv #jam .ufeu .row>:is([data-a^="sec"],[data-a="oall"]){white-space:normal!important;line-height:1.2;min-width:0}body.uv #jam [data-a="secoff"]{display:none}.opch button{flex:1 0 64px;height:44px;min-height:0!important;padding:0 6px!important}.opch .ch[aria-pressed="true"]{border:2px solid var(--ink)}.opp .ulig2 button,.opp .ulig2 select{min-height:40px;width:auto;font-size:14px}
+.ops{display:grid;grid-template-columns:72px minmax(0,1fr);gap:8px;align-items:center}.ops img{width:72px;height:48px;object-fit:contain;background:#000;border-radius:8px}.opsn{min-height:190px;margin-top:2px}.opsn .legend{margin-top:4px}
+.opr{display:grid;grid-template-columns:62px repeat(4,minmax(0,1fr));gap:4px;align-items:center;height:80px}.opr>span small,.opd small{display:block;font-size:12px;color:var(--dim)}.opd{text-align:center;line-height:1.15}.opd svg{width:38px;height:38px;display:block;margin:auto}.opd b{font-size:12px}.opd.off{opacity:.4}.opd circle{stroke:#f0f0f0;stroke-width:1.5}.opd line{stroke:#151515;stroke-width:4;stroke-linecap:round}.e-bleu{fill:#4aa3ff}.e-vert{fill:#4fc27a}.e-blanc{fill:#e8e8e8}.e-orange{fill:#ff8a3c}
+.opb{position:sticky;bottom:calc(76px + env(safe-area-inset-bottom));z-index:3;display:flex!important;gap:6px;padding:6px 0;background:var(--bg)}.opb button{min-height:50px;padding:0 12px;font-size:15px;flex:none}.opb .primary{flex:1;margin:0;min-width:0;height:50px;line-height:1.2;padding:0 6px;overflow:hidden;text-overflow:ellipsis}body.op .fbb{display:none}
+.opvide{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:240px;text-align:center}.opol{padding-left:22px;margin:0;line-height:1.5}.opol li{margin:8px 0}
+@media (orientation:landscape) and (min-width:640px){body.op main{max-width:none}.opw{display:grid!important;grid-template-columns:1fr 1fr;gap:10px;align-items:start}body.op .ufeu{max-height:calc(100dvh - 90px)}body.op header{max-width:none}body.op .opb{position:static}.opk4 button{height:52px}.opk4 span{font-size:16px}}
 /* feuille de réglages : par-dessus la page */
 .ufeu{position:fixed;left:0;right:0;bottom:calc(73px + env(safe-area-inset-bottom));z-index:5;max-width:560px;max-height:62vh;overflow:auto;margin:auto;background:var(--card);border:2px solid var(--ink);border-radius:18px 18px 0 0;padding:0 14px 14px;box-shadow:0 -12px 30px rgba(0,0,0,.5)}
 .ufh{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--card);padding:8px 0;font-size:18px}.ufh button{min-height:44px;padding:0 14px}.uedt{display:flex;align-items:center;gap:14px;height:106px}
@@ -688,7 +703,7 @@ function renderJam(){
   renderHinst();
   document.documentElement.dataset.genre=G().gk||'techno';
   if(typeof Mascotte!=='undefined')Mascotte.suivreGenre();
-  if(uv()){renderUV();return}
+  if(uv())renderUV();else renderOp();return;
   const g=G(),chs=S.seq.map(c=>chord(S.key,S.mode,c));
   const lenTxt=l=>l===.5?'½ mes.':l+' mes.';
   let h=`
@@ -809,7 +824,7 @@ const wheelMini=()=>`<div class="wheel mini">${FIFTHS.map((k,i)=>{const a=i/12*2
 function uvPlay(){return `<div class="lptop"><button class="primary${play?' stop':''}" data-a="play">${play?'■ Stop':'▶ Jouer'}</button><button class="primary" data-a="live" aria-label="Jam plein écran">🎸 Jam</button><div id="st" aria-live="polite">${esc(stTxt)}</div></div>`}
 function uvSon(){return `<section class="cell"><div class="row tempo" style="margin-top:0"><button data-a="bpm" data-v="-5">−5</button><button data-a="bpm" data-v="-1">−1</button><div class="val">${S.bpm}</div><button data-a="bpm" data-v="1">+1</button><button data-a="bpm" data-v="5">+5</button></div>
    <div class="row"><button class="tg" data-a="metro" aria-pressed="${S.metro}">${S.metro?'☑':'☐'} Métronome</button><button class="tg" data-a="count" aria-pressed="${S.count}">${S.count?'☑':'☐'} Décompte</button></div>
-   <div class="two"><select id="sRy" aria-label="Rythme"><option value="">🥁 Sans rythme</option>${Object.keys(RYT).map(k=>`<option value="${k}"${S.drums&&(RYT[S.ryt]?S.ryt:'trip')===k?' selected':''}>🥁 ${RYT[k]}</option>`).join('')}</select>
+   <div class="two">${!uv()?`<button class="tg" data-a="drums" aria-pressed="${S.drums}">${S.drums?'☑':'☐'} 🥁 Rythme</button>`:`<select id="sRy" aria-label="Rythme"><option value="">🥁 Sans rythme</option>${Object.keys(RYT).map(k=>`<option value="${k}"${S.drums&&(RYT[S.ryt]?S.ryt:'trip')===k?' selected':''}>🥁 ${RYT[k]}</option>`).join('')}</select>`}
    <select id="sTb" aria-label="Son des accords">${[...new Set([...UVSON,S.timbre])].map(k=>`<option value="${k}"${k===S.timbre?' selected':''}>🎹 ${TIMBRES[k]}</option>`).join('')}</select></div></section>`}
 function uvKey(){const o=!!S.open.my,gs=devine(),N=S.my||[];
   return `<section class="cell"><div class="ukey"><div><b>Tonalité</b><div class="legend">${FR[S.key]} ${MODES[S.mode].n}<br>${esc(relTxt())}</div><button data-a="scale" aria-label="Écouter la gamme">🔊 Gamme</button></div>${wheelMini()}</div>
@@ -867,11 +882,77 @@ function uvClick(a,b){const sq=S.seq,v=b.dataset.v;
   else if(a==='iall'){const o=S.imp.st;do S.imp.st=Math.floor(Math.random()*TH.ST.length);while(S.imp.st===o);S.imp.gi=Math.floor(Math.random()*TH.ST[S.imp.st].g.length);impLoad(TH.grid(impG()))}
   else return false;
   return true}
+/* ---- OP-1 : un seul écran. En haut la bande (sections × 4 pistes), en dessous la piste choisie : quoi jouer, le son, puis « enregistré » ---- */
+const OP={t:1,i:0,b:0,of:''},OPL={'à zéro':0,'très court':.08,'bas':.2,'court':.2,'un peu':.3,'au milieu':.5,'haut':.85},ENC=['bleu','vert','blanc','orange'];
+const opSec=()=>S.secs[S.sec],opOk=(c,t)=>!!(c.tk&&c.tk[t]&&c.tk[t].ok),opRole=r=>ROLES.find(x=>x[0]===r);
+const opCells=()=>S.secs.flatMap((c,j)=>[1,2,3,4].filter(t=>tkGet(c,t).on).map(t=>({j,t,ok:opOk(c,t)})));
+const opNext=()=>{const L=opCells(),k=L.findIndex(x=>x.j===S.sec&&x.t===OP.t);return L.slice(k+1).concat(L.slice(0,k+1)).find(x=>!x.ok)};
+const opTime=b=>{const s=Math.round(b*240/(S.half?S.bpm/2:S.bpm));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+/* quoi jouer : repère sur le clavier de l'OP-1, ou pas de batterie */
+function opQuoi(){const c=opSec(),e=tkGet(c,OP.t),n=S.seq.length,i=Math.min(play&&playIdx>=0?playIdx:OP.i,n-1),ch=chord(S.key,S.mode,S.seq[i]),nx=chord(S.key,S.mode,S.seq[(i+1)%n]),f=m=>FR[m%12];
+  if(e.r==='rhy'){const k=DRG[G().p]||'four',P=drPat(k==='amen'?4:1,'n'),B=k==='amen'?OP.b:0;
+    return `<div class="opg">${[['K','Kick'],['S','Snare'],['R',k==='amen'?'Ride':'Charley']].map(([r,l])=>`<span class="opl">${l}</span>${Array.from({length:16},(_,x)=>`<i class="${P[r][B].includes(x+1)?'on':''}${x%4?'':' t'}">${P[r][B].includes(x+1)?'■':''}</i>`).join('')}`).join('')}<span class="opl"></span>${[1,2,3,4].map(x=>`<small>${x}</small>`).join('')}</div>
+    <div class="opm${k==='amen'?'':' seul'}">${k==='amen'?'<span class="opl">mesure</span>'+[0,1,2,3].map(x=>`<button class="tg" data-a="ob" data-v="${x}" aria-pressed="${x===B}" aria-label="Mesure ${x+1}">${x+1}</button>`).join(''):''}<button data-a="osh" data-v="bat">🥁 Variantes</button></div>`}
+  const b=ch.midi[0],pc=b%12,root=53+(pc+7)%12,r2=53+(nx.midi[0]%12+7)%12;
+  const sc=MODES[S.mode].s.map(x=>53+(S.key+x+7)%12).sort((x,y)=>x-y),cn=ch.pcs.map(x=>53+(x+7)%12);
+  const [ms,nn,t]=e.r==='bas'?[[root],[r2],`<b>${f(root)}</b>, la note de base de ${esc(ch.name)}. Ensuite ${f(r2)}. Joue-la grave, une octave ou deux plus bas.`]:
+    e.r==='acc'?[ch.midi,nx.midi,`<b>${esc(ch.name)}</b> : ${ch.midi.map(f).join(' · ')}. Ensuite ${esc(nx.name)}.`]:
+    e.r==='mel'?[cn,sc.filter(x=>!cn.includes(x)),`● = notes de ${esc(ch.name)}, les plus sûres. ◌ = le reste de la gamme, pour passer.`]:
+    [[...new Set([root,cn[2]??cn[1]])],[r2],`Tiens <b>${f(root)}</b> et ${f(cn[2]??cn[1])} très longtemps, sans jouer de rythme.`];
+  return `${op1Svg(ms,nn)}<div class="legend opx">${t}</div><div class="opch">${S.seq.map((x,j)=>`<button class="ch" data-a="och" data-i="${j}" aria-pressed="${j===i}">${nom(chord(S.key,S.mode,x))}</button>`).join('')}<button data-a="osh" data-v="acc" aria-label="Modifier les accords">✎ Accords</button></div>`}
+/* le son : la recette du preset, traduite en position des 4 molettes */
+function opSon(x){const L=x.r.split(' · '),T={},txt=[];let cur='';
+  L.forEach(l=>{const m=l.match(/^T([12]) : (.*)$/);if(!m){txt.push(l);return}cur=m[1];T[cur]={};m[2].split(', ').forEach(z=>{const q=z.match(/^(bleu|vert|blanc|orange) (à zéro|très court|court|bas|un peu|au milieu|haut)/);if(q)T[cur][q[1]]=q[2];else txt.push('T'+cur+' : '+z)})});
+  const dial=(c,v)=>{const k=v===undefined?null:OPL[v],a=k===null?0:-135+k*270;return `<div class="opd${k===null?' off':''}"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" class="e-${c}"/>${k===null?'':`<line x1="20" y1="20" x2="20" y2="6" transform="rotate(${a} 20 20)"/>`}</svg><b>${c}</b><small>${v||'libre'}</small></div>`};
+  const row=(n,t)=>T[n]?`<div class="opr"><span><b>T${n}</b><small>${t}</small></span>${ENC.map(c=>dial(c,T[n][c])).join('')}</div>`:'';
+  return `<div class="opsn">${row(1,'moteur')}${row(2,'enveloppe')}${txt.map(z=>`<div class="legend">${esc(z)}</div>`).join('')}</div>`}
+function opFeuille(){const c=opSec(),f=OP.of,F=(t,h)=>feuille(t,'osh',h),all=`<div class="row"><button data-a="oall">⇉ Mettre ces accords dans toutes les sections</button></div>`;
+  if(f==='gen')return F('Genre',genreHtml());
+  if(f==='ton')return F('Tonalité de « '+c.n+' »',uvKey()+all);
+  if(f==='acc')return F('Accords de « '+c.n+' »',uvAcc()+all);
+  if(f==='tem')return F('Tempo et son de repère',uvSon());
+  if(f==='str')return F('Structure',secHtml());
+  if(f==='bat')return F('Batterie',drHtml());
+  if(f==='ges')return F('Enregistrer la piste T'+OP.t,`<ol class="opol"><li>Appuie sur <b>TAPE</b>, puis sur <b>T${OP.t}</b>.</li><li>Va au début de « ${esc(c.n)} » : <b>SHIFT + ▶</b> avance d'une mesure (tempo en « beat match »).</li><li>Appuie sur <b>REC + PLAY</b>, joue, puis <b>STOP</b>.</li><li>Raté ? Reprends la prise avec <b>LIFT</b> avant de rejouer, sinon les deux se superposent.</li></ol>`);
+  if(f==='fin')return F('Finir le morceau',`<ol class="opol"><li>Touche <b>MIXER</b>, page <b>T1</b> : une molette par piste. Bleu = T1, vert = T2, blanc = T3, orange = T4. Avec <b>SHIFT</b> : gauche ou droite.</li><li>Page <b>T2</b> : EQ. Bleu = graves, vert = médiums, blanc = aigus.</li><li>Page <b>T3</b> : effet général. Page <b>T4</b> : niveau de sortie et drive.</li><li><b>Album</b> : arme avec <b>T1</b>, passe sur <b>TAPE</b>, puis <b>PLAY</b>. Une face dure 6 minutes.</li></ol><div class="row"><button data-a="fmidi">⬇ MIDI des accords</button></div>`);
+  return ''}
+function renderOp(){if(!Array.isArray(S.secs)||!S.secs.length)secOn();const g=G(),X=S.secs,c=opSec(),e=tkGet(c,OP.t),L=opCells(),fait=L.filter(x=>x.ok).length,tot=X.reduce((t,x)=>t+x.bars,0),deb=X.slice(0,S.sec).reduce((t,x)=>t+x.bars,0),nx=opNext(),ok=opOk(c,OP.t),pr=SYPI(e.p),lim=tot*240/(S.half?S.bpm/2:S.bpm)>360;
+  const top=document.querySelector('.ufeu')?.scrollTop||0,same=OP.last===OP.of;OP.last=OP.of;
+  $('gen').innerHTML='';const chip=(v,t)=>`<button data-a="osh" data-v="${v}">${t}</button>`;
+  $('jam').innerHTML=`<div class="opc">${chip('gen',g.ic+' '+esc(g.sn))}${chip('ton',FR[S.key]+' '+MODES[S.mode].n)}${chip('tem','♩ '+S.bpm)}</div>
+  <div class="opw"><section class="cell opa"><div class="opt" style="grid-template-columns:22px ${X.map(x=>`minmax(0,${Math.max(16,x.bars)}fr)`).join(' ')}"><span></span>${X.map((x,j)=>`<button class="opn" data-a="osec" data-i="${j}" aria-pressed="${j===S.sec}">${esc(x.n)}</button>`).join('')}
+    ${[1,2,3,4].map(t=>`<span class="opl">T${t}</span>${X.map((x,j)=>{const y=tkGet(x,t),o=opOk(x,t);return `<button class="opz${y.on?o?' ok':' on':''}${j===S.sec&&t===OP.t?' cur':''}" data-a="osec" data-i="${j}" data-v="${t}" aria-label="${esc(x.n)}, piste ${t} : ${y.on?opRole(y.r)[2]+(o?', enregistrée':', à faire'):'vide'}">${y.on?o?'✓':opRole(y.r)[1]:''}</button>`}).join('')}`).join('')}</div>
+    <div class="legend opx">✓ enregistré : <b>${fait}/${L.length}</b> · ici ${opTime(deb)} · fin ${opTime(tot)} sur 6:00${lim?' ⚠ trop long':''}</div>
+    <div class="opv"><button data-a="osec" data-i="${Math.max(0,S.sec-1)}" ${S.sec?'':'disabled'} aria-label="Section d'avant">◀</button><button data-a="osh" data-v="str"><b>${esc(c.n)}</b><small>${c.bars} mes. ✎</small></button><button data-a="osec" data-i="${Math.min(X.length-1,S.sec+1)}" ${S.sec<X.length-1?'':'disabled'} aria-label="Section d'après">▶</button><button class="primary${play?' stop':''}" data-a="play">${play?'■ Stop':'▶ Jouer'}</button></div>
+    <div class="opk4">${[1,2,3,4].map(t=>{const y=tkGet(c,t);return `<button class="tg${y.on?'':' off'}" data-a="ot" data-v="${t}" aria-pressed="${t===OP.t}"><b>T${t}${y.on&&opOk(c,t)?' ✓':''}</b><span>${y.on?opRole(y.r)[1]:'·'}</span><small>${y.on?opRole(y.r)[2]:'vide'}</small></button>`}).join('')}</div></section>
+  <section class="cell opp">${e.on?`<div class="ulig2"><select id="opR" aria-label="Rôle de la piste">${ROLES.map(([k,i,n])=>`<option value="${k}"${k===e.r?' selected':''}>T${OP.t} · ${i} ${n}</option>`).join('')}</select><button data-a="oon">✕ Vider</button></div><div id="opq">${opQuoi()}</div>
+    <div class="ops"><img src="img/op1/${pr.s}.svg" alt=""><select id="opP" aria-label="Synthé et réglage">${presetsFor(e.r).map(x=>`<option value="${x.id}"${x.id===e.p?' selected':''}>${starP(x,e.r)?'★ ':''}${esc(SY[x.s][0]+' · '+x.n)}</option>`).join('')}</select></div>${opSon(pr)}`:
+    `<div class="opvide"><p>Rien sur T${OP.t} pendant « ${esc(c.n)} ».<br>Un vide laisse de la place aux autres pistes.</p><button data-a="oon">＋ Ajouter quelque chose ici</button></div>`}</section></div>
+  <div class="opb"><button data-a="osh" data-v="ges" ${e.on?'':'disabled'}>❔ Touches</button>${fait===L.length&&L.length?`<button class="primary" data-a="osh" data-v="fin">🏁 Tout est enregistré : finir</button>`:ok||!e.on?`<button class="primary" data-a="onx">Suivant ▶<br>${nx?opRole(tkGet(X[nx.j],nx.t).r)[1]+' T'+nx.t+', '+esc(X[nx.j].n):''}</button>`:`<button class="primary" data-a="ook">☐ Enregistré sur la bande</button>`}${ok?'<button data-a="ook" aria-label="Annuler enregistré">↺</button>':''}</div>${recHtml()}${opFeuille()}`;
+  const fe=document.querySelector('.ufeu');if(fe&&same)fe.scrollTop=top;
+  if(playIdx>=0)mark(playIdx)}
+function opMark(){const e=$('opq');if(e&&play){e.innerHTML=opQuoi();document.querySelectorAll('.ch').forEach(b=>b.classList.toggle('play',+b.dataset.i===playIdx))}}
+function opClick(a,b){const v=b.dataset.v,c=opSec();
+  if(a==='osh'){OP.of=v||'';sel=-1;uRep=false;S.open.my=false}
+  else if(a==='osec'){const j=+b.dataset.i;if(j!==S.sec){secGo(j);OP.i=0;if(play)realign()}if(v)OP.t=+v}
+  else if(a==='ot')OP.t=+v;
+  else if(a==='ob')OP.b=+v;
+  else if(a==='och'){OP.i=+b.dataset.i;if(!play)listen(OP.i)}
+  else if(a==='oon')tkSet(c,OP.t,'on',!tkGet(c,OP.t).on);
+  else if(a==='ook')tkSet(c,OP.t,'ok',!opOk(c,OP.t));
+  else if(a==='onx'){const n=opNext();if(n){if(n.j!==S.sec){secGo(n.j);OP.i=0;if(play)realign()}OP.t=n.t}}
+  else if(a==='oall'){const k=snapS();secSync();S.secs.forEach(x=>{x.seq=S.seq.map(cl);x.k=S.key;x.m=S.mode});toast('⇉ Mêmes accords partout','Annuler',()=>backS(k))}
+  else if(a==='sgen'){const k=snapS(),g0=S.g,z=opCells().some(x=>x.ok);S.g=+v;S.s7p=null;S.gview='';const g=G();S.timbre=g.tb;S.bpm=clamp(S.bpm,g.b[0],g.b[1]);if(!z){secSync();secOn()}toast(g.ic+' '+g.sn+(z?' · structure gardée':' · structure du genre'),'Annuler',()=>{S.g=g0;backS(k)})}
+  else return false;
+  return true}
 /* un instrument à la fois : il choisit l'écran */
-function setInst(k){$('toast')?.remove();if(k==='op1'&&S.uvt==='imp')uvTab('bou');Object.keys(INSTN).forEach(i=>S.inst[i]=i===k);if(RINST[k]&&k!=='op1')S.recInst=k;
+const PROJ=['seq','secs','sec','secMode','key','mode','bpm','half','lp','timbre','drums'];
+function setInst(k){$('toast')?.remove();if(play)stop();if(k==='op1'&&S.uvt==='imp')uvTab('bou');
+  if((k==='op1')===uv()){secSync();S[uv()?'uvj':'opj']=JSON.parse(JSON.stringify(Object.fromEntries(PROJ.map(x=>[x,S[x]]))));const o=S[uv()?'opj':'uvj'];if(o)Object.assign(S,JSON.parse(JSON.stringify(o)));else{S.secs=null;S.lp=[];if(k==='op1')S.bpm=clamp(S.bpm,G().b[0],G().b[1])}}
+  OP.of='';Object.keys(INSTN).forEach(i=>S.inst[i]=i===k);if(RINST[k]&&k!=='op1')S.recInst=k;
   if(S.cons&&!curCons())newCons();sel=-1;save();jtab(k==='op1'?'grille':S.uvt||'bou');renderJam();if(liveOn)liveRender()}
 function renderTabs(){const T=uv()?[['imp','🎶','Improviser'],['bou','🧩','Trouver une boucle']]:[['grille','🎼','Harmonie'],['batt','🥁','Batterie'],['loop','🔁','Boucle'],['cons','★','Défi'],['fil','🧵','Fil']];
-  document.body.classList.toggle('uv',uv());$('jtabs').innerHTML=T.map(([k,i,n])=>`<button role="tab" data-j="${k}" aria-selected="${k===jt}"><i aria-hidden="true">${i}</i><span>${n}</span></button>`).join('')}
+  document.body.classList.add('uv');document.body.classList.toggle('op',!uv());$('jtabs').innerHTML=T.map(([k,i,n])=>`<button role="tab" data-j="${k}" aria-selected="${k===jt}"><i aria-hidden="true">${i}</i><span>${n}</span></button>`).join('')}
 
 /* défis */
 const okCons=x=>x.i==='all'||!!S.inst[x.i];
@@ -1179,7 +1260,7 @@ function hit(t,type){
 /* boucle : tourne jusqu'à Stop */
 let secSteps=0,curHit=1,curTot=16,play=false,timer=null,nextT=0,countIn=0,step=0,ci=0,left=0,playIdx=-1,curCh=null,wl=null;
 const sd=()=>60/(S.half?S.bpm/2:S.bpm)/4;
-function mark(i){const chg=i!==playIdx;playIdx=i;document.querySelectorAll('.ch').forEach(b=>b.classList.toggle('play',+b.dataset.i===i));if(chg){renderInst();if(uv())uvMark(i)}}
+function mark(i){const chg=i!==playIdx;playIdx=i;document.querySelectorAll('.ch').forEach(b=>b.classList.toggle('play',+b.dataset.i===i));if(chg){if(uv())uvMark(i);else opMark()}}
 function status(t){stTxt=t;const e=$('st');if(e)e.textContent=t}
 async function wake(on){
   try{if(on){if(!navigator.wakeLock)throw 0;wl=await navigator.wakeLock.request('screen');wakeTxt='☀ Écran gardé allumé pendant la boucle'}else{if(wl)await wl.release();wl=null;wakeTxt=''}}
@@ -1237,7 +1318,7 @@ const jamClick=e=>{
   if(!['sug','smod','sugok','fsel','scale','fold'].includes(a))sug=null;
   /* une seule feuille ouverte à la fois */
   if(uv()){if(a==='ch'||a==='fprop')S.open.my=false;if(a==='ch'||a==='fold')filP=null;if(a==='fprop'||a==='fold')sel=-1;if(a==='mykey')S.open.my=false}
-  if(uv()&&uvClick(a,b)){save();renderJam();return}
+  if(!uv()&&opClick(a,b)||uvClick(a,b)){save();renderJam();return}
   if(a==='lock')S.lock[b.dataset.k]=!S.lock[b.dataset.k];
   else if(a==='bpm'){S.bpm=clamp(S.bpm+ +b.dataset.v,40,220);if(S.uvt==='imp')S.imp.bpm=S.bpm}
   else if(a==='half')S.half=!S.half;
@@ -1254,7 +1335,7 @@ const jamClick=e=>{
   else if(a==='mv'){const j=sel+ +b.dataset.v;[sq[sel],sq[j]]=[sq[j],sq[sel]];sel=j}
   else if(a==='rm'){if(sq.length>(uv()?1:2)){const k=snapS();sq.splice(sel,1);sel=Math.min(sel,sq.length-1);toast('Accord retiré','Annuler',()=>backS(k))}}
   else if(a==='close')sel=-1;
-  else if(a==='s7p'){const v=!g7();S.s7p=v;if(!uv()){S.seq.forEach(c=>{c.s7=v});if(!play)listenAll()}}
+  else if(a==='s7p'){const v=!g7();S.s7p=v}
   else if(a==='rprog'){const old=JSON.parse(JSON.stringify(sq));genProg();if(!play)listenAll();toast('🎲 Nouvelle suite','↺ Annuler',()=>{S.seq=old;sel=-1;fsel=-1;save();renderJam()})}
   else if(a==='scale'){scale();return}
   else if(a==='sug'){const last=sq[sq.length-1],kk=Number.isInteger(last.k)?{k:last.k,m:last.m}:{};sug={t:'add',d:+b.dataset.d};
@@ -1352,6 +1433,8 @@ $('jam').addEventListener('change',e=>{
   else if(t.id==='sRy'){S.drums=!!t.value;if(t.value)S.ryt=t.value}
   else if(t.id==='sSt'){S.ust=t.value;if(S.ust)S.ryt=S.ust}
   else if(t.id==='sGi'){S.imp.gi=+t.value;impLoad(null)}
+  else if(t.id==='opR')tkSet(S.secs[S.sec],OP.t,'r',t.value);
+  else if(t.id==='opP')tkSet(S.secs[S.sec],OP.t,'p',t.value);
   else if(t.id==='rDest'){recTarget=t.value;return}
   else return;
   save();renderJam();
@@ -1747,7 +1830,6 @@ $('hNew').onclick=()=>{let d=$('nvx');if(d)d.remove();d=document.createElement('
 $('nT').onclick=()=>tab('t');$('nC').onclick=()=>tab('c');
 
 if(resumed)$('sub').textContent='↺ Reprise de ta dernière session.';
-renderJam();jtab('grille');list();
 $('jtabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;jtab(b.dataset.j);if(uv()){save();renderJam()}});
 /* import / sauvegarde */
 function fromBank(o){
@@ -1774,11 +1856,6 @@ $('bOut').onclick=()=>{if(!$('bOut').dataset.c){$('bOut').dataset.c=1;$('bOut').
 $('bBak').onclick=async()=>{const d=new Date().toISOString().slice(0,10);
   try{await dl.save({filename:'poche-sauvegarde-'+d+'.json',data:JSON.stringify({format:'poche-sauvegarde',v:1,saved:Date.now(),ideas:ideas.map(bankObj),defis:MY})});ioMsg('✓ Sauvegarde dans Téléchargements')}catch(_){ioMsg('✕ Téléchargement impossible')}};
 
-/* démarrage : tout est sur l'appareil */
-dl=window.PocheDL;as=window.PocheAssets||null;db=window.PocheStore;ddb=db.collection('defis');
-ddb.onSnapshot(s=>setMy(s.docs.map(d=>Object.assign({id:d.id},d.data()))));
-db.collection('ideas').onSnapshot(s=>{ideas=s.docs.map(d=>Object.assign({id:d.id},d.data()));list()});
-list();renderJam();
 /* Jam en cours : écran paysage plein écran, lit la même boucle (aucun changement du moteur audio) */
 const LENS=[.5,1,2,3,4];
 function lvInstList(){return ['uku','op1','vln'].filter(k=>S.inst[k])}
@@ -1844,7 +1921,7 @@ const starP=(x,k)=>ROLESG(k).includes(x.s);
 function presetsFor(k){const L=ROLESG(k);return SYP.filter(x=>ROLEUSE[k].includes(x.u)).sort((a,b)=>{const ia=L.indexOf(a.s),ib=L.indexOf(b.s);return (ia<0?99:ia)-(ib<0?99:ib)})}
 function tkDef(c,t){const rep=roleRep(c?c.n:''),r=t===1?'rhy':t===2?'bas':t===3?'acc':rep.includes('mel')?'mel':'tex',L=presetsFor(r),o3=t===4?tkGet(c,3).p:'',ps=L.find(x=>SYPI(o3)?x.s!==SYPI(o3).s:true)||L[0];return {on:rep.includes(r),r,p:ps.id}}
 function tkGet(c,t){const d=tkDef(c,t),e=c&&c.tk&&c.tk[t]||{},r=ROLEUSE[e.r]?e.r:d.r,ep=SYPI(e.p),p=ep&&ROLEUSE[r].includes(ep.u)?e.p:r===d.r?d.p:presetsFor(r)[0].id;return {on:'on' in e?!!e.on:d.on,r,p}}
-function tkClean(tk){const o={};if(tk&&typeof tk==='object')[1,2,3,4].forEach(t=>{const e=tk[t];if(e&&typeof e==='object'){const x={};if('on' in e)x.on=!!e.on;if(ROLEUSE[e.r])x.r=e.r;if(SYPI(e.p))x.p=e.p;o[t]=x}});return o}
+function tkClean(tk){const o={};if(tk&&typeof tk==='object')[1,2,3,4].forEach(t=>{const e=tk[t];if(e&&typeof e==='object'){const x={};if('on' in e)x.on=!!e.on;if(ROLEUSE[e.r])x.r=e.r;if(SYPI(e.p))x.p=e.p;if(e.ok)x.ok=1;o[t]=x}});return o}
 function tkSet(c,t,k,v){c.tk=c.tk||{};const cur=tkGet(c,t);c.tk[t]=Object.assign({},c.tk[t]||{},{[k]:v});if(k==='r'){const cp=SYPI(cur.p);if(!cp||!ROLEUSE[v].includes(cp.u))c.tk[t].p=presetsFor(v)[0].id}}
 /* Fiche « Plus » : presets rangés par usage ; ★ = synthé conseillé pour le genre */
 function roleSynHtml(){const g=G();
@@ -2000,7 +2077,7 @@ async function lvFull(lock){lvFsBtn(false);try{if(!document.fullscreenElement)aw
 /* V3.50.0 · tourner le téléphone : paysage = la Jam s'ouvre, portrait = retour aux Réglages (plus de verrouillage en paysage) */
 try{screen.orientation.unlock()}catch(x){}
 {const mq=matchMedia('(orientation:landscape)'),touch=matchMedia('(pointer:coarse)').matches;let tm=0;
- const onRot=()=>{clearTimeout(tm);tm=setTimeout(()=>{if(!touch)return;if(mq.matches&&!liveOn)liveOpen(true);else if(!mq.matches&&liveOn&&!lvLock)liveClose()},250)};
+ const onRot=()=>{clearTimeout(tm);tm=setTimeout(()=>{if(!touch)return;if(mq.matches&&!liveOn&&uv())liveOpen(true);else if(!mq.matches&&liveOn&&!lvLock)liveClose()},250)};
  if(mq.addEventListener)mq.addEventListener('change',onRot);else mq.addListener(onRot)}
 function lvFsBtn(on){let b=$('lvFs');if(!on){document.body.classList.remove('lvlost');if(b)b.remove();return}if(b||!liveOn||!document.fullscreenEnabled)return;
   document.body.classList.add('lvlost');b=document.createElement('button');b.id='lvFs';b.innerHTML='⤢ <span class="lfl">Revenir en plein écran</span><span class="lfs">Plein écran</span>';b.setAttribute('aria-label','Revenir en plein écran');b.onclick=()=>lvFull(lvByRot?false:undefined);document.body.appendChild(b)}
@@ -2063,6 +2140,11 @@ function liveClick(ev){const b=ev.target.closest('button');if(!b)return;const a=
     catch(e){if(e&&e.name==='AbortError')return;try{await navigator.clipboard.writeText(t);toast('✓ Retours copiés')}catch(_){toast('⚑ Partage impossible')}return}
     ecrire([]);liste();toast(`Retours partagés (${l.length}), liste vidée`,'Annuler',()=>{ecrire([...l,...lire()]);liste()})};
 })();
+/* démarrage : tout est sur l'appareil */
+dl=window.PocheDL;as=window.PocheAssets||null;db=window.PocheStore;ddb=db.collection('defis');
+ddb.onSnapshot(s=>setMy(s.docs.map(d=>Object.assign({id:d.id},d.data()))));
+db.collection('ideas').onSnapshot(s=>{ideas=s.docs.map(d=>Object.assign({id:d.id},d.data()));list()});
+renderJam();jtab('grille');list();
 }
 </script>
 <script>window.MASCOTTE_GENRE=()=>document.documentElement.dataset.genre;</script>
