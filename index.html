@@ -886,7 +886,10 @@ function uvClick(a,b){const sq=S.seq,v=b.dataset.v;
 const OP={t:1,i:0,b:0,of:''},OPL={'à zéro':0,'très court':.08,'bas':.2,'court':.2,'un peu':.3,'au milieu':.5,'haut':.85},ENC=['bleu','vert','blanc','orange'];
 const opSec=()=>S.secs[S.sec],opOk=(c,t)=>!!(c.tk&&c.tk[t]&&c.tk[t].ok),opRole=r=>ROLES.find(x=>x[0]===r);
 const opCells=()=>S.secs.flatMap((c,j)=>[1,2,3,4].filter(t=>tkGet(c,t).on).map(t=>({j,t,ok:opOk(c,t)})));
-const opNext=()=>{const L=opCells(),k=L.findIndex(x=>x.j===S.sec&&x.t===OP.t);return L.slice(k+1).concat(L.slice(0,k+1)).find(x=>!x.ok)};
+/* partie forte : le premier drop ou refrain, sinon la première section pleine */
+const opFort=()=>{const f=r=>S.secs.findIndex(c=>secType(c.n)==='drop'&&r.test(c.n)),i=f(/drop|refrain/i);return Math.max(0,i<0?f(/./):i)};
+/* suivant : finir la section en cours, puis la partie forte, puis les autres dans l'ordre du morceau */
+const opNext=()=>{const L=opCells().filter(x=>!x.ok),f=opFort(),r=x=>x.j===S.sec?(x.t>OP.t?0:1):x.j===f?2:3+x.j;return L.sort((a,b)=>r(a)-r(b)||a.t-b.t)[0]};
 const opTime=b=>{const s=Math.round(b*240/(S.half?S.bpm/2:S.bpm));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 /* quoi jouer : repère sur le clavier de l'OP-1, ou pas de batterie */
 function opQuoi(){const c=opSec(),e=tkGet(c,OP.t),n=S.seq.length,i=Math.min(play&&playIdx>=0?playIdx:OP.i,n-1),ch=chord(S.key,S.mode,S.seq[i]),nx=chord(S.key,S.mode,S.seq[(i+1)%n]),f=m=>FR[m%12];
@@ -916,7 +919,7 @@ function opFeuille(){const c=opSec(),f=OP.of,F=(t,h)=>feuille(t,'osh',h),all=`<d
   if(f==='ges')return F('Enregistrer la piste T'+OP.t,`<ol class="opol"><li>Appuie sur <b>TAPE</b>, puis sur <b>T${OP.t}</b>.</li><li>Va au début de « ${esc(c.n)} » : <b>SHIFT + ▶</b> avance d'une mesure (tempo en « beat match »).</li><li>Appuie sur <b>REC + PLAY</b>, joue, puis <b>STOP</b>.</li><li>Raté ? Reprends la prise avec <b>LIFT</b> avant de rejouer, sinon les deux se superposent.</li></ol>`);
   if(f==='fin')return F('Finir le morceau',`<ol class="opol"><li>Touche <b>MIXER</b>, page <b>T1</b> : une molette par piste. Bleu = T1, vert = T2, blanc = T3, orange = T4. Avec <b>SHIFT</b> : gauche ou droite.</li><li>Page <b>T2</b> : EQ. Bleu = graves, vert = médiums, blanc = aigus.</li><li>Page <b>T3</b> : effet général. Page <b>T4</b> : niveau de sortie et drive.</li><li><b>Album</b> : arme avec <b>T1</b>, passe sur <b>TAPE</b>, puis <b>PLAY</b>. Une face dure 6 minutes.</li></ol><div class="row"><button data-a="fmidi">⬇ MIDI des accords</button></div>`);
   return ''}
-function renderOp(){if(!Array.isArray(S.secs)||!S.secs.length)secOn();const g=G(),X=S.secs,c=opSec(),e=tkGet(c,OP.t),L=opCells(),fait=L.filter(x=>x.ok).length,tot=X.reduce((t,x)=>t+x.bars,0),deb=X.slice(0,S.sec).reduce((t,x)=>t+x.bars,0),nx=opNext(),ok=opOk(c,OP.t),pr=SYPI(e.p),lim=tot*240/(S.half?S.bpm/2:S.bpm)>360;
+function renderOp(){if(!Array.isArray(S.secs)||!S.secs.length){secOn();S.sec=opFort()}const g=G(),X=S.secs,c=opSec(),e=tkGet(c,OP.t),L=opCells(),fait=L.filter(x=>x.ok).length,tot=X.reduce((t,x)=>t+x.bars,0),deb=X.slice(0,S.sec).reduce((t,x)=>t+x.bars,0),nx=opNext(),ok=opOk(c,OP.t),pr=SYPI(e.p),lim=tot*240/(S.half?S.bpm/2:S.bpm)>360;
   const top=document.querySelector('.ufeu')?.scrollTop||0,same=OP.last===OP.of;OP.last=OP.of;
   $('gen').innerHTML='';const chip=(v,t)=>`<button data-a="osh" data-v="${v}">${t}</button>`;
   $('jam').innerHTML=`<div class="opc">${chip('gen',g.ic+' '+esc(g.sn))}${chip('ton',FR[S.key]+' '+MODES[S.mode].n)}${chip('tem','♩ '+S.bpm)}</div>
@@ -943,7 +946,7 @@ function opClick(a,b){const v=b.dataset.v,c=opSec();
   else if(a==='ook')tkSet(c,OP.t,'ok',!opOk(c,OP.t));
   else if(a==='onx'){const n=opNext();if(n){if(n.j!==S.sec){secGo(n.j);OP.i=0;if(play)realign()}OP.t=n.t}}
   else if(a==='oall'){const k=snapS();secSync();S.secs.forEach(x=>{x.seq=S.seq.map(cl);x.k=S.key;x.m=S.mode});toast('⇉ Mêmes accords partout','Annuler',()=>backS(k))}
-  else if(a==='sgen'){const k=snapS(),g0=S.g,z=opCells().some(x=>x.ok);S.g=+v;S.s7p=null;S.gview='';const g=G();S.timbre=g.tb;S.bpm=clamp(S.bpm,g.b[0],g.b[1]);if(!z){secSync();secOn()}toast(g.ic+' '+g.sn+(z?' · structure gardée':' · structure du genre'),'Annuler',()=>{S.g=g0;backS(k)})}
+  else if(a==='sgen'){const k=snapS(),g0=S.g,z=opCells().some(x=>x.ok);S.g=+v;S.s7p=null;S.gview='';const g=G();S.timbre=g.tb;S.bpm=clamp(S.bpm,g.b[0],g.b[1]);if(!z){secSync();secOn();S.sec=opFort()}toast(g.ic+' '+g.sn+(z?' · structure gardée':' · structure du genre'),'Annuler',()=>{S.g=g0;backS(k)})}
   else return false;
   return true}
 /* un instrument à la fois : il choisit l'écran */
