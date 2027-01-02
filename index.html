@@ -429,7 +429,7 @@ body.uv .chords.imp{height:224px;grid-auto-rows:1fr}.uvide{border:1.5px dashed v
 .unotes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:6px}.unotes span{border:1px solid var(--line);border-radius:10px;padding:8px 2px;text-align:center;font-weight:600}.unotes .on{background:var(--ink);color:#151515}.unotes.b button{min-height:44px;padding:0}
 #unt{min-height:190px}#unt>.legend{height:40px;overflow:hidden}.uligne{height:22px;margin-top:6px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.ulig2{display:flex;align-items:center;justify-content:space-between;height:44px;margin-top:4px}.ulig2 button{min-height:40px;padding:0 12px;font-size:14px}
 .utop{display:grid;grid-auto-rows:52px;gap:6px;margin-top:6px}.utop button{display:grid;grid-template-columns:76px 78px minmax(0,1fr);align-items:center;gap:6px;text-align:left;min-height:0;padding:4px 12px}.utop b{font:700 18px var(--mono)}.utop small{font-size:13px;line-height:1.2}
-.upal{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:56px;gap:6px;margin-top:6px}.upal button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0;padding:2px}.upal b{font:700 16px var(--mono)}.upal small{font-size:12px}
+.ufeu>.row>button{flex:1;padding:0 4px}.arme{outline:3px solid #fff;outline-offset:-3px}.upal{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:56px;gap:6px;margin-top:6px}.upal button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0;padding:2px}.upal b{font:700 16px var(--mono)}.upal small{font-size:12px}
 .lvpos.uimp{display:block!important;height:auto!important}.uimp{width:100%;max-width:520px;margin:auto;padding:0 8px;text-align:center}.uimp>.legend:first-child{height:36px;overflow:hidden}.uimp .unotes span{white-space:nowrap;padding:5px 2px}#live .lvviz:has(.uimp){padding-top:44px}
 /* OP-1 : bande + piste */
 body.op #jtabs{display:none}body.op #v-jam{padding-top:0}.ufeu [data-t]{display:block!important}.ufeu .cell{border:0;padding:0;margin:0 0 12px;background:none}
@@ -728,7 +728,7 @@ function suivants(last){const K=S.key,M=S.mode,s7=g7(),a=last&&chord(K,M,last),m
     x.sc=(x.ok?30:0)+g*2+com*.5+(r===5?1:0)-(b.name===a.name?9:0)-(b.q==='d'?1.5:0)+(x.st?8:pris.includes(TH.mod(b.pcs[0]-K))?-20:0)+(moved&&x.r==='V'?5:0);
     x.w=x.w||(moved&&x.r==='V'?'pont : amène '+chord(K,M,{d:0}).name:g||moved?raison(a,b,x.r,M,from):'')});
   return pool.sort((x,y)=>y.sc-x.sc)}
-let uRep=false,uSug=[];
+let uRep=false,uSug=[],uArm='';/* accord écouté une fois : le 2e toucher l'ajoute, le change ou l'enlève */
 const rcl=c=>'r'+(c.q==='dim7'||c.p?'D':FN(c.d)),fnl=c=>FNL[rcl(c)[1]];
 /* nouvelle suite : style choisi, sinon marche libre selon les règles du mode */
 function uvGen(K,M,f){const b=TH.boucle(S.ust,f||fam(M))||(!f&&TH.boucle(S.ust));
@@ -770,7 +770,7 @@ function uvAcc(){const sq=S.seq,chs=sq.map(c=>chord(S.key,S.mode,c)),c=sel>=0?sq
   const nk=i=>{const p=sq[i-1],q=sq[i];return i&&cK(p)!==cK(q)&&!p.p&&!q.p},ton=sq.map((_,i)=>!i||nk(i)?N(i):'').filter(Boolean);
   /* 3 propositions, puis les accords de la gamme, toujours dans le même ordre */
   const choix=(last,off)=>{const L=suivants(last),n0=uSug.length;uSug=uSug.concat(L);
-    const b=(x,w)=>`<button class="${rcl(x.c)}" data-a="uadd" data-i="${n0+L.indexOf(x)}" ${off?'disabled':''}><b>${esc(x.ch.name)}</b><small>${fnl(x.c)}</small>${w?`<small class="w">${esc(x.w)}</small>`:''}</button>`;
+    const b=(x,w)=>{const i=n0+L.indexOf(x),r=uArm===i+x.ch.name;return `<button class="${rcl(x.c)}${r?' arme':''}" data-a="uadd" data-i="${i}" ${off?'disabled':''}><b>${esc(x.ch.name)}</b><small>${r&&!w?'↻ encore':fnl(x.c)}</small>${w?`<small class="w">${r?'↻ encore = '+(uRep&&n0?'changer':'ajouter'):esc(x.w)}</small>`:''}</button>`};
     const top=last?L.filter(x=>x.ok):[],o=x=>x.r==='V'?7:x.r,gam=L.filter(x=>x.r!==null&&(x.r!=='V'||S.mode==='min')).sort((x,y)=>o(x)-o(y));
     return `<div class="utop">${[0,1,2].map(i=>top[i]?b(top[i],1):VIDE).join('')}</div>
    <div class="ulig2"><div class="lab">Accords de ${FR[S.key]} ${MODES[S.mode].n}</div><button class="tg" data-a="s7p" aria-pressed="${g7()}">${g7()?'☑':'☐'} 7e</button></div><div class="upal">${gam.map(x=>b(x)).join('')}${gam.length<8?VIDE:''}</div>`};
@@ -782,7 +782,7 @@ function uvAcc(){const sq=S.seq,chs=sq.map(c=>chord(S.key,S.mode,c)),c=sel>=0?sq
   else if(c){const x=chs[sel],t=(a,v,l,o)=>`<button class="tg" data-a="${a}"${v===''?'':` data-v="${v}"`} aria-pressed="${o}">${l}</button>`,b=(a,v,l,off)=>`<button data-a="${a}" data-v="${v}"${off?' disabled':''}>${l}</button>`;
     h+=feuille('Accord '+(sel+1)+' : '+x.name,'close',`<div class="uedt">${S.inst.uku?ukuSvg(ukuShape(x,c),true):''}<div class="legend">${x.pcs.map(p=>FR[p]).join(' · ')}</div></div>
     <div class="row">${[.5,1,2,4].map(v=>t('len',v,(v===.5?'½':v)+' mes.',c.len===v)).join('')}</div>
-    <div class="row">${b('urep','','⇄ Changer')}${t('s7','',(c.s7?'☑':'☐')+' 7e',!!c.s7)}${b('rm','','✕ Retirer',sq.length<2)}</div>
+    <div class="row">${b('urep','','⇄ Changer')}${t('s7','',(c.s7?'☑':'☐')+' 7e',!!c.s7)}${b('rm','',uArm==='rm'?'✕ Encore':'✕ Retirer',sq.length<2)}</div>
     <div class="row">${b('mv',-1,'◀ Avant',!sel)}${b('mv',1,'Après ▶',sel===sq.length-1)}</div>`)}
   return h}
 function uvImp(){const I=impS(),st=TH.ST[I.st],g=impG(),chs=S.seq.map(c=>chord(S.key,S.mode,c));
@@ -798,10 +798,11 @@ function renderUV(){const t=S.uvt||'bou';$('gen').innerHTML='';
   if(playIdx>=0)mark(playIdx);if(liveOn)liveRender()}
 /* actions propres à cet écran ; renvoie vrai si l'action est traitée */
 function uvClick(a,b){const sq=S.seq,v=b.dataset.v;
-  if(a==='uadd'){const x=uSug[+b.dataset.i];if(!x)return true;const k=snapS(),c=cl(x.c);
+  const ouir=ch=>{if(audio())playChord(ch,ac.currentTime+.02,1.3,S.timbre)},arme=uArm;uArm='';
+  if(a==='rm'&&arme!=='rm'&&sq[sel]){uArm='rm';ouir(chord(S.key,S.mode,sq[sel]))}
+  else if(a==='uadd'){const x=uSug[+b.dataset.i];if(!x)return true;const id=b.dataset.i+x.ch.name;if(arme!==id){uArm=id;ouir(x.ch);return true}const k=snapS(),c=cl(x.c);
     if(uRep&&b.closest('.ufeu')){c.len=sq[sel].len;sq[sel]=c;uRep=false;toast('⇄ '+x.ch.name,'Annuler',()=>backS(k))}
-    else if(sq.length<8){sq.push(c);sel=-1;toast('＋ '+x.ch.name,'Annuler',()=>backS(k))}
-    if(!play&&audio())playChord(x.ch,ac.currentTime+.02,1.3,S.timbre)}
+    else if(sq.length<8){sq.push(c);sel=-1;toast('＋ '+x.ch.name,'Annuler',()=>backS(k))}}
   else if(a==='urep')uRep=!uRep;
   else if(a==='ugen'){const k=snapS(),g=uvGen(S.key,S.mode);S.mode=g.m;S.seq=g.seq.map(cl);S.lp=[];sel=-1;if(play)realign();else listenAll();toast('🎲 '+g.n,'Annuler',()=>backS(k))}
   else if(a==='uvide'){const k=snapS();S.seq=[cl({d:0,s7:g7(),len:1})];S.lp=[];sel=-1;if(play)realign();toast('○ Suite vidée, il reste l\'accord de repos','Annuler',()=>backS(k))}
@@ -1196,7 +1197,7 @@ const jamClick=e=>{
   else if(a==='len')sq[sel].len=+b.dataset.v;
   else if(a==='hits')sq[sel].hits=+b.dataset.v;
   else if(a==='mv'){const j=sel+ +b.dataset.v;[sq[sel],sq[j]]=[sq[j],sq[sel]];sel=j}
-  else if(a==='rm'){if(sq.length>(uv()?1:2)){const k=snapS();sq.splice(sel,1);sel=Math.min(sel,sq.length-1);toast('Accord retiré','Annuler',()=>backS(k))}}
+  else if(a==='rm'){if(sq.length>1){const k=snapS();sq.splice(sel,1);sel=Math.min(sel,sq.length-1);toast('Accord retiré','Annuler',()=>backS(k))}}
   else if(a==='close')sel=-1;
   else if(a==='s7p'){const v=!g7();S.s7p=v}
   else if(a==='rprog'){const old=JSON.parse(JSON.stringify(sq));genProg();if(!play)listenAll();toast('🎲 Nouvelle suite','↺ Annuler',()=>{S.seq=old;sel=-1;fsel=-1;save();renderJam()})}
